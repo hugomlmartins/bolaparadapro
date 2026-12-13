@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bolas Paradas Pro — Quadro Táctico</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,6 +20,9 @@
         }
       }
     };
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
   </script>
   <style>
     * {
@@ -76,6 +80,15 @@
       filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.95));
     }
 
+    .custom-arrow-line {
+      cursor: pointer;
+    }
+
+    .custom-arrow-line.delete-hover {
+      stroke: #fb7185 !important;
+      stroke-width: 5.5 !important;
+    }
+
     #dragGhostLayer {
       position: fixed;
       inset: 0;
@@ -97,17 +110,13 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
-  <!-- Camada isolada para o fantasma durante arrasto no banco -->
   <div id="dragGhostLayer" aria-hidden="true"></div>
-
-  <!-- Notificações rápidas -->
   <div id="toastContainer" class="fixed top-4 right-4 z-[110] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
 
   <!-- Cabeçalho Principal -->
   <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
 
-      <!-- Identificação e seletor de jornada -->
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg border border-emerald-400/30">
           <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -128,20 +137,27 @@
             ></select>
           </div>
 
-          <div class="flex items-center gap-2 text-xs text-slate-400 mt-1">
+          <div class="flex items-center gap-2 text-xs text-slate-400 mt-1 flex-wrap">
             <input
               id="matchTitleInput"
               type="text"
               value="Jornada 1"
               aria-label="Nome da jornada ativa"
-              class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-emerald-400 focus:outline-none text-slate-300 font-medium px-0.5 py-0 transition-colors max-w-[200px] sm:max-w-xs"
+              class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-emerald-400 focus:outline-none text-slate-300 font-medium px-0.5 py-0 transition-colors max-w-[220px] sm:max-w-xs"
             />
             <span id="saveIndicator" class="text-[11px] text-emerald-400 hidden sm:inline">• Guardado</span>
+            <button
+              id="cloudSyncBadgeBtn"
+              type="button"
+              onclick="openCloudSyncModal()"
+              class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition"
+            >
+              ☁️ Sync: Local
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Navegação entre vistas -->
       <nav class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto justify-between sm:justify-start gap-1">
         <button
           id="tabBoard"
@@ -165,11 +181,10 @@
           onclick="switchView('roster')"
           class="min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
         >
-          Plantel
+          Plantel (26)
         </button>
       </nav>
 
-      <!-- Ações de jornadas, cópia JSON e reposição -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <button
           type="button"
@@ -177,6 +192,13 @@
           class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
         >
           Jornadas
+        </button>
+        <button
+          type="button"
+          onclick="openCloudSyncModal()"
+          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition"
+        >
+          Sincronizar
         </button>
         <button
           type="button"
@@ -202,16 +224,12 @@
     </div>
   </header>
 
-  <!-- Conteúdo Principal -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4">
 
-    <!-- VISTA 1: QUADRO TÁCTICO + BANCO & SUBSTITUIÇÕES -->
+    <!-- VISTA 1: QUADRO TÁCTICO -->
     <section id="viewBoard" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
-      <!-- Coluna Esquerda / Centro: Relvado e Ferramentas -->
       <div class="xl:col-span-8 space-y-3">
-
-        <!-- Seletor de cenários de bola parada -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-scenario="corner_att_left" onclick="selectScenario('corner_att_left')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Of. Esq.</button>
@@ -227,12 +245,12 @@
             <button id="btnToggleArrows" type="button" onclick="toggleArrows()" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">Setas</button>
             <button id="btnToggleLabels" type="button" onclick="toggleZoneLabels()" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition">Zonas</button>
             <button id="btnDrawMode" type="button" onclick="toggleCustomArrowMode()" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">+ Seta</button>
+            <button id="btnEraseArrowMode" type="button" onclick="toggleEraseArrowMode()" class="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition">Apagar Seta</button>
             <button type="button" onclick="clearCustomArrows()" class="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Limpar Setas</button>
             <button type="button" onclick="resetCurrentScenarioLayout()" class="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition">Repor Esquema</button>
           </div>
         </div>
 
-        <!-- Campo / Relvado Táctico -->
         <div class="relative w-full aspect-[100/65] rounded-2xl overflow-hidden pitch-surface border border-emerald-400/25">
           <svg viewBox="0 0 1000 650" class="w-full h-full block" aria-label="Relvado táctico">
             <defs>
@@ -244,42 +262,38 @@
               </marker>
             </defs>
 
-            <!-- Linhas do campo -->
             <rect x="24" y="24" width="952" height="602" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="3" />
             <line x1="500" y1="24" x2="500" y2="626" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" />
             <circle cx="500" cy="325" r="78" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" />
             <circle cx="500" cy="325" r="4.5" fill="rgba(255,255,255,0.8)" />
 
-            <!-- Grande área esquerda -->
             <rect x="24" y="135" width="165" height="380" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
             <rect x="24" y="225" width="60" height="200" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
             <circle cx="136" cy="325" r="4" fill="rgba(255,255,255,0.8)" />
             <path d="M 189 258 A 78 78 0 0 1 189 392" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
 
-            <!-- Grande área direita -->
             <rect x="811" y="135" width="165" height="380" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
             <rect x="916" y="225" width="60" height="200" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
             <circle cx="864" cy="325" r="4" fill="rgba(255,255,255,0.8)" />
             <path d="M 811 258 A 78 78 0 0 0 811 392" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
 
-            <!-- Camadas de zonas e setas -->
             <g id="zoneLabelsLayer"></g>
             <g id="defaultArrowsLayer"></g>
             <g id="customArrowsLayer"></g>
             <line id="previewArrowLine" x1="0" y1="0" x2="0" y2="0" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4" marker-end="url(#customArrowHead)" class="hidden" />
           </svg>
 
-          <!-- Bola do lance -->
-          <div id="setPieceBall" style="left: 2.4%; top: 3.7%;" class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white border-2 border-slate-900 shadow-lg z-20"></div>
+          <div
+            id="setPieceBall"
+            title="Arrastar bola"
+            style="left: 2.4%; top: 3.7%;"
+            class="draggable-touch cursor-grab active:cursor-grabbing absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white border-2 border-slate-900 shadow-lg z-20"
+          ></div>
 
-          <!-- Jogadores titulares no campo -->
           <div id="pitchPlayersLayer" class="absolute inset-0 z-20"></div>
-
-          <!-- Sobreposição para desenhar seta personalizada -->
           <div id="drawCaptureOverlay" class="hidden absolute inset-0 z-30 cursor-crosshair bg-sky-950/15"></div>
         </div>
 
-        <!-- Nota táctica do cenário -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
           <label for="scenarioNoteInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
             Instrução Táctica do Cenário
@@ -294,27 +308,22 @@
         </div>
       </div>
 
-      <!-- Coluna Direita: Banco de Suplentes & Substituições -->
+      <!-- Coluna Direita: Banco & Substituições -->
       <aside class="xl:col-span-4 space-y-4">
-
-        <!-- Aviso quando um suplente foi selecionado para entrar -->
         <div id="swapHintBanner" class="hidden items-center justify-between gap-2 bg-sky-950/90 border border-sky-400/60 rounded-2xl px-4 py-3 text-xs font-bold text-sky-100 shadow-lg">
           <span>Toca no titular no campo que vai sair.</span>
           <button type="button" onclick="cancelPendingSub()" class="min-h-[36px] px-3 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold">Cancelar</button>
         </div>
 
-        <!-- Banco de Suplentes -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
               <h2 class="text-sm font-extrabold text-white">Suplentes no Banco</h2>
               <span id="benchCountBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">0</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="resetToInitialEleven()" class="min-h-[38px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-                11 Inicial
-              </button>
-            </div>
+            <button type="button" onclick="resetToInitialEleven()" class="min-h-[38px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+              11 Inicial
+            </button>
           </div>
 
           <p class="text-[11px] text-slate-400 mb-3">
@@ -324,7 +333,6 @@
           <div id="benchList" class="space-y-2 max-h-[420px] overflow-y-auto touch-scroll-y pr-1"></div>
         </div>
 
-        <!-- Histórico de Substituições -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2 mb-3">
             <h2 class="text-sm font-extrabold text-white">Substituições do Jogo</h2>
@@ -343,16 +351,47 @@
       </aside>
     </section>
 
-    <!-- VISTA 2: CONVOCATÓRIA (11 TITULARES + 7 SUPLENTES) -->
+    <!-- VISTA 2: CONVOCATÓRIA (11 TITULARES + 7 SUPLENTES) + PDF POR JORNADA -->
     <section id="viewSquad" class="hidden space-y-4">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 flex-wrap">
-          <span id="startersCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Titulares: 0 / 11</span>
-          <span id="subsCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">Suplentes: 0 / 7</span>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span id="startersCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Titulares: 0 / 11</span>
+            <span id="subsCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">Suplentes: 0 / 7</span>
+            <span id="squadStatusBadge" class="text-xs font-semibold text-slate-400"></span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onclick="loadConvocatoriaPdfForActiveRound()"
+              class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white"
+            >
+              Ler PDF da Jornada
+            </button>
+            <label class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer flex items-center">
+              <span>Abrir PDF Local</span>
+              <input type="file" accept="application/pdf,.pdf" onchange="handleLocalConvocatoriaPdf(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="autoFillMatchday()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+              Preencher 11 + 7
+            </button>
+          </div>
         </div>
-        <button type="button" onclick="autoFillMatchday()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
-          Preencher 11 + 7 Automaticamente
-        </button>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80 text-xs">
+          <span class="text-slate-400 font-semibold">Pasta PDFs:</span>
+          <input
+            id="pdfFolderInput"
+            type="text"
+            onchange="updatePdfFolder(this.value)"
+            placeholder="./convocatórias"
+            class="min-h-[36px] bg-slate-950 border border-slate-800 focus:border-sky-400 focus:outline-none rounded-lg px-2.5 py-1 text-xs text-sky-300 w-44"
+          />
+          <span id="pdfTargetHint" class="text-[11px] text-slate-400">
+            Ficheiro alvo para esta jornada: <code id="pdfTargetFileCode" class="text-emerald-300">./convocatorias/jornada11.pdf</code>
+          </span>
+          <span id="pdfLastReport" class="text-[11px] text-amber-300 ml-auto"></span>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -375,19 +414,131 @@
 
     <!-- VISTA 3: PLANTEL COMPLETO -->
     <section id="viewRoster" class="hidden space-y-4">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-extrabold text-white">Plantel da Equipa</h2>
-          <p class="text-xs text-slate-400">As fotos em <code class="text-emerald-300">./fotos/&lt;nome&gt;.jpg</code> (ex.: <code class="text-emerald-300">./fotos/António.jpg</code>) carregam automaticamente.</p>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Plantel — Sintrense S17 B (26 Atletas)</h2>
+            <p class="text-xs text-slate-400">
+              Lê <code id="manifestHint" class="text-sky-300">./fotos/fotos.json</code> (se existir) e carrega <code id="photoBaseHint" class="text-emerald-300">./fotos/&lt;ficheiro&gt;</code> com fallback para caricatura.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="syncGitHubPhotoManifest(true)" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">
+              Sincronizar JSON
+            </button>
+            <button type="button" onclick="openPlayerModal(null)" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+              + Novo Jogador
+            </button>
+          </div>
         </div>
-        <button type="button" onclick="openPlayerModal(null)" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
-          + Novo Jogador
-        </button>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/80">
+          <input
+            id="rosterSearchInput"
+            type="search"
+            oninput="renderRosterView()"
+            placeholder="Pesquisar atleta ou posição..."
+            aria-label="Pesquisar atleta ou posição"
+            class="min-h-[38px] flex-1 min-w-[200px] bg-slate-950 border border-slate-800 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-white"
+          />
+          <select
+            id="rosterSortSelect"
+            onchange="renderRosterView()"
+            aria-label="Ordenar plantel"
+            class="min-h-[38px] bg-slate-950 border border-slate-800 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs font-bold text-slate-200"
+          >
+            <option value="number">Ordenar: N.º</option>
+            <option value="name">Ordenar: Nome</option>
+            <option value="pos">Ordenar: Posição</option>
+          </select>
+          <input
+            id="photoBaseDirInput"
+            type="text"
+            onchange="updatePhotoBaseDir(this.value)"
+            placeholder="./fotos"
+            aria-label="Pasta ou URL base das fotos no GitHub"
+            class="min-h-[38px] flex-1 min-w-[220px] bg-slate-950 border border-slate-800 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-emerald-300"
+          />
+        </div>
       </div>
 
       <div id="fullRosterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
     </section>
   </main>
+
+  <!-- MODAL: SINCRONIZAÇÃO ENTRE DISPOSITIVOS -->
+  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Sincronização entre Dispositivos</h3>
+          <p class="text-xs text-slate-400">Mantém jornadas, convocatórias e quadros iguais em todos os aparelhos.</p>
+        </div>
+        <button type="button" onclick="closeCloudSyncModal()" class="min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Fechar</button>
+      </div>
+
+      <div>
+        <label for="syncModeSelect" class="block text-xs font-bold text-slate-300 mb-1">Modo de Sincronização</label>
+        <select id="syncModeSelect" onchange="toggleSyncFieldsVisibility()" class="w-full min-h-[42px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="local">Apenas neste dispositivo (localStorage)</option>
+          <option value="supabase">Supabase (tabela JSON na nuvem — recomendado)</option>
+          <option value="rest">Endpoint HTTP/JSON próprio (GET / PUT ou POST)</option>
+        </select>
+      </div>
+
+      <div id="supabaseFields" class="hidden space-y-2.5 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+        <div>
+          <label for="sbUrlInput" class="block text-[11px] font-bold text-slate-300 mb-1">Supabase Project URL</label>
+          <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label for="sbAnonKeyInput" class="block text-[11px] font-bold text-slate-300 mb-1">Supabase anon public key</label>
+          <input id="sbAnonKeyInput" type="password" placeholder="eyJhbGciOi..." class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="sbTableInput" class="block text-[11px] font-bold text-slate-300 mb-1">Tabela</label>
+            <input id="sbTableInput" type="text" placeholder="quadro_tactico" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+          </div>
+          <div>
+            <label for="sbDocIdInput" class="block text-[11px] font-bold text-slate-300 mb-1">ID do Registo</label>
+            <input id="sbDocIdInput" type="text" placeholder="sintrense_s17b" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          SQL rápido: <code class="text-emerald-300">create table quadro_tactico (id text primary key, estado jsonb, updated_at timestamptz default now());</code>
+        </p>
+      </div>
+
+      <div id="restFields" class="hidden space-y-2.5 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+        <div>
+          <label for="restUrlInput" class="block text-[11px] font-bold text-slate-300 mb-1">URL do Endpoint JSON</label>
+          <input id="restUrlInput" type="url" placeholder="https://.../estado-sintrense" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label for="restMethodInput" class="block text-[11px] font-bold text-slate-300 mb-1">Método de Escrita</label>
+          <select id="restMethodInput" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white">
+            <option value="PUT">PUT</option>
+            <option value="POST">POST</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="saveSyncConfigAndPush(false)" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Guardar Configuração
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="pullFromCloud(true)" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-700 hover:bg-sky-600 text-white">
+            Baixar Nuvem
+          </button>
+          <button type="button" onclick="pushToCloud(true)" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+            Enviar p/ Nuvem
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: FUNÇÃO DO JOGADOR NO CENÁRIO -->
   <div id="roleModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
@@ -430,6 +581,11 @@
       <div>
         <label for="playerNameInput" class="block text-xs font-bold text-slate-300 mb-1">Nome</label>
         <input id="playerNameInput" type="text" required class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
+      </div>
+
+      <div>
+        <label for="playerPhotoFileInput" class="block text-xs font-bold text-slate-300 mb-1">Ficheiro em ./fotos/ (ex.: Braz.jpg)</label>
+        <input id="playerPhotoFileInput" type="text" class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-xs text-emerald-300" />
       </div>
 
       <div class="grid grid-cols-3 gap-2">
@@ -515,7 +671,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'bolas_paradas_pro_v2';
+    const STORAGE_KEY = 'bolas_paradas_pro_v5';
+    const SYNC_CONFIG_KEY = 'bolas_paradas_sync_cfg_v1';
 
     const TOKEN_COLORS = [
       { name: 'Esmeralda', hex: '#059669' },
@@ -533,7 +690,7 @@
         id: 'corner_att_left',
         label: 'Canto Ofensivo (Esquerdo)',
         ball: { x: 2.4, y: 3.7 },
-        note: 'Cobrança ao 1.º/2.º poste com ocupação da entrada da área e cobertura atrás.',
+        note: 'Cobrança ao 1.º/2.º poste com ocupação da entrada da área, GR no lado oposto e cobertura atrás.',
         zones: [
           { x: 11, y: 32, text: 'Zona 1' },
           { x: 14, y: 50, text: 'Zona 2' },
@@ -555,15 +712,15 @@
           { x: 25.5, y: 55, role: '2.ª Bola' },
           { x: 17, y: 63, role: 'Bloco' },
           { x: 37, y: 32, role: 'Equilíbrio' },
-          { x: 44, y: 54, role: 'Zona 6' },
-          { x: 6, y: 50, role: 'GR' }
+          { x: 52, y: 54, role: 'Zona 6' },
+          { x: 92, y: 50, role: 'GR' }
         ]
       },
       corner_att_right: {
         id: 'corner_att_right',
         label: 'Canto Ofensivo (Direito)',
         ball: { x: 97.6, y: 3.7 },
-        note: 'Ataque às zonas da área pelo lado direito e vigilância da entrada da área.',
+        note: 'Ataque às zonas da área pelo lado direito, GR no lado oposto e vigilância da entrada da área.',
         zones: [
           { x: 89, y: 32, text: 'Zona 1' },
           { x: 86, y: 50, text: 'Zona 2' },
@@ -585,8 +742,8 @@
           { x: 74.5, y: 55, role: '2.ª Bola' },
           { x: 83, y: 63, role: 'Bloco' },
           { x: 63, y: 32, role: 'Equilíbrio' },
-          { x: 56, y: 54, role: 'Zona 6' },
-          { x: 94, y: 50, role: 'GR' }
+          { x: 48, y: 54, role: 'Zona 6' },
+          { x: 8, y: 50, role: 'GR' }
         ]
       },
       corner_def_left: {
@@ -732,32 +889,293 @@
     };
 
     const DEFAULT_ROSTER = [
-      { id: 'p1', name: 'António', number: 1, pos: 'GR', style: 'buzz', color: '#d97706', photo: '', photoFile: 'António.jpg' },
-      { id: 'p2', name: 'Braz', number: 2, pos: 'LD', style: 'buzz', color: '#0284c7', photo: '', photoFile: 'Braz.jpg' },
-      { id: 'p3', name: 'Bráulio', number: 3, pos: 'LE', style: 'curly', color: '#0284c7', photo: '', photoFile: 'Bráulio.jpg' },
-      { id: 'p4', name: 'Diogo', number: 4, pos: 'DC', style: 'classic', color: '#059669', photo: '', photoFile: 'Diogo.jpg' },
-      { id: 'p5', name: 'Duarte', number: 5, pos: 'DC', style: 'classic', color: '#059669', photo: '', photoFile: 'Duarte.jpg' },
-      { id: 'p6', name: 'Kerem', number: 6, pos: 'MDC', style: 'curly', color: '#4f46e5', photo: '', photoFile: 'Kerem.jpg' },
-      { id: 'p7', name: 'Melo', number: 7, pos: 'EXT', style: 'buzz', color: '#0d9488', photo: '', photoFile: 'Melo.jpg' },
-      { id: 'p8', name: 'Miguel', number: 8, pos: 'MC', style: 'buzz', color: '#4f46e5', photo: '', photoFile: 'Miguel.jpg' },
-      { id: 'p9', name: 'Paredes', number: 9, pos: 'PL', style: 'classic', color: '#dc2626', photo: '', photoFile: 'Paredes.jpg' },
-      { id: 'p10', name: 'Parracho', number: 10, pos: 'MO', style: 'classic', color: '#7c3aed', photo: '', photoFile: 'Parracho.jpg' },
-      { id: 'p11', name: 'Passarinho', number: 11, pos: 'EXT', style: 'curly', color: '#0d9488', photo: '', photoFile: 'Passarinho.jpg' },
-      { id: 'p12', name: 'Pires', number: 12, pos: 'GR', style: 'classic', color: '#d97706', photo: '', photoFile: 'Pires.jpg' },
-      { id: 'p13', name: 'Rebocho', number: 13, pos: 'DC', style: 'buzz', color: '#059669', photo: '', photoFile: 'Rebocho.jpg' },
-      { id: 'p14', name: 'Rodrigo', number: 14, pos: 'MC', style: 'curly', color: '#4f46e5', photo: '', photoFile: 'Rodrigo.jpg' },
-      { id: 'p15', name: 'Ruan', number: 15, pos: 'MO', style: 'classic', color: '#7c3aed', photo: '', photoFile: 'Ruan.jpg' },
-      { id: 'p16', name: 'Ruben', number: 16, pos: 'EXT', style: 'buzz', color: '#0d9488', photo: '', photoFile: 'Ruben.jpg' },
-      { id: 'p17', name: 'Rui', number: 17, pos: 'LD', style: 'classic', color: '#0284c7', photo: '', photoFile: 'Rui.jpg' },
-      { id: 'p18', name: 'Samir', number: 18, pos: 'PL', style: 'classic', color: '#dc2626', photo: '', photoFile: 'Samir.jpg' },
-      { id: 'p19', name: 'Santi', number: 19, pos: 'DC', style: 'curly', color: '#475569', photo: '', photoFile: 'Santi.jpg' },
-      { id: 'p20', name: 'Saramago', number: 20, pos: 'MC', style: 'buzz', color: '#475569', photo: '', photoFile: 'Saramago.jpg' },
-      { id: 'p21', name: 'Silvestre', number: 21, pos: 'DC', style: 'classic', color: '#059669', photo: '', photoFile: 'Silvestre.jpg' },
-      { id: 'p22', name: 'Sénica', number: 22, pos: 'MC', style: 'buzz', color: '#4f46e5', photo: '', photoFile: 'Sénica.jpg' },
-      { id: 'p23', name: 'Teixeira', number: 23, pos: 'EXT', style: 'curly', color: '#0d9488', photo: '', photoFile: 'Teixeira.jpg' },
-      { id: 'p24', name: 'Trindade', number: 24, pos: 'LD', style: 'classic', color: '#0284c7', photo: '', photoFile: 'Trindade.jpg' },
-      { id: 'p25', name: 'Vale', number: 25, pos: 'PL', style: 'buzz', color: '#dc2626', photo: '', photoFile: 'Vale.jpg' }
-    ];
+      {
+            "id": "p1",
+            "name": "André Braz",
+            "number": 1,
+            "pos": "GR",
+            "rawPos": "GR",
+            "style": "buzz",
+            "color": "#d97706",
+            "photo": "",
+            "photoFile": "Braz.jpg"
+      },
+      {
+            "id": "p2",
+            "name": "Miguel Silva",
+            "number": 12,
+            "pos": "GR",
+            "rawPos": "GR",
+            "style": "classic",
+            "color": "#d97706",
+            "photo": "",
+            "photoFile": "Miguel.jpg"
+      },
+      {
+            "id": "p3",
+            "name": "Duarte Vieira",
+            "number": 24,
+            "pos": "GR",
+            "rawPos": "GR",
+            "style": "buzz",
+            "color": "#d97706",
+            "photo": "",
+            "photoFile": "Duarte.jpg"
+      },
+      {
+            "id": "p4",
+            "name": "Santiago Nunes",
+            "number": 2,
+            "pos": "LD",
+            "rawPos": "DD",
+            "style": "curly",
+            "color": "#0284c7",
+            "photo": "",
+            "photoFile": "Santi.jpg"
+      },
+      {
+            "id": "p5",
+            "name": "Eduardo Saramago",
+            "number": 4,
+            "pos": "DC",
+            "rawPos": "DC",
+            "style": "classic",
+            "color": "#059669",
+            "photo": "",
+            "photoFile": "Saramago.jpg"
+      },
+      {
+            "id": "p6",
+            "name": "Martim Teixeira",
+            "number": 5,
+            "pos": "DC",
+            "rawPos": "DC / MDC",
+            "style": "buzz",
+            "color": "#059669",
+            "photo": "",
+            "photoFile": "Teixeira.jpg"
+      },
+      {
+            "id": "p7",
+            "name": "Parracho",
+            "number": 13,
+            "pos": "DC",
+            "rawPos": "DC",
+            "style": "classic",
+            "color": "#059669",
+            "photo": "",
+            "photoFile": "Parracho.jpg"
+      },
+      {
+            "id": "p8",
+            "name": "Ruan Silva",
+            "number": 15,
+            "pos": "DC",
+            "rawPos": "DC / MDC",
+            "style": "curly",
+            "color": "#059669",
+            "photo": "",
+            "photoFile": "Ruan.jpg"
+      },
+      {
+            "id": "p9",
+            "name": "Francisco Passarinho",
+            "number": 3,
+            "pos": "LE",
+            "rawPos": "DE",
+            "style": "classic",
+            "color": "#0284c7",
+            "photo": "",
+            "photoFile": "Passarinho.jpg"
+      },
+      {
+            "id": "p10",
+            "name": "Bernardo Senica",
+            "number": 6,
+            "pos": "MDC",
+            "rawPos": "MDC / MC",
+            "style": "buzz",
+            "color": "#4f46e5",
+            "photo": "",
+            "photoFile": "Sénica.jpg"
+      },
+      {
+            "id": "p11",
+            "name": "Daniel Trindade",
+            "number": 17,
+            "pos": "LE",
+            "rawPos": "DE / MC / AVA",
+            "style": "curly",
+            "color": "#0284c7",
+            "photo": "",
+            "photoFile": "Trindade.jpg"
+      },
+      {
+            "id": "p12",
+            "name": "Pedro Vale",
+            "number": 7,
+            "pos": "EXT",
+            "rawPos": "EE / ED / AVA",
+            "style": "classic",
+            "color": "#0d9488",
+            "photo": "",
+            "photoFile": "Vale.jpg"
+      },
+      {
+            "id": "p13",
+            "name": "Antônio Pascoal",
+            "number": 8,
+            "pos": "MC",
+            "rawPos": "MC / MCO",
+            "style": "buzz",
+            "color": "#4f46e5",
+            "photo": "",
+            "photoFile": "António.jpg"
+      },
+      {
+            "id": "p14",
+            "name": "Diogo Marques",
+            "number": 14,
+            "pos": "MDC",
+            "rawPos": "MDC / MC",
+            "style": "classic",
+            "color": "#4f46e5",
+            "photo": "",
+            "photoFile": "Diogo.jpg"
+      },
+      {
+            "id": "p15",
+            "name": "José Paredes",
+            "number": 19,
+            "pos": "DC",
+            "rawPos": "DC / DD",
+            "style": "buzz",
+            "color": "#059669",
+            "photo": "",
+            "photoFile": "Paredes.jpg"
+      },
+      {
+            "id": "p16",
+            "name": "Martim Melo",
+            "number": 16,
+            "pos": "MC",
+            "rawPos": "MC / MCO",
+            "style": "curly",
+            "color": "#4f46e5",
+            "photo": "",
+            "photoFile": "Melo.jpg"
+      },
+      {
+            "id": "p17",
+            "name": "Rodrigo Silvestre",
+            "number": 20,
+            "pos": "MDC",
+            "rawPos": "MDC / MC",
+            "style": "classic",
+            "color": "#4f46e5",
+            "photo": "",
+            "photoFile": "Silvestre.jpg"
+      },
+      {
+            "id": "p18",
+            "name": "Rui Dias",
+            "number": 10,
+            "pos": "MO",
+            "rawPos": "MCO / EE / AVA",
+            "style": "curly",
+            "color": "#7c3aed",
+            "photo": "",
+            "photoFile": "Rui.jpg"
+      },
+      {
+            "id": "p19",
+            "name": "Bráulio Neto",
+            "number": 21,
+            "pos": "MC",
+            "rawPos": "MC / MCO",
+            "style": "buzz",
+            "color": "#4f46e5",
+            "photo": "",
+            "photoFile": "Bráulio.jpg"
+      },
+      {
+            "id": "p20",
+            "name": "Kerem Sanver",
+            "number": 18,
+            "pos": "MC",
+            "rawPos": "MC / MCO",
+            "style": "curly",
+            "color": "#4f46e5",
+            "photo": "",
+            "photoFile": "Kerem.jpg"
+      },
+      {
+            "id": "p21",
+            "name": "Diogo Pires",
+            "number": 11,
+            "pos": "EXT",
+            "rawPos": "EE / ED / AVA",
+            "style": "classic",
+            "color": "#0d9488",
+            "photo": "",
+            "photoFile": "Pires.jpg"
+      },
+      {
+            "id": "p22",
+            "name": "Samir Cruz",
+            "number": 22,
+            "pos": "MDC",
+            "rawPos": "MDC / MC",
+            "style": "buzz",
+            "color": "#4f46e5",
+            "photo": "",
+            "photoFile": "Samir.jpg"
+      },
+      {
+            "id": "p23",
+            "name": "Rodrigo Duarte",
+            "number": 9,
+            "pos": "PL",
+            "rawPos": "PL",
+            "style": "classic",
+            "color": "#dc2626",
+            "photo": "",
+            "photoFile": "Rodrigo.jpg"
+      },
+      {
+            "id": "p24",
+            "name": "Rúben Reis",
+            "number": 23,
+            "pos": "EXT",
+            "rawPos": "DD / ED / EE",
+            "style": "curly",
+            "color": "#0d9488",
+            "photo": "",
+            "photoFile": "Ruben.jpg"
+      },
+      {
+            "id": "p25",
+            "name": "Miguel Rebocho",
+            "number": 25,
+            "pos": "MC",
+            "rawPos": "MC / MCO",
+            "style": "buzz",
+            "color": "#4f46e5",
+            "photo": "",
+            "photoFile": "Rebocho.jpg"
+      },
+      {
+            "id": "p26",
+            "name": "Miguel Miranda",
+            "number": 26,
+            "pos": "PL",
+            "rawPos": "EE / ED / PL",
+            "style": "classic",
+            "color": "#dc2626",
+            "photo": "",
+            "photoFile": "Miguel Miranda.jpg"
+      }
+];
 
     const UPCOMING_FIXTURES = [
       { id: 'round_j11', title: 'J11 • 2026-12-13 • (C) Ponte Frielas' },
@@ -794,6 +1212,7 @@
         const sc = SCENARIOS[scKey];
         scenarioLayouts[scKey] = {
           note: sc.note,
+          ball: { x: sc.ball.x, y: sc.ball.y },
           customArrows: [],
           positions: sc.slots.map((slot, idx) => ({
             slotIndex: idx,
@@ -819,8 +1238,8 @@
     }
 
     function buildInitialState() {
-      const starterIds = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11'];
-      const subIds = ['p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18'];
+      const starterIds = ['p1', 'p4', 'p5', 'p6', 'p9', 'p10', 'p13', 'p18', 'p12', 'p21', 'p23'];
+      const subIds = ['p2', 'p7', 'p8', 'p14', 'p17', 'p20', 'p26'];
       const scenarioLayouts = buildDefaultScenarioLayouts();
 
       const savedPresets = UPCOMING_FIXTURES.map(fx =>
@@ -831,6 +1250,9 @@
       return {
         matchTitle: firstRound.title,
         activeRoundId: firstRound.id,
+        photoBaseDir: './fotos',
+        pdfFolder: './convocatórias',
+        updatedAt: Date.now(),
         roster: cloneData(DEFAULT_ROSTER),
         starterIds: [...starterIds],
         initialStarterIds: [...starterIds],
@@ -844,20 +1266,42 @@
       };
     }
 
+    function buildDefaultSyncConfig() {
+      return {
+        mode: 'local',
+        sbUrl: '',
+        sbAnonKey: '',
+        sbTable: 'quadro_tactico',
+        sbDocId: 'sintrense_s17b',
+        restUrl: '',
+        restMethod: 'PUT'
+      };
+    }
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        return { ...buildDefaultSyncConfig(), ...(raw ? JSON.parse(raw) : {}) };
+      } catch (_) {
+        return buildDefaultSyncConfig();
+      }
+    }
+
+    let syncConfig = loadSyncConfig();
     let state = loadState();
+    let repoPhotoManifest = null;
     let currentView = 'board';
     let pendingSubFromBenchId = null;
     let activeRoleSlotIndex = null;
     let modalTempPhoto = '';
     let modalTempColor = TOKEN_COLORS[0].hex;
     let isDrawingCustomArrow = false;
+    let isErasingCustomArrow = false;
     let drawStartPt = null;
     let activeDragState = null;
 
     function ensureRoundsInitialized() {
-      if (!Array.isArray(state.savedPresets)) {
-        state.savedPresets = [];
-      }
+      if (!Array.isArray(state.savedPresets)) state.savedPresets = [];
       if (!state.savedPresets.length) {
         const base = buildInitialState();
         state.savedPresets = base.savedPresets;
@@ -867,16 +1311,14 @@
         const existingIds = new Set(state.savedPresets.map(r => r.id));
         const existingTitles = new Set(state.savedPresets.map(r => r.title));
         const defaultLayouts = buildDefaultScenarioLayouts();
-        const baseStarters = Array.isArray(state.starterIds) && state.starterIds.length ? state.starterIds : ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11'];
-        const baseSubs = Array.isArray(state.subIds) && state.subIds.length ? state.subIds : ['p12','p13','p14','p15','p16','p17','p18'];
+        const baseStarters = Array.isArray(state.starterIds) && state.starterIds.length ? state.starterIds : ['p1', 'p4', 'p5', 'p6', 'p9', 'p10', 'p13', 'p18', 'p12', 'p21', 'p23'];
+        const baseSubs = Array.isArray(state.subIds) && state.subIds.length ? state.subIds : ['p2', 'p7', 'p8', 'p14', 'p17', 'p20', 'p26'];
 
         const missingSnapshots = UPCOMING_FIXTURES
           .filter(fx => !existingIds.has(fx.id) && !existingTitles.has(fx.title))
           .map(fx => createRoundSnapshot(fx.id, fx.title, baseStarters, baseSubs, defaultLayouts));
 
-        if (missingSnapshots.length) {
-          state.savedPresets.push(...missingSnapshots);
-        }
+        if (missingSnapshots.length) state.savedPresets.push(...missingSnapshots);
 
         if (!state.activeRoundId || !state.savedPresets.some(r => r.id === state.activeRoundId)) {
           state.activeRoundId = state.savedPresets[0].id;
@@ -906,11 +1348,33 @@
         const merged = {
           ...base,
           ...parsed,
+          photoBaseDir: (parsed.photoBaseDir || base.photoBaseDir || './fotos').replace(/\/+$/, '') || './fotos',
+          pdfFolder: (parsed.pdfFolder || base.pdfFolder || './convocatórias').replace(/\/+$/, '') || './convocatorias',
+          updatedAt: Number(parsed.updatedAt) || Date.now(),
+          roster: Array.isArray(parsed.roster) && parsed.roster.length ? parsed.roster : base.roster,
           scenarioLayouts: {
             ...base.scenarioLayouts,
             ...(parsed.scenarioLayouts || {})
           }
         };
+        Object.keys(merged.scenarioLayouts).forEach(k => {
+          const sc = SCENARIOS[k];
+          if (sc) {
+            if (!merged.scenarioLayouts[k].ball) {
+              merged.scenarioLayouts[k].ball = { x: sc.ball.x, y: sc.ball.y };
+            }
+            if (k === 'corner_att_left' || k === 'corner_att_right') {
+              const grSlot = merged.scenarioLayouts[k].positions && merged.scenarioLayouts[k].positions[10];
+              if (grSlot && grSlot.role === 'GR') {
+                const defaultX = sc.slots[10].x;
+                if ((k === 'corner_att_left' && grSlot.x < 50) || (k === 'corner_att_right' && grSlot.x > 50)) {
+                  grSlot.x = defaultX;
+                  grSlot.y = sc.slots[10].y;
+                }
+              }
+            }
+          }
+        });
         if (!Array.isArray(merged.savedPresets) || !merged.savedPresets.length) {
           merged.savedPresets = [
             createRoundSnapshot(
@@ -929,8 +1393,9 @@
       }
     }
 
-    function saveState() {
+    function saveState(pushCloud = true) {
       try {
+        state.updatedAt = Date.now();
         syncActiveRoundSnapshot();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const ind = document.getElementById('saveIndicator');
@@ -939,9 +1404,13 @@
           clearTimeout(window._saveTimer);
           window._saveTimer = setTimeout(() => ind.classList.add('hidden'), 1400);
         }
+        if (pushCloud && syncConfig.mode !== 'local') {
+          clearTimeout(window._cloudPushTimer);
+          window._cloudPushTimer = setTimeout(() => pushToCloud(false), 650);
+        }
       } catch (err) {
         console.error('Erro ao guardar:', err);
-        showToast('Não foi possível guardar localmente.', 'warn');
+        showToast('Espaço local cheio — remove fotos locais ou usa ficheiros em ./fotos/.', 'warn');
       }
     }
 
@@ -952,8 +1421,13 @@
       state = buildInitialState();
       const titleInput = document.getElementById('matchTitleInput');
       if (titleInput) titleInput.value = state.matchTitle;
-      saveState();
+      const baseDirInput = document.getElementById('photoBaseDirInput');
+      if (baseDirInput) baseDirInput.value = state.photoBaseDir;
+      const pdfFolderInput = document.getElementById('pdfFolderInput');
+      if (pdfFolderInput) pdfFolderInput.value = state.pdfFolder;
+      saveState(true);
       renderRoundSelector();
+      updatePdfTargetIndicator();
       renderBoard();
       if (currentView === 'squad') renderSquadView();
       if (currentView === 'roster') renderRosterView();
@@ -974,7 +1448,414 @@
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 250);
-      }, 2400);
+      }, 2600);
+    }
+
+    // ---------------- SINCRONIZAÇÃO ENTRE DISPOSITIVOS ----------------
+    function updateSyncStatusBadge(label = '') {
+      const btn = document.getElementById('cloudSyncBadgeBtn');
+      if (!btn) return;
+      if (label) {
+        btn.textContent = label;
+        return;
+      }
+      if (syncConfig.mode === 'supabase') {
+        btn.textContent = '☁️ Sync: Supabase';
+      } else if (syncConfig.mode === 'rest') {
+        btn.textContent = '☁️ Sync: API';
+      } else {
+        btn.textContent = '☁️ Sync: Local';
+      }
+    }
+
+    function openCloudSyncModal() {
+      document.getElementById('syncModeSelect').value = syncConfig.mode || 'local';
+      document.getElementById('sbUrlInput').value = syncConfig.sbUrl || '';
+      document.getElementById('sbAnonKeyInput').value = syncConfig.sbAnonKey || '';
+      document.getElementById('sbTableInput').value = syncConfig.sbTable || 'quadro_tactico';
+      document.getElementById('sbDocIdInput').value = syncConfig.sbDocId || 'sintrense_s17b';
+      document.getElementById('restUrlInput').value = syncConfig.restUrl || '';
+      document.getElementById('restMethodInput').value = syncConfig.restMethod || 'PUT';
+      toggleSyncFieldsVisibility();
+      const modal = document.getElementById('cloudSyncModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloudSyncModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleSyncFieldsVisibility() {
+      const mode = document.getElementById('syncModeSelect').value;
+      document.getElementById('supabaseFields').classList.toggle('hidden', mode !== 'supabase');
+      document.getElementById('restFields').classList.toggle('hidden', mode !== 'rest');
+    }
+
+    function readSyncFormIntoConfig() {
+      syncConfig = {
+        mode: document.getElementById('syncModeSelect').value || 'local',
+        sbUrl: document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, ''),
+        sbAnonKey: document.getElementById('sbAnonKeyInput').value.trim(),
+        sbTable: (document.getElementById('sbTableInput').value || 'quadro_tactico').trim(),
+        sbDocId: (document.getElementById('sbDocIdInput').value || 'sintrense_s17b').trim(),
+        restUrl: document.getElementById('restUrlInput').value.trim(),
+        restMethod: document.getElementById('restMethodInput').value || 'PUT'
+      };
+      localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      updateSyncStatusBadge();
+    }
+
+    function saveSyncConfigAndPush(doPush = false) {
+      readSyncFormIntoConfig();
+      showToast('Configuração de sincronização guardada.', 'info');
+      if (doPush && syncConfig.mode !== 'local') {
+        pushToCloud(true);
+      }
+    }
+
+    async function pushToCloud(notify = false) {
+      if (syncConfig.mode === 'local') return;
+      syncActiveRoundSnapshot();
+      const payload = cloneData(state);
+
+      try {
+        if (syncConfig.mode === 'supabase') {
+          if (!syncConfig.sbUrl || !syncConfig.sbAnonKey) {
+            if (notify) showToast('Preenche o URL e a chave anon do Supabase.', 'warn');
+            return;
+          }
+          const endpoint = `${syncConfig.sbUrl}/rest/v1/${encodeURIComponent(syncConfig.sbTable)}?on_conflict=id`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': syncConfig.sbAnonKey,
+              'Authorization': `Bearer ${syncConfig.sbAnonKey}`,
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify([{
+              id: syncConfig.sbDocId,
+              estado: payload,
+              updated_at: new Date().toISOString()
+            }])
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          updateSyncStatusBadge('☁️ Sync: OK');
+          if (notify) showToast('Enviado para a nuvem com sucesso.', 'info');
+        } else if (syncConfig.mode === 'rest') {
+          if (!syncConfig.restUrl) {
+            if (notify) showToast('Indica o URL do endpoint.', 'warn');
+            return;
+          }
+          const res = await fetch(syncConfig.restUrl, {
+            method: syncConfig.restMethod || 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          updateSyncStatusBadge('☁️ Sync: OK');
+          if (notify) showToast('Estado enviado para o endpoint.', 'info');
+        }
+      } catch (err) {
+        console.error('Erro ao enviar para nuvem:', err);
+        updateSyncStatusBadge('☁️ Sync: Erro');
+        if (notify) showToast('Falha ao enviar para a nuvem.', 'error');
+      }
+    }
+
+    async function pullFromCloud(notify = false) {
+      if (syncConfig.mode === 'local') return;
+
+      try {
+        let remoteState = null;
+        if (syncConfig.mode === 'supabase') {
+          if (!syncConfig.sbUrl || !syncConfig.sbAnonKey) {
+            if (notify) showToast('Preenche o URL e a chave anon do Supabase.', 'warn');
+            return;
+          }
+          const endpoint = `${syncConfig.sbUrl}/rest/v1/${encodeURIComponent(syncConfig.sbTable)}?id=eq.${encodeURIComponent(syncConfig.sbDocId)}&select=estado,updated_at`;
+          const res = await fetch(endpoint, {
+            headers: {
+              'apikey': syncConfig.sbAnonKey,
+              'Authorization': `Bearer ${syncConfig.sbAnonKey}`
+            }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length && rows[0].estado) {
+            remoteState = rows[0].estado;
+          }
+        } else if (syncConfig.mode === 'rest') {
+          if (!syncConfig.restUrl) {
+            if (notify) showToast('Indica o URL do endpoint.', 'warn');
+            return;
+          }
+          const res = await fetch(syncConfig.restUrl, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          remoteState = await res.json();
+        }
+
+        if (!remoteState || !Array.isArray(remoteState.roster)) {
+          if (notify) showToast('Sem dados remotos encontrados ainda.', 'info');
+          return;
+        }
+
+        const remoteTs = Number(remoteState.updatedAt) || 0;
+        const localTs = Number(state.updatedAt) || 0;
+        if (notify || remoteTs >= localTs) {
+          const base = buildInitialState();
+          state = {
+            ...base,
+            ...remoteState,
+            scenarioLayouts: {
+              ...base.scenarioLayouts,
+              ...(remoteState.scenarioLayouts || {})
+            }
+          };
+          ensureRoundsInitialized();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const titleInput = document.getElementById('matchTitleInput');
+          if (titleInput) titleInput.value = state.matchTitle || 'Jornada 1';
+          renderRoundSelector();
+          updatePdfTargetIndicator();
+          renderBoard();
+          if (currentView === 'squad') renderSquadView();
+          if (currentView === 'roster') renderRosterView();
+          updateSyncStatusBadge('☁️ Sync: Atualizado');
+          if (notify) showToast('Dados sincronizados da nuvem.', 'info');
+        }
+      } catch (err) {
+        console.error('Erro ao baixar da nuvem:', err);
+        updateSyncStatusBadge('☁️ Sync: Erro');
+        if (notify) showToast('Erro ao obter dados da nuvem.', 'error');
+      }
+    }
+
+    // ---------------- LEITURA DE PDF POR JORNADA (jornada11.pdf, etc.) ----------------
+    function normalizeForMatch(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function extractRoundNumberFromText(text) {
+      const m = String(text || '').match(/jornada\s*(\d+)|j\s*(\d+)/i);
+      if (!m) return null;
+      return parseInt(m[1] || m[2], 10);
+    }
+
+    function getActiveRoundPdfFilename() {
+      const roundNum = extractRoundNumberFromText(state.matchTitle)
+        || extractRoundNumberFromText(state.activeRoundId)
+        || 11;
+      return `jornada${roundNum}.pdf`;
+    }
+
+    function updatePdfTargetIndicator() {
+      const folder = (state.pdfFolder || './convocatórias').replace(/\/+$/, '');
+      const file = getActiveRoundPdfFilename();
+      const codeEl = document.getElementById('pdfTargetFileCode');
+      if (codeEl) codeEl.textContent = `${folder}/${file}`;
+    }
+
+    function updatePdfFolder(val) {
+      state.pdfFolder = (val || './convocatorias').trim().replace(/\/+$/, '') || './convocatorias';
+      saveState(true);
+      updatePdfTargetIndicator();
+      showToast(`Pasta de PDFs: ${state.pdfFolder}`, 'info');
+    }
+
+    async function extractPdfTextFromArrayBuffer(arrayBuffer) {
+      if (!window.pdfjsLib) {
+        throw new Error('Biblioteca PDF.js indisponível');
+      }
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pagesText = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const line = content.items.map(it => it.str).join(' ');
+        pagesText.push(line);
+      }
+      return pagesText.join('
+');
+    }
+
+    function matchPlayersFromPdfText(rawText) {
+      const normText = ` ${normalizeForMatch(rawText)} `;
+      if (!normText.trim()) return { matchedIds: [], starterIds: [], subIds: [] };
+
+      // Tenta detetar secção de suplentes se existir no texto
+      const subSplitMatch = normText.match(/(suplentes?|banco)/);
+      let startersText = normText;
+      let subsText = '';
+      if (subSplitMatch && typeof subSplitMatch.index === 'number') {
+        startersText = normText.slice(0, subSplitMatch.index);
+        subsText = normText.slice(subSplitMatch.index);
+      }
+
+      const scorePlayerInText = (player, targetStr) => {
+        const fullNorm = normalizeForMatch(player.name);
+        const parts = fullNorm.split(' ').filter(Boolean);
+        const shortNorm = parts.length > 1 ? parts[parts.length - 1] : fullNorm;
+        const fileStemNorm = normalizeForMatch((player.photoFile || '').replace(/\.[^/.]+$/, ''));
+
+        // Prioriza correspondência do nome completo, depois ficheiro/alcunha ou apelido
+        const candidates = [fullNorm, fileStemNorm, shortNorm].filter(c => c && c.length >= 3);
+        let bestIdx = -1;
+        for (const cand of candidates) {
+          const idx = targetStr.indexOf(` ${cand} `);
+          if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) {
+            bestIdx = idx;
+          }
+        }
+        return bestIdx;
+      };
+
+      const foundFromStarSec = [];
+      const foundFromSubSec = [];
+      const foundGeneral = [];
+
+      state.roster.forEach(p => {
+        const idxAll = scorePlayerInText(p, normText);
+        if (idxAll === -1) return;
+        foundGeneral.push({ id: p.id, idx: idxAll });
+
+        if (subsText) {
+          const idxSub = scorePlayerInText(p, subsText);
+          const idxSt = scorePlayerInText(p, startersText);
+          if (idxSub !== -1 && idxSt === -1) {
+            foundFromSubSec.push({ id: p.id, idx: idxSub });
+          } else if (idxSt !== -1) {
+            foundFromStarSec.push({ id: p.id, idx: idxSt });
+          }
+        }
+      });
+
+      foundGeneral.sort((a, b) => a.idx - b.idx);
+      foundFromStarSec.sort((a, b) => a.idx - b.idx);
+      foundFromSubSec.sort((a, b) => a.idx - b.idx);
+
+      let starterIds = [];
+      let subIds = [];
+
+      if (subsText && (foundFromStarSec.length || foundFromSubSec.length)) {
+        starterIds = foundFromStarSec.map(x => x.id).slice(0, 11);
+        const stSet = new Set(starterIds);
+        subIds = foundFromSubSec.map(x => x.id).filter(id => !stSet.has(id)).slice(0, 7);
+        // Completa até 11/7 caso algum tenha ficado na outra secção
+        const allIds = foundGeneral.map(x => x.id);
+        for (const id of allIds) {
+          if (starterIds.length < 11 && !starterIds.includes(id) && !subIds.includes(id)) {
+            starterIds.push(id);
+          } else if (subIds.length < 7 && !starterIds.includes(id) && !subIds.includes(id)) {
+            subIds.push(id);
+          }
+        }
+      } else {
+        const allIds = foundGeneral.map(x => x.id);
+        starterIds = allIds.slice(0, 11);
+        subIds = allIds.slice(11, 18);
+      }
+
+      return {
+        matchedIds: foundGeneral.map(x => x.id),
+        starterIds,
+        subIds
+      };
+    }
+
+    function applyParsedConvocatoria(result, sourceLabel) {
+      if (!result || !result.matchedIds.length) {
+        showToast(`Não foram identificados atletas do plantel em ${sourceLabel}.`, 'warn');
+        return;
+      }
+      state.starterIds = [...result.starterIds];
+      state.initialStarterIds = [...result.starterIds];
+      state.subIds = [...result.subIds];
+      state.subHistory = [];
+      saveState(true);
+      renderSquadView();
+      if (currentView === 'board') renderBoard();
+
+      const repEl = document.getElementById('pdfLastReport');
+      if (repEl) {
+        repEl.textContent = `${sourceLabel}: ${result.matchedIds.length} atletas (${state.starterIds.length} titulares, ${state.subIds.length} suplentes)`;
+      }
+      showToast(`Convocatória carregada de ${sourceLabel} (${result.matchedIds.length} atletas).`, 'info');
+    }
+
+    async function loadConvocatoriaPdfForActiveRound() {
+      const roundNum = extractRoundNumberFromText(state.matchTitle)
+        || extractRoundNumberFromText(state.activeRoundId)
+        || 11;
+      const primaryFolder = (state.pdfFolder || './convocatórias').replace(/\/+$/, '');
+      const foldersToTry = Array.from(new Set([primaryFolder, './convocatórias', './convocatorias']));
+      const filesToTry = [
+        `Jornada${roundNum}.pdf`,
+        `jornada${roundNum}.pdf`,
+        `J${roundNum}.pdf`,
+        `j${roundNum}.pdf`
+      ];
+
+      try {
+        showToast(`A procurar PDF da Jornada ${roundNum}...`, 'info');
+        let foundRes = null;
+        let foundUrl = '';
+        let foundFilename = `Jornada${roundNum}.pdf`;
+
+        for (const fld of foldersToTry) {
+          for (const fname of filesToTry) {
+            const candidateUrl = `${fld}/${fname}`;
+            try {
+              const r = await fetch(candidateUrl, { cache: 'no-store' });
+              if (r.ok) {
+                foundRes = r;
+                foundUrl = candidateUrl;
+                foundFilename = fname;
+                break;
+              }
+            } catch (_) {}
+          }
+          if (foundRes) break;
+        }
+
+        if (!foundRes) {
+          showToast(`PDF da Jornada ${roundNum} não encontrado em ${primaryFolder}/ (ex.: Jornada${roundNum}.pdf).`, 'warn');
+          return;
+        }
+
+        const buf = await foundRes.arrayBuffer();
+        const text = await extractPdfTextFromArrayBuffer(buf);
+        const parsed = matchPlayersFromPdfText(text);
+        applyParsedConvocatoria(parsed, `${foundFilename}`);
+        console.log('PDF carregado de:', foundUrl);
+      } catch (err) {
+        console.error('Erro ao ler PDF:', err);
+        showToast(`Erro ao processar PDF da Jornada ${roundNum}.`, 'error');
+      }
+    }
+
+    async function handleLocalConvocatoriaPdf(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const text = await extractPdfTextFromArrayBuffer(buf);
+        const parsed = matchPlayersFromPdfText(text);
+        applyParsedConvocatoria(parsed, file.name);
+      } catch (err) {
+        console.error('Erro ao ler PDF local:', err);
+        showToast('Não foi possível ler o PDF selecionado.', 'error');
+      }
+      event.target.value = '';
     }
 
     function switchView(viewName) {
@@ -1002,8 +1883,19 @@
       });
 
       if (viewName === 'board') renderBoard();
-      if (viewName === 'squad') renderSquadView();
-      if (viewName === 'roster') renderRosterView();
+      if (viewName === 'squad') {
+        const pdfFolderInput = document.getElementById('pdfFolderInput');
+        if (pdfFolderInput) pdfFolderInput.value = state.pdfFolder || './convocatórias';
+        updatePdfTargetIndicator();
+        renderSquadView();
+      }
+      if (viewName === 'roster') {
+        const baseDirInput = document.getElementById('photoBaseDirInput');
+        if (baseDirInput) baseDirInput.value = state.photoBaseDir;
+        const hint = document.getElementById('photoBaseHint');
+        if (hint) hint.textContent = `${state.photoBaseDir}/<ficheiro>`;
+        renderRosterView();
+      }
     }
 
     function getPlayerById(id) {
@@ -1022,6 +1914,76 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    async function syncGitHubPhotoManifest(notify = false) {
+      const baseDir = (state.photoBaseDir || './fotos').replace(/\/+$/, '');
+      const manifestUrl = `${baseDir}/fotos.json`;
+      try {
+        const res = await fetch(manifestUrl, { cache: 'no-store' });
+        if (!res.ok) {
+          if (notify) showToast('fotos.json não encontrado — a usar nomes de ficheiro diretos.', 'info');
+          return;
+        }
+        const data = await res.json();
+        const map = new Map();
+        if (Array.isArray(data)) {
+          data.forEach(item => {
+            if (typeof item === 'string') {
+              const stem = item.replace(/\.[^/.]+$/, '').toLowerCase();
+              map.set(stem, item);
+            }
+          });
+        } else if (data && typeof data === 'object') {
+          Object.entries(data).forEach(([k, v]) => {
+            if (typeof v === 'string') map.set(String(k).toLowerCase(), v);
+          });
+        }
+        repoPhotoManifest = map;
+
+        let updatedCount = 0;
+        state.roster.forEach(player => {
+          const matchedFile = map.get(player.id.toLowerCase())
+            || map.get(player.name.toLowerCase())
+            || map.get(getShortName(player.name).toLowerCase());
+          if (matchedFile && player.photoFile !== matchedFile) {
+            player.photoFile = matchedFile;
+            updatedCount++;
+          }
+        });
+
+        if (updatedCount > 0) saveState(true);
+        if (currentView === 'board') renderBoard();
+        if (currentView === 'roster') renderRosterView();
+        if (notify) showToast(`JSON sincronizado (${map.size} entradas, ${updatedCount} atualizadas).`, 'info');
+      } catch (_) {
+        if (notify) showToast('A usar ligação direta aos ficheiros em ' + baseDir + '.', 'info');
+      }
+    }
+
+    function getRepoPhotoUrl(player) {
+      const baseDir = (state.photoBaseDir || './fotos').replace(/\/+$/, '');
+      let fileName = (player.photoFile || `${player.name || player.id}.jpg`).trim();
+      if (repoPhotoManifest) {
+        const mapped = repoPhotoManifest.get(player.id.toLowerCase())
+          || repoPhotoManifest.get(player.name.toLowerCase())
+          || repoPhotoManifest.get(getShortName(player.name).toLowerCase());
+        if (mapped) fileName = mapped;
+      }
+      if (/^https?:\/\//i.test(fileName)) return fileName;
+      const cleanFile = fileName.replace(/^\/+/, '');
+      return `${baseDir}/${encodeURIComponent(cleanFile)}`;
+    }
+
+    function updatePhotoBaseDir(val) {
+      state.photoBaseDir = (val || './fotos').trim().replace(/\/+$/, '') || './fotos';
+      const hint = document.getElementById('photoBaseHint');
+      if (hint) hint.textContent = `${state.photoBaseDir}/<ficheiro>`;
+      saveState(true);
+      syncGitHubPhotoManifest(false);
+      renderRosterView();
+      if (currentView === 'board') renderBoard();
+      showToast(`Pasta de fotos atualizada: ${state.photoBaseDir}`, 'info');
     }
 
     function buildCaricatureSVG(player, sizeClass = 'w-full h-full') {
@@ -1062,8 +2024,7 @@
 
     function renderAvatarHTML(player, sizePxClass = 'w-10 h-10') {
       if (!player) return '';
-      const fileName = (player.photoFile || player.photoSlug || `${player.name || player.id}.jpg`).trim();
-      const repoPhotoSrc = `./fotos/${encodeURIComponent(fileName)}`;
+      const repoPhotoSrc = getRepoPhotoUrl(player);
       const primaryPhotoSrc = player.photo || repoPhotoSrc;
       const hasCustomPhoto = Boolean(player.photo);
 
@@ -1101,38 +2062,62 @@
     function selectScenario(scenarioId) {
       if (!SCENARIOS[scenarioId]) return;
       state.activeScenario = scenarioId;
-      saveState();
+      saveState(true);
       renderBoard();
     }
 
     function toggleArrows() {
       state.showArrows = !state.showArrows;
-      saveState();
+      saveState(true);
       renderArrowsLayer();
       updateToolButtons();
     }
 
     function toggleZoneLabels() {
       state.showZoneLabels = !state.showZoneLabels;
-      saveState();
+      saveState(true);
       renderZoneLabels();
       updateToolButtons();
     }
 
     function toggleCustomArrowMode() {
       isDrawingCustomArrow = !isDrawingCustomArrow;
+      if (isDrawingCustomArrow) isErasingCustomArrow = false;
       document.getElementById('drawCaptureOverlay').classList.toggle('hidden', !isDrawingCustomArrow);
       updateToolButtons();
+      renderArrowsLayer();
       if (isDrawingCustomArrow) {
         showToast('Arrasta no relvado para desenhar uma seta.', 'info');
       }
+    }
+
+    function toggleEraseArrowMode() {
+      isErasingCustomArrow = !isErasingCustomArrow;
+      if (isErasingCustomArrow) {
+        isDrawingCustomArrow = false;
+        document.getElementById('drawCaptureOverlay').classList.add('hidden');
+        showToast('Toca numa seta azul para a remover.', 'info');
+      }
+      updateToolButtons();
+      renderArrowsLayer();
+    }
+
+    function deleteCustomArrowAt(index) {
+      const layout = state.scenarioLayouts[state.activeScenario];
+      if (!layout || !Array.isArray(layout.customArrows)) return;
+      layout.customArrows.splice(index, 1);
+      saveState(true);
+      renderArrowsLayer();
+      showToast('Seta removida.', 'info');
     }
 
     function clearCustomArrows() {
       const layout = state.scenarioLayouts[state.activeScenario];
       if (layout) {
         layout.customArrows = [];
-        saveState();
+        isErasingCustomArrow = false;
+        updateToolButtons();
+        saveState(true);
         renderArrowsLayer();
         showToast('Setas desenhadas limpas.', 'info');
       }
@@ -1144,6 +2129,7 @@
       if (!sc) return;
       state.scenarioLayouts[scKey] = {
         note: sc.note,
+        ball: { x: sc.ball.x, y: sc.ball.y },
         customArrows: [],
         positions: sc.slots.map((slot, idx) => ({
           slotIndex: idx,
@@ -1152,7 +2138,8 @@
           role: slot.role
         }))
       };
-      saveState();
+      isErasingCustomArrow = false;
+      saveState(true);
       renderBoard();
       showToast(`Esquema "${sc.label}" reposto.`, 'info');
     }
@@ -1161,7 +2148,7 @@
       const layout = state.scenarioLayouts[state.activeScenario];
       if (layout) {
         layout.note = val;
-        saveState();
+        saveState(true);
       }
     }
 
@@ -1169,6 +2156,7 @@
       const btnArrows = document.getElementById('btnToggleArrows');
       const btnLabels = document.getElementById('btnToggleLabels');
       const btnDraw = document.getElementById('btnDrawMode');
+      const btnErase = document.getElementById('btnEraseArrowMode');
 
       btnArrows.classList.toggle('ring-2', state.showArrows);
       btnArrows.classList.toggle('ring-amber-400/70', state.showArrows);
@@ -1178,6 +2166,9 @@
 
       btnDraw.classList.toggle('bg-sky-600', isDrawingCustomArrow);
       btnDraw.classList.toggle('text-white', isDrawingCustomArrow);
+
+      btnErase.classList.toggle('bg-rose-600', isErasingCustomArrow);
+      btnErase.classList.toggle('text-white', isErasingCustomArrow);
     }
 
     function renderBoard() {
@@ -1198,9 +2189,10 @@
         noteInput.value = layout.note || '';
       }
 
+      const ballPos = layout.ball || sc.ball;
       const ballEl = document.getElementById('setPieceBall');
-      ballEl.style.left = `${sc.ball.x}%`;
-      ballEl.style.top = `${sc.ball.y}%`;
+      ballEl.style.left = `${ballPos.x}%`;
+      ballEl.style.top = `${ballPos.y}%`;
 
       renderZoneLabels();
       renderArrowsLayer();
@@ -1208,6 +2200,45 @@
       renderBench();
       renderSubHistory();
     }
+
+    (function setupBallDrag() {
+      const ballEl = document.getElementById('setPieceBall');
+      if (!ballEl) return;
+      ballEl.addEventListener('pointerdown', (e) => {
+        if (isDrawingCustomArrow || isErasingCustomArrow) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        e.stopPropagation();
+        const container = document.getElementById('pitchPlayersLayer');
+        if (!container) return;
+        const rect = container.getBoundingClientRect();
+        try { ballEl.setPointerCapture(e.pointerId); } catch (_) {}
+
+        const onMove = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
+          const px = Math.max(1.5, Math.min(98.5, ((ev.clientX - rect.left) / rect.width) * 100));
+          const py = Math.max(2, Math.min(98, ((ev.clientY - rect.top) / rect.height) * 100));
+          ballEl.style.left = `${px}%`;
+          ballEl.style.top = `${py}%`;
+          const layout = state.scenarioLayouts[state.activeScenario];
+          if (layout) {
+            layout.ball = { x: Number(px.toFixed(1)), y: Number(py.toFixed(1)) };
+          }
+        };
+
+        const onEnd = () => {
+          try { ballEl.releasePointerCapture(e.pointerId); } catch (_) {}
+          ballEl.removeEventListener('pointermove', onMove);
+          ballEl.removeEventListener('pointerup', onEnd);
+          ballEl.removeEventListener('pointercancel', onEnd);
+          saveState(true);
+        };
+
+        ballEl.addEventListener('pointermove', onMove);
+        ballEl.addEventListener('pointerup', onEnd);
+        ballEl.addEventListener('pointercancel', onEnd);
+      });
+    })();
 
     function renderZoneLabels() {
       const layer = document.getElementById('zoneLabelsLayer');
@@ -1239,7 +2270,32 @@
         ? (sc.defaultArrows || []).map(a => `<line x1="${(a.x1 / 100) * 1000}" y1="${(a.y1 / 100) * 650}" x2="${(a.x2 / 100) * 1000}" y2="${(a.y2 / 100) * 650}" stroke="#facc15" stroke-width="3.5" stroke-dasharray="9 6" opacity="0.85" marker-end="url(#arrowHead)" />`).join('')
         : '';
 
-      customLayer.innerHTML = (layout.customArrows || []).map(a => `<line x1="${(a.x1 / 100) * 1000}" y1="${(a.y1 / 100) * 650}" x2="${(a.x2 / 100) * 1000}" y2="${(a.y2 / 100) * 650}" stroke="#38bdf8" stroke-width="4" marker-end="url(#customArrowHead)" />`).join('');
+      const arrows = layout.customArrows || [];
+      customLayer.innerHTML = arrows.map((a, idx) => `
+        <line
+          data-arrow-idx="${idx}"
+          x1="${(a.x1 / 100) * 1000}"
+          y1="${(a.y1 / 100) * 650}"
+          x2="${(a.x2 / 100) * 1000}"
+          y2="${(a.y2 / 100) * 650}"
+          stroke="#38bdf8"
+          stroke-width="${isErasingCustomArrow ? '5' : '4'}"
+          marker-end="url(#customArrowHead)"
+          class="custom-arrow-line ${isErasingCustomArrow ? 'pointer-events-auto' : 'pointer-events-none'}"
+        />
+      `).join('');
+
+      if (isErasingCustomArrow) {
+        customLayer.querySelectorAll('.custom-arrow-line').forEach(lineEl => {
+          lineEl.addEventListener('pointerenter', () => lineEl.classList.add('delete-hover'));
+          lineEl.addEventListener('pointerleave', () => lineEl.classList.remove('delete-hover'));
+          lineEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = Number(lineEl.dataset.arrowIdx);
+            if (!Number.isNaN(idx)) deleteCustomArrowAt(idx);
+          });
+        });
+      }
     }
 
     function renderPitchPlayers() {
@@ -1273,12 +2329,17 @@
         `;
 
         let moved = false;
+        let lastX = 0;
+        let lastY = 0;
+
         token.addEventListener('pointerdown', (e) => {
-          if (isDrawingCustomArrow) return;
+          if (isDrawingCustomArrow || isErasingCustomArrow) return;
           if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
           e.preventDefault();
           cleanupDragGhost();
           moved = false;
+          lastX = e.clientX;
+          lastY = e.clientY;
 
           const rect = container.getBoundingClientRect();
           token.classList.add('dragging');
@@ -1286,7 +2347,9 @@
 
           const onMove = (ev) => {
             if (ev.pointerId !== e.pointerId) return;
-            if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 5) moved = true;
+            if (Math.hypot(ev.clientX - lastX, ev.clientY - lastY) > 4) moved = true;
+            lastX = ev.clientX;
+            lastY = ev.clientY;
 
             const px = Math.max(3, Math.min(97, ((ev.clientX - rect.left) / rect.width) * 100));
             const py = Math.max(4, Math.min(96, ((ev.clientY - rect.top) / rect.height) * 100));
@@ -1304,7 +2367,7 @@
             token.removeEventListener('pointercancel', onEnd);
 
             if (moved) {
-              saveState();
+              saveState(true);
             } else if (ev && ev.type === 'pointerup') {
               if (pendingSubFromBenchId) {
                 executeSubstitution(pendingSubFromBenchId, player.id);
@@ -1379,7 +2442,7 @@
               x2: endPt.pctX,
               y2: endPt.pctY
             });
-            saveState();
+            saveState(true);
             renderArrowsLayer();
           }
         }
@@ -1449,19 +2512,27 @@
             </div>
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(player.name)}</div>
-              <div class="text-[11px] font-semibold text-slate-400">${escapeHtml(player.pos)} • Arrasta ou toca</div>
+              <div class="text-[11px] font-semibold text-slate-400">${escapeHtml(player.rawPos || player.pos)} • Arrasta ou toca</div>
             </div>
           </div>
           <button
             type="button"
-            onclick="togglePendingSub('${player.id}')"
-            class="min-h-[44px] shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition ${
+            data-sub-id="${escapeHtml(player.id)}"
+            class="bench-enter-btn min-h-[44px] shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition ${
               isSelected ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 hover:bg-sky-600 text-sky-300 hover:text-white'
             }"
           >
             ${isSelected ? 'A escolher...' : 'Entra'}
           </button>
         `;
+
+        const enterBtn = card.querySelector('.bench-enter-btn');
+        if (enterBtn) {
+          enterBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePendingSub(player.id);
+          });
+        }
 
         card.addEventListener('pointerdown', (e) => {
           if (e.target.closest('button')) return;
@@ -1577,7 +2648,7 @@
         time
       });
 
-      saveState();
+      saveState(true);
       renderBoard();
       showToast(`Entrou #${inPlayer.number} ${getShortName(inPlayer.name)} por #${outPlayer.number} ${getShortName(outPlayer.name)}`, 'info');
     }
@@ -1591,7 +2662,7 @@
         state.starterIds[starterIdx] = last.outId;
         state.subIds[benchIdx] = last.inId;
       }
-      saveState();
+      saveState(true);
       renderBoard();
       showToast('Última substituição anulada.', 'info');
     }
@@ -1603,7 +2674,7 @@
       const starterSet = new Set(state.starterIds);
       state.subIds = allConvoked.filter(id => !starterSet.has(id)).slice(0, 7);
       state.subHistory = [];
-      saveState();
+      saveState(true);
       renderBoard();
       showToast('11 inicial reposto.', 'info');
     }
@@ -1665,15 +2736,29 @@
       const posObj = state.scenarioLayouts[state.activeScenario].positions[activeRoleSlotIndex];
       if (posObj) {
         posObj.role = document.getElementById('roleAssignmentInput').value.trim();
-        saveState();
+        saveState(true);
         renderPitchPlayers();
       }
       closeRoleModal();
     }
 
     function renderSquadView() {
-      document.getElementById('startersCounter').textContent = `Titulares: ${state.starterIds.length} / 11`;
-      document.getElementById('subsCounter').textContent = `Suplentes: ${state.subIds.length} / 7`;
+      updatePdfTargetIndicator();
+      const sLen = state.starterIds.length;
+      const bLen = state.subIds.length;
+      document.getElementById('startersCounter').textContent = `Titulares: ${sLen} / 11`;
+      document.getElementById('subsCounter').textContent = `Suplentes: ${bLen} / 7`;
+
+      const badge = document.getElementById('squadStatusBadge');
+      if (badge) {
+        if (sLen === 11 && bLen === 7) {
+          badge.textContent = '✓ Convocatória completa (11 + 7)';
+          badge.className = 'text-xs font-bold text-emerald-400';
+        } else {
+          badge.textContent = `Convocados: ${sLen + bLen} / 18`;
+          badge.className = 'text-xs font-semibold text-amber-300';
+        }
+      }
 
       const startersContainer = document.getElementById('matchdayStartersList');
       const subsContainer = document.getElementById('matchdaySubsList');
@@ -1729,7 +2814,7 @@
           ${renderAvatarHTML(player, 'w-9 h-9')}
           <div class="min-w-0">
             <div class="text-xs font-bold text-white truncate">#${player.number} ${escapeHtml(player.name)}</div>
-            <div class="text-[10px] font-semibold text-slate-400">${escapeHtml(player.pos)}</div>
+            <div class="text-[10px] font-semibold text-slate-400">${escapeHtml(player.rawPos || player.pos)}</div>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">${actionsHtml}</div>
@@ -1746,7 +2831,7 @@
       state.subIds = state.subIds.filter(x => x !== id);
       state.starterIds.push(id);
       state.initialStarterIds = [...state.starterIds];
-      saveState();
+      saveState(true);
       renderSquadView();
     }
 
@@ -1758,7 +2843,7 @@
       }
       state.starterIds = state.starterIds.filter(x => x !== id);
       state.subIds.push(id);
-      saveState();
+      saveState(true);
       renderSquadView();
     }
 
@@ -1770,7 +2855,7 @@
       state.starterIds = state.starterIds.filter(x => x !== id);
       state.subIds.push(id);
       state.initialStarterIds = [...state.starterIds];
-      saveState();
+      saveState(true);
       renderSquadView();
     }
 
@@ -1782,7 +2867,7 @@
       state.subIds = state.subIds.filter(x => x !== id);
       state.starterIds.push(id);
       state.initialStarterIds = [...state.starterIds];
-      saveState();
+      saveState(true);
       renderSquadView();
     }
 
@@ -1790,7 +2875,7 @@
       state.starterIds = state.starterIds.filter(x => x !== id);
       state.subIds = state.subIds.filter(x => x !== id);
       state.initialStarterIds = [...state.starterIds];
-      saveState();
+      saveState(true);
       renderSquadView();
     }
 
@@ -1800,16 +2885,35 @@
       state.initialStarterIds = [...state.starterIds];
       state.subIds = ids.slice(11, 18);
       state.subHistory = [];
-      saveState();
+      saveState(true);
       renderSquadView();
       showToast('Convocatória (11 + 7) preenchida.', 'info');
     }
 
     function renderRosterView() {
       const grid = document.getElementById('fullRosterGrid');
+      const searchVal = (document.getElementById('rosterSearchInput')?.value || '').trim().toLowerCase();
+      const sortVal = document.getElementById('rosterSortSelect')?.value || 'number';
+
+      let list = state.roster.filter(p => {
+        if (!searchVal) return true;
+        return (
+          p.name.toLowerCase().includes(searchVal) ||
+          String(p.number).includes(searchVal) ||
+          (p.pos || '').toLowerCase().includes(searchVal) ||
+          (p.rawPos || '').toLowerCase().includes(searchVal)
+        );
+      });
+
+      list = [...list].sort((a, b) => {
+        if (sortVal === 'name') return a.name.localeCompare(b.name, 'pt');
+        if (sortVal === 'pos') return (a.pos || '').localeCompare(b.pos || '', 'pt') || a.number - b.number;
+        return a.number - b.number;
+      });
+
       grid.innerHTML = '';
 
-      state.roster.forEach(player => {
+      list.forEach(player => {
         const isStarter = state.starterIds.includes(player.id);
         const isSub = state.subIds.includes(player.id);
         const badge = isStarter
@@ -1828,10 +2932,11 @@
             </div>
             <div class="min-w-0">
               <div class="text-sm font-extrabold text-white truncate">${escapeHtml(player.name)}</div>
-              <div class="flex items-center gap-1.5 mt-1">
-                <span class="text-[11px] font-bold text-slate-400">${escapeHtml(player.pos)}</span>
+              <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                <span class="text-[11px] font-bold text-slate-400">${escapeHtml(player.rawPos || player.pos)}</span>
                 ${badge}
               </div>
+              <div class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(player.photoFile || player.name + '.jpg')}</div>
             </div>
           </div>
           <button type="button" onclick="openPlayerModal('${player.id}')" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0">
@@ -1873,9 +2978,10 @@
     function refreshModalAvatarPreview() {
       const preview = document.getElementById('playerModalAvatarPreview');
       const nameVal = document.getElementById('playerNameInput').value || 'Jog';
+      const fileVal = document.getElementById('playerPhotoFileInput')?.value.trim() || `${nameVal}.jpg`;
       const dummy = {
         name: nameVal,
-        photoFile: `${nameVal}.jpg`,
+        photoFile: fileVal,
         style: document.getElementById('playerStyleInput').value || 'classic',
         color: modalTempColor,
         photo: modalTempPhoto
@@ -1894,6 +3000,7 @@
         document.getElementById('playerModalTitle').textContent = 'Editar Jogador';
         document.getElementById('editPlayerId').value = p.id;
         document.getElementById('playerNameInput').value = p.name;
+        document.getElementById('playerPhotoFileInput').value = p.photoFile || `${p.name}.jpg`;
         document.getElementById('playerNumberInput').value = p.number;
         document.getElementById('playerPosInput').value = p.pos;
         document.getElementById('playerStyleInput').value = p.style || 'classic';
@@ -1904,6 +3011,7 @@
         document.getElementById('playerModalTitle').textContent = 'Novo Jogador';
         document.getElementById('editPlayerId').value = '';
         document.getElementById('playerNameInput').value = '';
+        document.getElementById('playerPhotoFileInput').value = '';
         document.getElementById('playerNumberInput').value = String(state.roster.length + 1);
         document.getElementById('playerPosInput').value = 'MC';
         document.getElementById('playerStyleInput').value = 'classic';
@@ -1933,7 +3041,7 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxDim = 140;
+          const maxDim = 128;
           let w = img.width;
           let h = img.height;
           if (w > h && w > maxDim) {
@@ -1946,7 +3054,7 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          modalTempPhoto = canvas.toDataURL('image/jpeg', 0.78);
+          modalTempPhoto = canvas.toDataURL('image/jpeg', 0.72);
           refreshModalAvatarPreview();
         };
         img.src = e.target.result;
@@ -1963,6 +3071,7 @@
       event.preventDefault();
       const idVal = document.getElementById('editPlayerId').value;
       const name = document.getElementById('playerNameInput').value.trim();
+      const photoFile = (document.getElementById('playerPhotoFileInput')?.value || '').trim() || `${name}.jpg`;
       const number = parseInt(document.getElementById('playerNumberInput').value, 10) || 1;
       const pos = document.getElementById('playerPosInput').value;
       const style = document.getElementById('playerStyleInput').value;
@@ -1972,7 +3081,7 @@
         const p = getPlayerById(idVal);
         if (p) {
           p.name = name;
-          p.photoFile = `${name}.jpg`;
+          p.photoFile = photoFile;
           p.number = number;
           p.pos = pos;
           p.style = style;
@@ -1984,9 +3093,10 @@
         state.roster.push({
           id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
           name,
-          photoFile: `${name}.jpg`,
+          photoFile,
           number,
           pos,
+          rawPos: pos,
           style,
           color: modalTempColor,
           photo: modalTempPhoto
@@ -1994,7 +3104,7 @@
         showToast(`${name} adicionado ao plantel.`, 'info');
       }
 
-      saveState();
+      saveState(true);
       closePlayerModal();
       renderRosterView();
       if (currentView === 'board') renderBoard();
@@ -2007,9 +3117,11 @@
       state.starterIds = state.starterIds.filter(id => id !== idVal);
       state.initialStarterIds = state.initialStarterIds.filter(id => id !== idVal);
       state.subIds = state.subIds.filter(id => id !== idVal);
-      saveState();
+      state.subHistory = state.subHistory.filter(h => h.inId !== idVal && h.outId !== idVal);
+      saveState(true);
       closePlayerModal();
       renderRosterView();
+      if (currentView === 'board') renderBoard();
       showToast('Jogador removido.', 'info');
     }
 
@@ -2066,8 +3178,9 @@
       if (titleInput) titleInput.value = title;
       if (input) input.value = '';
 
-      saveState();
+      saveState(true);
       renderRoundSelector();
+      updatePdfTargetIndicator();
       renderSavedPresetsList();
       renderBoard();
       showToast(`Jornada "${title}" criada.`, 'info');
@@ -2094,8 +3207,9 @@
       };
       state.subHistory = [];
 
-      saveState();
+      saveState(true);
       renderRoundSelector();
+      updatePdfTargetIndicator();
       closeMatchPresetsModal();
       renderBoard();
       if (currentView === 'squad') renderSquadView();
@@ -2115,7 +3229,7 @@
         loadPreset(state.savedPresets[0].id);
         return;
       }
-      saveState();
+      saveState(true);
       renderRoundSelector();
       renderSavedPresetsList();
     }
@@ -2185,8 +3299,9 @@
           ensureRoundsInitialized();
           const titleInput = document.getElementById('matchTitleInput');
           if (titleInput) titleInput.value = state.matchTitle || 'Jornada 1';
-          saveState();
+          saveState(true);
           renderRoundSelector();
+          updatePdfTargetIndicator();
           renderBoard();
           if (currentView === 'squad') renderSquadView();
           if (currentView === 'roster') renderRosterView();
@@ -2203,9 +3318,15 @@
     if (matchTitleInputEl) {
       matchTitleInputEl.addEventListener('input', (e) => {
         state.matchTitle = e.target.value;
-        saveState();
-        renderRoundSelector();
+        saveState(true);
+        updatePdfTargetIndicator();
+        const sel = document.getElementById('roundSelector');
+        if (sel) {
+          const opt = sel.querySelector(`option[value="${CSS.escape(state.activeRoundId)}"]`);
+          if (opt) opt.textContent = state.matchTitle || 'Jornada';
+        }
       });
+      matchTitleInputEl.addEventListener('change', () => renderRoundSelector());
     }
 
     const playerStyleInputEl = document.getElementById('playerStyleInput');
@@ -2218,14 +3339,39 @@
       playerNameInputEl.addEventListener('input', refreshModalAvatarPreview);
     }
 
+    const playerPhotoFileInputEl = document.getElementById('playerPhotoFileInput');
+    if (playerPhotoFileInputEl) {
+      playerPhotoFileInputEl.addEventListener('input', refreshModalAvatarPreview);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeRoleModal();
+        closePlayerModal();
+        closeMatchPresetsModal();
+        closeCloudSyncModal();
+        if (pendingSubFromBenchId) cancelPendingSub();
+        if (isDrawingCustomArrow) toggleCustomArrowMode();
+        if (isErasingCustomArrow) toggleEraseArrowMode();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       ensureRoundsInitialized();
+      updateSyncStatusBadge();
       const titleInput = document.getElementById('matchTitleInput');
-      if (titleInput) {
-        titleInput.value = state.matchTitle || 'Jornada 1';
-      }
+      if (titleInput) titleInput.value = state.matchTitle || 'Jornada 1';
+      const baseDirInput = document.getElementById('photoBaseDirInput');
+      if (baseDirInput) baseDirInput.value = state.photoBaseDir || './fotos';
+      const pdfFolderInput = document.getElementById('pdfFolderInput');
+      if (pdfFolderInput) pdfFolderInput.value = state.pdfFolder || './convocatórias';
       renderRoundSelector();
+      updatePdfTargetIndicator();
       renderBoard();
+      syncGitHubPhotoManifest(false);
+      if (syncConfig.mode !== 'local') {
+        pullFromCloud(false);
+      }
     });
   </script>
 </body>
