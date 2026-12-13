@@ -1,0 +1,315 @@
+{
+  "equipa": "Sintrense Jun.B S17 B",
+  "jornadaAtual": 11,
+  "atualizadoEm": "2026-12-13T02:35:00Z",
+  "esquemas": {
+    "ofensivo-esq": {
+      "nome": "Canto Ofensivo (Esquerda)",
+      "tipo": "ofensivo",
+      "lado": "esq",
+      "bola": {
+        "x": 3.5,
+        "y": 4.5
+      },
+      "emCampo": [
+        {
+          "playerId": "p-andre-braz",
+          "x": 10,
+          "y": 50,
+          "papel": "GR"
+        },
+        {
+          "playerId": "p-eduardo-saramago",
+          "x": 78,
+          "y": 36,
+          "papel": "1º Poste"
+        },
+        {
+          "playerId": "p-martim-teixeira",
+          "x": 84,
+          "y": 50,
+          "papel": "Zona Central"
+        },
+        {
+          "playerId": "p-parracho",
+          "x": 80,
+          "y": 65,
+          "papel": "2º Poste"
+        },
+        {
+          "playerId": "p-francisco-passarinho",
+          "x": 66,
+          "y": 24,
+          "papel": "Entrada Área"
+        },
+        {
+          "playerId": "p-senica",
+          "x": 58,
+          "y": 46,
+          "papel": "Equilíbrio"
+        },
+        {
+          "playerId": "p-diogo-marques",
+          "x": 55,
+          "y": 64,
+          "papel": "Cobertura"
+        },
+        {
+          "playerId": "p-pedro-vale",
+          "x": 74,
+          "y": 15,
+          "papel": "Curto / Apoio"
+        },
+        {
+          "playerId": "p-rui-dias",
+          "x": 14,
+          "y": 12,
+          "papel": "Marcador"
+        },
+        {
+          "playerId": "p-rodrigo-duarte",
+          "x": 86,
+          "y": 28,
+          "papel": "Ataque 1ª"
+        },
+        {
+          "playerId": "p-miguel-miranda",
+          "x": 68,
+          "y": 78,
+          "papel": "2ª Bola"
+        }
+      ]
+    },
+    "ofensivo-dir": {
+      "nome": "Canto Ofensivo (Direita)",
+      "tipo": "ofensivo",
+      "lado": "dir",
+      "bola": {
+        "x": 96.5,
+        "y": 4.5
+      },
+      "emCampo": [
+        {
+          "playerId": "p-andre-braz",
+          "x": 90,
+          "y": 50,
+          "papel": "GR"
+        },
+        {
+          "playerId": "p-eduardo-saramago",
+          "x": 22,
+          "y": 36,
+          "papel": "1º Poste"
+        },
+        {
+          "playerId": "p-martim-teixeira",
+          "x": 16,
+          "y": 50,
+          "papel": "Zona Central"
+        },
+        {
+          "playerId": "p-parracho",
+          "x": 20,
+          "y": 65,
+          "papel": "2º Poste"
+        },
+        {
+          "playerId": "p-francisco-passarinho",
+          "x": 34,
+          "y": 24,
+          "papel": "Entrada Área"
+        },
+        {
+          "playerId": "p-senica",
+          "x": 42,
+          "y": 46,
+          "papel": "Equilíbrio"
+        },
+        {
+          "playerId": "p-diogo-marques",
+          "x": 45,
+          "y": 64,
+          "papel": "Cobertura"
+        },
+        {
+          "playerId": "p-pedro-vale",
+          "x": 26,
+          "y": 15,
+          "papel": "Curto / Apoio"
+        },
+        {
+          "playerId": "p-rui-dias",
+          "x": 86,
+          "y": 12,
+          "papel": "Marcador"
+        },
+        {
+          "playerId": "p-rodrigo-duarte",
+          "x": 14,
+          "y": 28,
+          "papel": "Ataque 1ª"
+        },
+        {
+          "playerId": "p-miguel-miranda",
+          "x": 32,
+          "y": 78,
+          "papel": "2ª Bola"
+        }
+      ]
+    },
+    "defensivo-esq": {
+      "nome": "Canto Defensivo (Esquerda)",
+      "tipo": "defensivo",
+      "lado": "esq",
+      "bola": {
+        "x": 3.5,
+        "y": 4.5
+      },
+      "emCampo": [
+        {
+          "playerId": "p-andre-braz",
+          "x": 5,
+          "y": 50,
+          "papel": "GR"
+        },
+        {
+          "playerId": "p-eduardo-saramago",
+          "x": 11,
+          "y": 36,
+          "papel": "1º Poste"
+        },
+        {
+          "playerId": "p-martim-teixeira",
+          "x": 13,
+          "y": 46,
+          "papel": "Marcação Zonal"
+        },
+        {
+          "playerId": "p-parracho",
+          "x": 13,
+          "y": 56,
+          "papel": "Marcação Zonal"
+        },
+        {
+          "playerId": "p-ruan",
+          "x": 11,
+          "y": 66,
+          "papel": "2º Poste"
+        },
+        {
+          "playerId": "p-francisco-passarinho",
+          "x": 9,
+          "y": 26,
+          "papel": "Trave / Curto"
+        },
+        {
+          "playerId": "p-senica",
+          "x": 22,
+          "y": 42,
+          "papel": "Entrada Pequena"
+        },
+        {
+          "playerId": "p-diogo-marques",
+          "x": 22,
+          "y": 58,
+          "papel": "Entrada Grande"
+        },
+        {
+          "playerId": "p-pedro-vale",
+          "x": 34,
+          "y": 76,
+          "papel": "Contra-ataque"
+        },
+        {
+          "playerId": "p-rodrigo-duarte",
+          "x": 42,
+          "y": 62,
+          "papel": "Referência"
+        },
+        {
+          "playerId": "p-miguel-miranda",
+          "x": 36,
+          "y": 88,
+          "papel": "Saída Rápida"
+        }
+      ]
+    },
+    "defensivo-dir": {
+      "nome": "Canto Defensivo (Direita)",
+      "tipo": "defensivo",
+      "lado": "dir",
+      "bola": {
+        "x": 96.5,
+        "y": 4.5
+      },
+      "emCampo": [
+        {
+          "playerId": "p-andre-braz",
+          "x": 95,
+          "y": 50,
+          "papel": "GR"
+        },
+        {
+          "playerId": "p-eduardo-saramago",
+          "x": 89,
+          "y": 36,
+          "papel": "1º Poste"
+        },
+        {
+          "playerId": "p-martim-teixeira",
+          "x": 87,
+          "y": 46,
+          "papel": "Marcação Zonal"
+        },
+        {
+          "playerId": "p-parracho",
+          "x": 87,
+          "y": 56,
+          "papel": "Marcação Zonal"
+        },
+        {
+          "playerId": "p-ruan",
+          "x": 89,
+          "y": 66,
+          "papel": "2º Poste"
+        },
+        {
+          "playerId": "p-francisco-passarinho",
+          "x": 91,
+          "y": 26,
+          "papel": "Trave / Curto"
+        },
+        {
+          "playerId": "p-senica",
+          "x": 78,
+          "y": 42,
+          "papel": "Entrada Pequena"
+        },
+        {
+          "playerId": "p-diogo-marques",
+          "x": 78,
+          "y": 58,
+          "papel": "Entrada Grande"
+        },
+        {
+          "playerId": "p-pedro-vale",
+          "x": 66,
+          "y": 76,
+          "papel": "Contra-ataque"
+        },
+        {
+          "playerId": "p-rodrigo-duarte",
+          "x": 58,
+          "y": 62,
+          "papel": "Referência"
+        },
+        {
+          "playerId": "p-miguel-miranda",
+          "x": 64,
+          "y": 88,
+          "papel": "Saída Rápida"
+        }
+      ]
+    }
+  }
+}
