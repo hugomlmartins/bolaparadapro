@@ -1,3164 +1,937 @@
 <!DOCTYPE html>
-<html lang="pt-PT" class="dark">
+<html lang="pt">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bolas Paradas Pro — Quadro Táctico</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    // Configure Tailwind dark mode and Inter font family safely
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
-          }
-        }
-      }
-    };
-
-    // Configure PDF.js worker safely when available
-    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-  </script>
+  <title>Sintrense Sub-17 — Torneio & Galeria</title>
   <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #131b2e;
+      --surface-2: #1a243d;
+      --text: #f3f6fc;
+      --muted: #9fb0cc;
+      --accent: #22c55e;
+      --border: rgba(255, 255, 255, 0.09);
+      --amarelo: #eab308;
+      --vermelho: #ef4444;
+      --verde: #22c55e;
+    }
+
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #090d16;
-      color: #f8fafc;
-      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: linear-gradient(180deg, #090d16 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
     }
 
-    .pitch-surface {
-      background:
-        repeating-linear-gradient(
-          90deg,
-          rgba(22, 101, 52, 0.52) 0px,
-          rgba(22, 101, 52, 0.52) 8.333%,
-          rgba(20, 83, 45, 0.62) 8.333%,
-          rgba(20, 83, 45, 0.62) 16.666%
-        ),
-        radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.14), rgba(6, 24, 14, 0.78));
-      box-shadow:
-        inset 0 0 0 2px rgba(255, 255, 255, 0.14),
-        0 20px 50px -15px rgba(0, 0, 0, 0.75);
+    header {
+      background: rgba(19, 27, 46, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .touch-scroll-y {
-      touch-action: pan-y;
-      -webkit-overflow-scrolling: touch;
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
 
-    .draggable-touch {
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
     }
 
-    .player-token {
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      transition: transform 120ms ease, box-shadow 120ms ease;
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.25);
     }
 
-    .player-token.dragging {
-      z-index: 50;
-      transform: translate(-50%, -50%) scale(1.14);
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
     }
 
-    .player-token.drop-target-hover {
-      transform: translate(-50%, -50%) scale(1.18);
-      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.95));
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
-    .custom-arrow-line {
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
 
-    .custom-arrow-line.delete-hover {
-      stroke: #fb7185 !important;
-      stroke-width: 5.5 !important;
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.2);
     }
 
-    #dragGhostLayer {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      pointer-events: none;
+    .tab-btn.active {
+      background: var(--accent);
+      color: #06210f;
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-pill.warn {
+      background: rgba(234, 179, 8, 0.14);
+      color: #fde047;
+      border-color: rgba(234, 179, 8, 0.3);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .photo-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
-      70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: #0d1322;
     }
 
-    .pulse-swap {
-      animation: pulseRing 1.3s infinite;
+    .photo-meta {
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .photo-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .photo-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.7rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .team-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 0.45rem;
+    }
+
+    .dot-amarelo { background: var(--amarelo); }
+    .dot-vermelho { background: var(--vermelho); }
+    .dot-verde { background: var(--verde); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      color: #05200e;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    button.btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .match-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 0.65rem;
+    }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .score-input {
+      width: 54px;
+      text-align: center;
+      padding: 0.35rem;
+    }
+
+    .helper {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    pre {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      color: #cbd5e1;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
-
-  <!-- Drag ghost and non-blocking toast notifications -->
-  <div id="dragGhostLayer" aria-hidden="true"></div>
-  <div id="toastContainer" class="fixed top-4 right-4 z-[110] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
-
-  <!-- Main Header -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg border border-emerald-400/30">
-          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <line x1="12" y1="4" x2="12" y2="20" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </div>
-
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Bolas Paradas Pro</h1>
-            <select
-              id="roundSelector"
-              onchange="selectRoundFromBar(this.value)"
-              aria-label="Selecionar jornada ativa"
-              class="min-h-[36px] bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-2.5 py-1 text-xs font-bold text-emerald-300"
-            ></select>
-          </div>
-
-          <div class="flex items-center gap-2 text-xs text-slate-400 mt-1 flex-wrap">
-            <input
-              id="matchTitleInput"
-              type="text"
-              value="Jornada 1"
-              aria-label="Nome da jornada ativa"
-              class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-emerald-400 focus:outline-none text-slate-300 font-medium px-0.5 py-0 transition-colors max-w-[220px] sm:max-w-xs"
-            />
-            <span id="saveIndicator" class="text-[11px] text-emerald-400 hidden sm:inline">• Guardado</span>
-            <button
-              id="cloudSyncBadgeBtn"
-              type="button"
-              onclick="openCloudSyncModal()"
-              class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition"
-            >
-              ☁️ Sync: Local
-            </button>
-          </div>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">SU17</div>
+        <div>
+          <h1>Sintrense Sub-17</h1>
+          <p>Torneio Interno, Convocatórias &amp; Galeria de Fotos</p>
         </div>
       </div>
-
-      <!-- Primary Navigation Tabs -->
-      <nav class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto justify-between sm:justify-start gap-1">
-        <button
-          id="tabBoard"
-          type="button"
-          onclick="switchView('board')"
-          class="min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow"
-        >
-          Quadro &amp; Jogo
-        </button>
-        <button
-          id="tabSquad"
-          type="button"
-          onclick="switchView('squad')"
-          class="min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
-        >
-          Convocados (18)
-        </button>
-        <button
-          id="tabRoster"
-          type="button"
-          onclick="switchView('roster')"
-          class="min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
-        >
-          Plantel (26)
-        </button>
+      <nav aria-label="Secções principais">
+        <button class="tab-btn active" data-tab="torneio">Torneio</button>
+        <button class="tab-btn" data-tab="atletas">Atletas &amp; Fotos</button>
+        <button class="tab-btn" data-tab="vencedores">Vencedores &amp; Campeãs</button>
+        <button class="tab-btn" data-tab="config">Configuração &amp; PDF</button>
       </nav>
-
-      <!-- Rounds & Data Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button
-          type="button"
-          onclick="openMatchPresetsModal()"
-          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
-        >
-          Jornadas
-        </button>
-        <button
-          type="button"
-          onclick="openCloudSyncModal()"
-          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition"
-        >
-          Sincronizar
-        </button>
-        <button
-          type="button"
-          onclick="exportJSON()"
-          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
-        >
-          Exportar
-        </button>
-        <label
-          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer flex items-center"
-        >
-          <span>Importar</span>
-          <input id="importJsonInput" type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
-        </label>
-        <button
-          type="button"
-          onclick="resetAllData()"
-          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-800/60 transition"
-        >
-          Repor
-        </button>
-      </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4">
-
-    <!-- VIEW 1: TACTICAL BOARD -->
-    <section id="viewBoard" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-
-      <div class="xl:col-span-8 space-y-3">
-        <!-- Scenarios & Drawing Controls -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-scenario="corner_att_left" onclick="selectScenario('corner_att_left')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Of. Esq.</button>
-            <button type="button" data-scenario="corner_att_right" onclick="selectScenario('corner_att_right')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Of. Dir.</button>
-            <button type="button" data-scenario="corner_def_left" onclick="selectScenario('corner_def_left')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Def. Esq.</button>
-            <button type="button" data-scenario="corner_def_right" onclick="selectScenario('corner_def_right')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Def. Dir.</button>
-            <button type="button" data-scenario="fk_wide_att" onclick="selectScenario('fk_wide_att')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Lat. Of.</button>
-            <button type="button" data-scenario="fk_wide_def" onclick="selectScenario('fk_wide_def')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Lat. Def.</button>
-            <button type="button" data-scenario="fk_central" onclick="selectScenario('fk_central')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Frontal</button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btnToggleArrows" type="button" onclick="toggleArrows()" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">Setas</button>
-            <button id="btnToggleLabels" type="button" onclick="toggleZoneLabels()" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition">Zonas</button>
-            <button id="btnDrawMode" type="button" onclick="toggleCustomArrowMode()" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">+ Seta</button>
-            <button id="btnEraseArrowMode" type="button" onclick="toggleEraseArrowMode()" class="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition">Apagar Seta</button>
-            <button type="button" onclick="clearCustomArrows()" class="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Limpar Setas</button>
-            <button type="button" onclick="resetCurrentScenarioLayout()" class="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition">Repor Esquema</button>
-          </div>
+  <main>
+    <!-- TAB 1: TORNEIO -->
+    <section id="tab-torneio" class="panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Classificação</h2>
+          <span id="sync-status" class="status-pill warn">A verificar fotos.json...</span>
         </div>
-
-        <!-- Pitch Canvas -->
-        <div class="relative w-full aspect-[100/65] rounded-2xl overflow-hidden pitch-surface border border-emerald-400/25">
-          <svg viewBox="0 0 1000 650" class="w-full h-full block" aria-label="Relvado táctico">
-            <defs>
-              <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
-                <polygon points="0 0, 8 3.5, 0 7" fill="#facc15" />
-              </marker>
-              <marker id="customArrowHead" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
-                <polygon points="0 0, 8 3.5, 0 7" fill="#38bdf8" />
-              </marker>
-            </defs>
-
-            <rect x="24" y="24" width="952" height="602" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="3" />
-            <line x1="500" y1="24" x2="500" y2="626" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" />
-            <circle cx="500" cy="325" r="78" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" />
-            <circle cx="500" cy="325" r="4.5" fill="rgba(255,255,255,0.8)" />
-
-            <rect x="24" y="135" width="165" height="380" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
-            <rect x="24" y="225" width="60" height="200" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
-            <circle cx="136" cy="325" r="4" fill="rgba(255,255,255,0.8)" />
-            <path d="M 189 258 A 78 78 0 0 1 189 392" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
-
-            <rect x="811" y="135" width="165" height="380" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
-            <rect x="916" y="225" width="60" height="200" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
-            <circle cx="864" cy="325" r="4" fill="rgba(255,255,255,0.8)" />
-            <path d="M 811 258 A 78 78 0 0 0 811 392" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
-
-            <g id="zoneLabelsLayer"></g>
-            <g id="defaultArrowsLayer"></g>
-            <g id="customArrowsLayer"></g>
-            <line id="previewArrowLine" x1="0" y1="0" x2="0" y2="0" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4" marker-end="url(#customArrowHead)" class="hidden" />
-          </svg>
-
-          <!-- Draggable Set-Piece Ball -->
-          <div
-            id="setPieceBall"
-            title="Arrastar bola"
-            style="left: 2.4%; top: 3.7%;"
-            class="draggable-touch cursor-grab active:cursor-grabbing absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white border-2 border-slate-900 shadow-lg z-20"
-          ></div>
-
-          <div id="pitchPlayersLayer" class="absolute inset-0 z-20"></div>
-          <div id="drawCaptureOverlay" class="hidden absolute inset-0 z-30 cursor-crosshair bg-sky-950/15"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Equipa</th>
+                <th>J</th>
+                <th>V</th>
+                <th>E</th>
+                <th>D</th>
+                <th>GM</th>
+                <th>GS</th>
+                <th>DG</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody id="standings-body"></tbody>
+          </table>
         </div>
+      </div>
 
-        <!-- Scenario Tactical Instruction -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
-          <label for="scenarioNoteInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-            Instrução Táctica do Cenário
+      <div class="card">
+        <div class="card-header">
+          <h2>Jogos &amp; Resultados</h2>
+          <button id="btn-recalc" class="btn-secondary" type="button">Atualizar Tabela</button>
+        </div>
+        <div id="matches-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ATLETAS & FOTOS -->
+    <section id="tab-atletas" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Fotos de Atletas (Normalização Automática por Nome)</h2>
+          <span class="status-pill">Pasta: /fotos · Índice: ./fotos.json</span>
+        </div>
+        <p class="helper" style="margin-bottom: 1rem;">
+          O sistema cruza automaticamente o nome do atleta com os ficheiros registados em <code>./fotos.json</code> (ou diretamente em <code>fotos/&lt;nome-normalizado&gt;.jpg</code>).
+        </p>
+        <div id="athletes-grid" class="grid-gallery"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VENCEDORES & CAMPEÃS -->
+    <section id="tab-vencedores" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Equipas Vencedoras de Treino</h2>
+        </div>
+        <form id="winner-form" class="form-grid" style="margin-bottom: 1rem;">
+          <label>
+            Título / Sessão de Treino
+            <input type="text" id="winner-title" placeholder="Ex: Jogo-treino 12/12/2026" required />
           </label>
-          <input
-            id="scenarioNoteInput"
-            type="text"
-            oninput="updateScenarioNote(this.value)"
-            placeholder="Escreve a indicação para este lance..."
-            class="w-full min-h-[42px] bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200"
-          />
+          <label>
+            Equipa / Jogadores
+            <input type="text" id="winner-team" placeholder="Ex: Equipa Amarela" required />
+          </label>
+          <label>
+            Nome do ficheiro em /fotos (opcional)
+            <input type="text" id="winner-file" placeholder="Ex: treino-amarela.jpg" />
+          </label>
+        </form>
+        <div class="actions" style="margin-top: 0; margin-bottom: 1.25rem;">
+          <button type="submit" form="winner-form" class="btn-primary">Adicionar Vencedor de Treino</button>
         </div>
+        <div id="winners-grid" class="grid-gallery"></div>
       </div>
 
-      <!-- Right Sidebar: Bench & Substitutions -->
-      <aside class="xl:col-span-4 space-y-4">
-        <div id="swapHintBanner" class="hidden items-center justify-between gap-2 bg-sky-950/90 border border-sky-400/60 rounded-2xl px-4 py-3 text-xs font-bold text-sky-100 shadow-lg">
-          <span>Toca no titular no campo que vai sair.</span>
-          <button type="button" onclick="cancelPendingSub()" class="min-h-[36px] px-3 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold">Cancelar</button>
+      <div class="card">
+        <div class="card-header">
+          <h2>Galeria de Campeãs</h2>
         </div>
-
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm font-extrabold text-white">Suplentes no Banco</h2>
-              <span id="benchCountBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">0</span>
-            </div>
-            <button type="button" onclick="resetToInitialEleven()" class="min-h-[38px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-              11 Inicial
-            </button>
-          </div>
-
-          <p class="text-[11px] text-slate-400 mb-3">
-            Arrasta um suplente para cima de um titular no campo ou toca em <strong>Entra</strong> e depois no titular.
-          </p>
-
-          <div id="benchList" class="space-y-2 max-h-[420px] overflow-y-auto touch-scroll-y pr-1"></div>
-        </div>
-
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 class="text-sm font-extrabold text-white">Substituições do Jogo</h2>
-            <button
-              id="btnUndoSub"
-              type="button"
-              onclick="undoLastSub()"
-              disabled
-              class="min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-300 border border-slate-700"
-            >
-              Anular Última
-            </button>
-          </div>
-          <div id="subHistoryList" class="space-y-1.5 text-xs"></div>
-        </div>
-      </aside>
-    </section>
-
-    <!-- VIEW 2: SQUAD SELECTION (11 STARTERS + 7 SUBS) + PDF IMPORT -->
-    <section id="viewSquad" class="hidden space-y-4">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 flex-wrap">
-            <span id="startersCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Titulares: 0 / 11</span>
-            <span id="subsCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">Suplentes: 0 / 7</span>
-            <span id="squadStatusBadge" class="text-xs font-semibold text-slate-400"></span>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button
-              type="button"
-              onclick="loadConvocatoriaPdfForActiveRound(true)"
-              class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white"
-            >
-              Ler PDF da Jornada
-            </button>
-            <label class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer flex items-center">
-              <span>Abrir PDF Local</span>
-              <input type="file" accept="application/pdf,.pdf" onchange="handleLocalConvocatoriaPdf(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="autoFillMatchday()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
-              Preencher 11 + 7
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80 text-xs">
-          <span class="text-slate-400 font-semibold">Pasta PDFs:</span>
-          <input
-            id="pdfFolderInput"
-            type="text"
-            onchange="updatePdfFolder(this.value)"
-            placeholder="./convocatórias"
-            class="min-h-[36px] bg-slate-950 border border-slate-800 focus:border-sky-400 focus:outline-none rounded-lg px-2.5 py-1 text-xs text-sky-300 w-44"
-          />
-          <span id="pdfTargetHint" class="text-[11px] text-slate-400">
-            Ficheiro alvo para esta jornada: <code id="pdfTargetFileCode" class="text-emerald-300">./convocatórias/jornada11.pdf</code>
-          </span>
-          <span id="pdfLastReport" class="text-[11px] text-amber-300 ml-auto"></span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-          <h2 class="text-sm font-extrabold text-emerald-300 mb-3">11 Titulares</h2>
-          <div id="matchdayStartersList" class="space-y-2"></div>
-        </div>
-
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-          <h2 class="text-sm font-extrabold text-sky-300 mb-3">7 Suplentes</h2>
-          <div id="matchdaySubsList" class="space-y-2"></div>
-        </div>
-
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-          <h2 class="text-sm font-extrabold text-slate-300 mb-3">Restantes no Plantel</h2>
-          <div id="matchdayUnselectedList" class="space-y-2"></div>
-        </div>
+        <div id="champions-grid" class="grid-gallery"></div>
       </div>
     </section>
 
-    <!-- VIEW 3: FULL ROSTER -->
-    <section id="viewRoster" class="hidden space-y-4">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-extrabold text-white">Plantel — Sintrense S17 B (26 Atletas)</h2>
-            <p class="text-xs text-slate-400">
-              Lê <code id="manifestHint" class="text-sky-300">./fotos/fotos.json</code> (se existir) e carrega <code id="photoBaseHint" class="text-emerald-300">./fotos/&lt;ficheiro&gt;</code> com fallback para caricatura.
-            </p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="syncGitHubPhotoManifest(true)" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">
-              Sincronizar JSON
-            </button>
-            <button type="button" onclick="openPlayerModal(null)" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
-              + Novo Jogador
-            </button>
-          </div>
+    <!-- TAB 4: CONFIGURAÇÃO & PDF -->
+    <section id="tab-config" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Nomes das Equipas</h2>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/80">
-          <input
-            id="rosterSearchInput"
-            type="search"
-            oninput="renderRosterView()"
-            placeholder="Pesquisar atleta ou posição..."
-            aria-label="Pesquisar atleta ou posição"
-            class="min-h-[38px] flex-1 min-w-[200px] bg-slate-950 border border-slate-800 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-white"
-          />
-          <select
-            id="rosterSortSelect"
-            onchange="renderRosterView()"
-            aria-label="Ordenar plantel"
-            class="min-h-[38px] bg-slate-950 border border-slate-800 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs font-bold text-slate-200"
-          >
-            <option value="number">Ordenar: N.º</option>
-            <option value="name">Ordenar: Nome</option>
-            <option value="pos">Ordenar: Posição</option>
-          </select>
-          <input
-            id="photoBaseDirInput"
-            type="text"
-            onchange="updatePhotoBaseDir(this.value)"
-            placeholder="./fotos"
-            aria-label="Pasta ou URL base das fotos no GitHub"
-            class="min-h-[38px] flex-1 min-w-[220px] bg-slate-950 border border-slate-800 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-emerald-300"
-          />
+        <div class="form-grid">
+          <label>
+            Equipa 1 (Amarelo)
+            <input type="text" id="name-amarelo" />
+          </label>
+          <label>
+            Equipa 2 (Vermelho)
+            <input type="text" id="name-vermelho" />
+          </label>
+          <label>
+            Equipa 3 (Verde)
+            <input type="text" id="name-verde" />
+          </label>
+        </div>
+        <div class="actions">
+          <button id="btn-save-teams" class="btn-primary" type="button">Guardar Nomes</button>
+          <button id="btn-export-json" class="btn-secondary" type="button">Exportar Estado (.json)</button>
+          <label class="btn-secondary" style="cursor:pointer;">
+            Importar Estado (.json)
+            <input type="file" id="import-json-input" accept="application/json" style="display:none;" />
+          </label>
         </div>
       </div>
 
-      <div id="fullRosterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Leitura de Convocatória (PDF / Texto)</h2>
+        </div>
+        <p class="helper" style="margin-bottom: 0.75rem;">
+          Seleciona um ficheiro PDF de convocatória para extrair texto automaticamente (quando suportado pelo navegador/PDF) ou cola/edita os nomes convocados abaixo.
+        </p>
+        <div class="form-grid" style="margin-bottom: 0.85rem;">
+          <label>
+            Carregar PDF da Convocatória
+            <input type="file" id="pdf-convocatoria-input" accept="application/pdf" />
+          </label>
+        </div>
+        <label>
+          Lista de Convocados (um atleta por linha)
+          <textarea id="convocatoria-text" rows="7" placeholder="Miguel&#10;Duarte&#10;André Braz&#10;Santiago&#10;Rodrigo Silvestre"></textarea>
+        </label>
+        <div class="actions">
+          <button id="btn-apply-convocatoria" class="btn-primary" type="button">Atualizar Lista de Atletas</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Diagnóstico de <code>./fotos.json</code></h2>
+        </div>
+        <pre id="fotos-json-preview">A carregar...</pre>
+      </div>
     </section>
   </main>
 
-  <!-- MODAL: CLOUD SYNC -->
-  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-extrabold text-white">Sincronização entre Dispositivos</h3>
-          <p class="text-xs text-slate-400">Mantém jornadas, convocatórias e quadros iguais em todos os aparelhos.</p>
-        </div>
-        <button type="button" onclick="closeCloudSyncModal()" class="min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Fechar</button>
-      </div>
-
-      <div>
-        <label for="syncModeSelect" class="block text-xs font-bold text-slate-300 mb-1">Modo de Sincronização</label>
-        <select id="syncModeSelect" onchange="toggleSyncFieldsVisibility()" class="w-full min-h-[42px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-          <option value="local">Apenas neste dispositivo (localStorage)</option>
-          <option value="supabase">Supabase (tabela JSON na nuvem — recomendado)</option>
-          <option value="rest">Endpoint HTTP/JSON próprio (GET / PUT ou POST)</option>
-        </select>
-      </div>
-
-      <div id="supabaseFields" class="hidden space-y-2.5 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-        <div>
-          <label for="sbUrlInput" class="block text-[11px] font-bold text-slate-300 mb-1">Supabase Project URL</label>
-          <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-        </div>
-        <div>
-          <label for="sbAnonKeyInput" class="block text-[11px] font-bold text-slate-300 mb-1">Supabase anon public key</label>
-          <input id="sbAnonKeyInput" type="password" placeholder="eyJhbGciOi..." class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label for="sbTableInput" class="block text-[11px] font-bold text-slate-300 mb-1">Tabela</label>
-            <input id="sbTableInput" type="text" placeholder="quadro_tactico" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-          </div>
-          <div>
-            <label for="sbDocIdInput" class="block text-[11px] font-bold text-slate-300 mb-1">ID do Registo</label>
-            <input id="sbDocIdInput" type="text" placeholder="sintrense_s17b" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-          </div>
-        </div>
-        <p class="text-[11px] text-slate-400">
-          SQL rápido: <code class="text-emerald-300">create table quadro_tactico (id text primary key, estado jsonb, updated_at timestamptz default now());</code>
-        </p>
-      </div>
-
-      <div id="restFields" class="hidden space-y-2.5 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-        <div>
-          <label for="restUrlInput" class="block text-[11px] font-bold text-slate-300 mb-1">URL do Endpoint JSON</label>
-          <input id="restUrlInput" type="url" placeholder="https://.../estado-sintrense" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-        </div>
-        <div>
-          <label for="restMethodInput" class="block text-[11px] font-bold text-slate-300 mb-1">Método de Escrita</label>
-          <select id="restMethodInput" class="w-full min-h-[38px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white">
-            <option value="PUT">PUT</option>
-            <option value="POST">POST</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-        <button type="button" onclick="saveSyncConfigAndPush(false)" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-          Guardar Configuração
-        </button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="pullFromCloud(true)" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-700 hover:bg-sky-600 text-white">
-            Baixar Nuvem
-          </button>
-          <button type="button" onclick="pushToCloud(true)" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
-            Enviar p/ Nuvem
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: PLAYER ROLE IN SCENARIO -->
-  <div id="roleModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div>
-        <div id="roleModalScenarioLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400"></div>
-        <h3 id="roleModalPlayerName" class="text-lg font-extrabold text-white mt-0.5"></h3>
-      </div>
-
-      <div>
-        <label for="roleAssignmentInput" class="block text-xs font-bold text-slate-300 mb-1.5">Função / Posição neste lance</label>
-        <input id="roleAssignmentInput" type="text" class="w-full min-h-[44px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
-      </div>
-
-      <div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="setQuickRole('1.º Poste')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">1.º Poste</button>
-        <button type="button" onclick="setQuickRole('2.º Poste')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">2.º Poste</button>
-        <button type="button" onclick="setQuickRole('Entrada Área')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Entrada Área</button>
-        <button type="button" onclick="setQuickRole('Cobertura')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Cobertura</button>
-        <button type="button" onclick="setQuickRole('')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300">Limpar</button>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeRoleModal()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Fechar</button>
-        <button type="button" onclick="saveRoleAssignment()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CREATE / EDIT PLAYER -->
-  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <form onsubmit="savePlayerFromModal(event)" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 id="playerModalTitle" class="text-lg font-extrabold text-white">Jogador</h3>
-        <div id="playerModalAvatarPreview" class="w-12 h-12 rounded-full overflow-hidden border border-white/20"></div>
-      </div>
-
-      <input id="editPlayerId" type="hidden" />
-
-      <div>
-        <label for="playerNameInput" class="block text-xs font-bold text-slate-300 mb-1">Nome</label>
-        <input id="playerNameInput" type="text" required class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
-      </div>
-
-      <div>
-        <label for="playerPhotoFileInput" class="block text-xs font-bold text-slate-300 mb-1">Ficheiro em ./fotos/ (ex.: Braz.jpg)</label>
-        <input id="playerPhotoFileInput" type="text" class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-xs text-emerald-300" />
-      </div>
-
-      <div class="grid grid-cols-3 gap-2">
-        <div>
-          <label for="playerNumberInput" class="block text-xs font-bold text-slate-300 mb-1">N.º</label>
-          <input id="playerNumberInput" type="number" min="1" max="99" required class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
-        </div>
-        <div>
-          <label for="playerPosInput" class="block text-xs font-bold text-slate-300 mb-1">Posição</label>
-          <select id="playerPosInput" class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-2 py-2 text-sm text-white">
-            <option value="GR">GR</option>
-            <option value="DC">DC</option>
-            <option value="LD">LD</option>
-            <option value="LE">LE</option>
-            <option value="MDC">MDC</option>
-            <option value="MC">MC</option>
-            <option value="MO">MO</option>
-            <option value="EXT">EXT</option>
-            <option value="PL">PL</option>
-          </select>
-        </div>
-        <div>
-          <label for="playerStyleInput" class="block text-xs font-bold text-slate-300 mb-1">Caricatura</label>
-          <select id="playerStyleInput" class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-2 py-2 text-sm text-white">
-            <option value="classic">Clássico</option>
-            <option value="curly">Caracóis</option>
-            <option value="buzz">Curto</option>
-            <option value="ponytail">Apanhado</option>
-            <option value="cap">Fita/Boné</option>
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <span class="block text-xs font-bold text-slate-300 mb-1.5">Cor do Peão</span>
-        <div id="colorPalette" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <label class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
-          <span>Foto Local</span>
-          <input type="file" accept="image/*" onchange="handlePlayerPhotoUpload(event)" class="hidden" />
-        </label>
-        <button type="button" onclick="clearPlayerPhoto()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">
-          Usar ./fotos ou Caricatura
-        </button>
-      </div>
-
-      <div class="flex items-center justify-between gap-2 pt-2">
-        <button id="deletePlayerBtn" type="button" onclick="deleteCurrentModalPlayer()" class="hidden min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-rose-950 hover:bg-rose-900 text-rose-200">
-          Eliminar
-        </button>
-        <div class="flex items-center gap-2 ml-auto">
-          <button type="button" onclick="closePlayerModal()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancelar</button>
-          <button type="submit" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar</button>
-        </div>
-      </div>
-    </form>
-  </div>
-
-  <!-- MODAL: ROUNDS / MATCHES -->
-  <div id="presetsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-white">Jornadas e Jogos</h3>
-        <button type="button" onclick="closeMatchPresetsModal()" class="min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Fechar</button>
-      </div>
-
-      <div class="flex gap-2">
-        <input
-          id="newPresetNameInput"
-          type="text"
-          placeholder="Ex.: J35 • Jogo Extra"
-          class="flex-1 min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm text-white"
-        />
-        <button type="button" onclick="saveCurrentMatchAsPreset()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0">
-          + Criar Jornada
-        </button>
-      </div>
-
-      <div id="savedPresetsList" class="space-y-2 max-h-72 overflow-y-auto touch-scroll-y"></div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = 'bolas_paradas_pro_v5';
-    const SYNC_CONFIG_KEY = 'bolas_paradas_sync_cfg_v1';
+    const STORAGE_KEY = "sintrense_u17_state_v1";
 
-    const TOKEN_COLORS = [
-      { name: 'Esmeralda', hex: '#059669' },
-      { name: 'Azul Celeste', hex: '#0284c7' },
-      { name: 'Âmbar', hex: '#d97706' },
-      { name: 'Índigo', hex: '#4f46e5' },
-      { name: 'Vermelho', hex: '#dc2626' },
-      { name: 'Roxo', hex: '#7c3aed' },
-      { name: 'Teal', hex: '#0d9488' },
-      { name: 'Cinza Ardósia', hex: '#475569' }
+    const DEFAULT_ATHLETES = [
+      "Miguel", "Duarte", "André Braz", "Santiago", "Parracho", "Saramago",
+      "Paredes", "Teixeira", "Passarinho", "Rodrigo Silvestre", "Diogo Marques",
+      "Samir", "Antônio", "Rui Dias", "Miguel Miranda", "Pedro Vale",
+      "Rodrigo Duarte", "Ruben", "Diogo Pires"
     ];
 
-    const SCENARIOS = {
-      corner_att_left: {
-        id: 'corner_att_left',
-        label: 'Canto Ofensivo (Esquerdo)',
-        ball: { x: 2.4, y: 3.7 },
-        note: 'Cobrança ao 1.º/2.º poste com ocupação da entrada da área, GR no lado oposto e cobertura atrás.',
-        zones: [
-          { x: 11, y: 32, text: 'Zona 1' },
-          { x: 14, y: 50, text: 'Zona 2' },
-          { x: 12, y: 76, text: 'Zona 3' },
-          { x: 25, y: 42, text: 'Zona 5' }
-        ],
-        defaultArrows: [
-          { x1: 3.5, y1: 5, x2: 11, y2: 34 },
-          { x1: 18, y1: 52, x2: 11.5, y2: 37 },
-          { x1: 25, y1: 36, x2: 14, y2: 47 }
-        ],
-        slots: [
-          { x: 4.5, y: 7.5, role: 'Cobrador' },
-          { x: 11.5, y: 36, role: 'Zona 1' },
-          { x: 13.5, y: 49, role: 'Zona 2' },
-          { x: 11.5, y: 74, role: 'Zona 3' },
-          { x: 18, y: 24, role: 'Apoio Curto' },
-          { x: 24.5, y: 37, role: 'Zona 5' },
-          { x: 25.5, y: 55, role: '2.ª Bola' },
-          { x: 17, y: 63, role: 'Bloco' },
-          { x: 37, y: 32, role: 'Equilíbrio' },
-          { x: 52, y: 54, role: 'Zona 6' },
-          { x: 92, y: 50, role: 'GR' }
-        ]
+    const DEFAULT_STATE = {
+      teams: {
+        amarelo: "Sintrense Amarelo",
+        vermelho: "Sintrense Vermelho",
+        verde: "Sintrense Verde"
       },
-      corner_att_right: {
-        id: 'corner_att_right',
-        label: 'Canto Ofensivo (Direito)',
-        ball: { x: 97.6, y: 3.7 },
-        note: 'Ataque às zonas da área pelo lado direito, GR no lado oposto e vigilância da entrada da área.',
-        zones: [
-          { x: 89, y: 32, text: 'Zona 1' },
-          { x: 86, y: 50, text: 'Zona 2' },
-          { x: 88, y: 76, text: 'Zona 3' },
-          { x: 75, y: 42, text: 'Zona 5' }
-        ],
-        defaultArrows: [
-          { x1: 96.5, y1: 5, x2: 89, y2: 34 },
-          { x1: 82, y1: 52, x2: 88.5, y2: 37 },
-          { x1: 75, y1: 36, x2: 86, y2: 47 }
-        ],
-        slots: [
-          { x: 95.5, y: 7.5, role: 'Cobrador' },
-          { x: 88.5, y: 36, role: 'Zona 1' },
-          { x: 86.5, y: 49, role: 'Zona 2' },
-          { x: 88.5, y: 74, role: 'Zona 3' },
-          { x: 82, y: 24, role: 'Apoio Curto' },
-          { x: 75.5, y: 37, role: 'Zona 5' },
-          { x: 74.5, y: 55, role: '2.ª Bola' },
-          { x: 83, y: 63, role: 'Bloco' },
-          { x: 63, y: 32, role: 'Equilíbrio' },
-          { x: 48, y: 54, role: 'Zona 6' },
-          { x: 8, y: 50, role: 'GR' }
-        ]
-      },
-      corner_def_left: {
-        id: 'corner_def_left',
-        label: 'Canto Defensivo (Esquerdo)',
-        ball: { x: 2.4, y: 3.7 },
-        note: 'Marcação HxH e proteção das zonas junto à baliza com saída rápida.',
-        zones: [
-          { x: 10, y: 39, text: 'Zona 1' },
-          { x: 11, y: 50, text: 'Zona 2' },
-          { x: 10, y: 61, text: 'Zona 3' },
-          { x: 26, y: 25, text: 'Saída' }
-        ],
-        defaultArrows: [
-          { x1: 11, y1: 50, x2: 24, y2: 46 },
-          { x1: 26, y1: 22, x2: 45, y2: 18 }
-        ],
-        slots: [
-          { x: 4.5, y: 50, role: 'GR' },
-          { x: 9.5, y: 38, role: 'Zona 1' },
-          { x: 11.5, y: 46, role: 'Zona 2' },
-          { x: 11.5, y: 54, role: 'HxH' },
-          { x: 10, y: 63, role: 'Zona 3' },
-          { x: 15, y: 31, role: 'HxH' },
-          { x: 16.5, y: 50, role: 'HxH' },
-          { x: 15.5, y: 71, role: 'HxH' },
-          { x: 22, y: 41, role: 'Zona 5' },
-          { x: 26, y: 20, role: 'Saída' },
-          { x: 29, y: 62, role: 'Zona 6' }
-        ]
-      },
-      corner_def_right: {
-        id: 'corner_def_right',
-        label: 'Canto Defensivo (Direito)',
-        ball: { x: 97.6, y: 3.7 },
-        note: 'Fechar zonas da baliza pelo lado direito e preparar transição.',
-        zones: [
-          { x: 90, y: 39, text: 'Zona 1' },
-          { x: 89, y: 50, text: 'Zona 2' },
-          { x: 90, y: 61, text: 'Zona 3' },
-          { x: 74, y: 25, text: 'Saída' }
-        ],
-        defaultArrows: [
-          { x1: 89, y1: 50, x2: 76, y2: 46 },
-          { x1: 74, y1: 22, x2: 55, y2: 18 }
-        ],
-        slots: [
-          { x: 95.5, y: 50, role: 'GR' },
-          { x: 90.5, y: 38, role: 'Zona 1' },
-          { x: 88.5, y: 46, role: 'Zona 2' },
-          { x: 88.5, y: 54, role: 'HxH' },
-          { x: 90, y: 63, role: 'Zona 3' },
-          { x: 85, y: 31, role: 'HxH' },
-          { x: 83.5, y: 50, role: 'HxH' },
-          { x: 84.5, y: 71, role: 'HxH' },
-          { x: 78, y: 41, role: 'Zona 5' },
-          { x: 74, y: 20, role: 'Saída' },
-          { x: 71, y: 62, role: 'Zona 6' }
-        ]
-      },
-      fk_wide_att: {
-        id: 'fk_wide_att',
-        label: 'Livre Lateral Ofensivo',
-        ball: { x: 25, y: 14 },
-        note: 'Ataque em diagonal às zonas da área e vigilância da 2.ª bola.',
-        zones: [
-          { x: 11, y: 36, text: 'Zona 1' },
-          { x: 13, y: 55, text: 'Zona 2' },
-          { x: 22, y: 22, text: 'Linha' }
-        ],
-        defaultArrows: [
-          { x1: 25, y1: 14, x2: 12, y2: 48 },
-          { x1: 24, y1: 30, x2: 12, y2: 44 }
-        ],
-        slots: [
-          { x: 25, y: 14, role: 'Cobrador' },
-          { x: 22, y: 24, role: 'Apoio' },
-          { x: 12, y: 36, role: 'Zona 1' },
-          { x: 14, y: 48, role: 'Zona 2' },
-          { x: 12, y: 64, role: 'Zona 3' },
-          { x: 20, y: 34, role: 'Diagonal' },
-          { x: 21, y: 56, role: 'Zona 5' },
-          { x: 29, y: 44, role: '2.ª Bola' },
-          { x: 38, y: 28, role: 'Equilíbrio' },
-          { x: 42, y: 58, role: 'Zona 6' },
-          { x: 6, y: 50, role: 'GR' }
-        ]
-      },
-      fk_wide_def: {
-        id: 'fk_wide_def',
-        label: 'Livre Lateral Defensivo',
-        ball: { x: 25, y: 14 },
-        note: 'Alinhamento defensivo e proteção do 2.º poste.',
-        zones: [
-          { x: 16, y: 38, text: 'Linha Def.' },
-          { x: 11, y: 65, text: 'Zona 3' },
-          { x: 36, y: 22, text: 'Saída' }
-        ],
-        defaultArrows: [
-          { x1: 16, y1: 48, x2: 12, y2: 48 }
-        ],
-        slots: [
-          { x: 5, y: 50, role: 'GR' },
-          { x: 15, y: 34, role: 'Marcação' },
-          { x: 16, y: 44, role: 'Central 1.º' },
-          { x: 16, y: 54, role: 'Central 2.º' },
-          { x: 13, y: 66, role: 'Zona 3' },
-          { x: 21, y: 28, role: 'Pressão' },
-          { x: 22, y: 39, role: 'Marcação' },
-          { x: 22, y: 59, role: 'Zona 5' },
-          { x: 30, y: 48, role: 'Zona 6' },
-          { x: 36, y: 20, role: 'Saída' },
-          { x: 38, y: 75, role: 'Apoio' }
-        ]
-      },
-      fk_central: {
-        id: 'fk_central',
-        label: 'Livre Frontal / Perigoso',
-        ball: { x: 23.5, y: 50 },
-        note: 'Remate direto ou combinação curta com atenção às zonas de ressalto.',
-        zones: [
-          { x: 14, y: 50, text: 'Área' },
-          { x: 28, y: 42, text: 'Zona 5' }
-        ],
-        defaultArrows: [
-          { x1: 23.5, y1: 50, x2: 9, y2: 46 },
-          { x1: 20, y1: 38, x2: 12, y2: 56 }
-        ],
-        slots: [
-          { x: 23.5, y: 50, role: 'Cobrador' },
-          { x: 20, y: 38, role: '2.º Cobrador' },
-          { x: 12, y: 36, role: 'Zona 1' },
-          { x: 13, y: 56, role: 'Zona 3' },
-          { x: 16, y: 24, role: 'Apoio Esq.' },
-          { x: 16, y: 76, role: 'Apoio Dir.' },
-          { x: 29, y: 40, role: 'Zona 5' },
-          { x: 29, y: 58, role: '2.ª Bola' },
-          { x: 40, y: 34, role: 'Equilíbrio' },
-          { x: 44, y: 56, role: 'Zona 6' },
-          { x: 6, y: 50, role: 'GR' }
-        ]
-      }
+      matches: [
+        { id: 1, home: "amarelo", away: "vermelho", homeGoals: null, awayGoals: null },
+        { id: 2, home: "verde", away: "amarelo", homeGoals: null, awayGoals: null },
+        { id: 3, home: "vermelho", away: "verde", homeGoals: null, awayGoals: null }
+      ],
+      athletes: DEFAULT_ATHLETES.map((name) => ({ name })),
+      trainingWinners: [],
+      champions: []
     };
 
-    const DEFAULT_ROSTER = [
-      { id: "p1", name: "André Braz", number: 1, pos: "GR", rawPos: "GR", style: "buzz", color: "#d97706", photo: "", photoFile: "Braz.jpg" },
-      { id: "p2", name: "Miguel Silva", number: 12, pos: "GR", rawPos: "GR", style: "classic", color: "#d97706", photo: "", photoFile: "Miguel.jpg" },
-      { id: "p3", name: "Duarte Vieira", number: 24, pos: "GR", rawPos: "GR", style: "buzz", color: "#d97706", photo: "", photoFile: "Duarte.jpg" },
-      { id: "p4", name: "Santiago Nunes", number: 2, pos: "LD", rawPos: "DD", style: "curly", color: "#0284c7", photo: "", photoFile: "Santi.jpg" },
-      { id: "p5", name: "Eduardo Saramago", number: 4, pos: "DC", rawPos: "DC", style: "classic", color: "#059669", photo: "", photoFile: "Saramago.jpg" },
-      { id: "p6", name: "Martim Teixeira", number: 5, pos: "DC", rawPos: "DC / MDC", style: "buzz", color: "#059669", photo: "", photoFile: "Teixeira.jpg" },
-      { id: "p7", name: "Parracho", number: 13, pos: "DC", rawPos: "DC", style: "classic", color: "#059669", photo: "", photoFile: "Parracho.jpg" },
-      { id: "p8", name: "Ruan Silva", number: 15, pos: "DC", rawPos: "DC / MDC", style: "curly", color: "#059669", photo: "", photoFile: "Ruan.jpg" },
-      { id: "p9", name: "Francisco Passarinho", number: 3, pos: "LE", rawPos: "DE", style: "classic", color: "#0284c7", photo: "", photoFile: "Passarinho.jpg" },
-      { id: "p10", name: "Bernardo Senica", number: 6, pos: "MDC", rawPos: "MDC / MC", style: "buzz", color: "#4f46e5", photo: "", photoFile: "Sénica.jpg" },
-      { id: "p11", name: "Daniel Trindade", number: 17, pos: "LE", rawPos: "DE / MC / AVA", style: "curly", color: "#0284c7", photo: "", photoFile: "Trindade.jpg" },
-      { id: "p12", name: "Pedro Vale", number: 7, pos: "EXT", rawPos: "EE / ED / AVA", style: "classic", color: "#0d9488", photo: "", photoFile: "Vale.jpg" },
-      { id: "p13", name: "Antônio Pascoal", number: 8, pos: "MC", rawPos: "MC / MCO", style: "buzz", color: "#4f46e5", photo: "", photoFile: "António.jpg" },
-      { id: "p14", name: "Diogo Marques", number: 14, pos: "MDC", rawPos: "MDC / MC", style: "classic", color: "#4f46e5", photo: "", photoFile: "Diogo.jpg" },
-      { id: "p15", name: "José Paredes", number: 19, pos: "DC", rawPos: "DC / DD", style: "buzz", color: "#059669", photo: "", photoFile: "Paredes.jpg" },
-      { id: "p16", name: "Martim Melo", number: 16, pos: "MC", rawPos: "MC / MCO", style: "curly", color: "#4f46e5", photo: "", photoFile: "Melo.jpg" },
-      { id: "p17", name: "Rodrigo Silvestre", number: 20, pos: "MDC", rawPos: "MDC / MC", style: "classic", color: "#4f46e5", photo: "", photoFile: "Silvestre.jpg" },
-      { id: "p18", name: "Rui Dias", number: 10, pos: "MO", rawPos: "MCO / EE / AVA", style: "curly", color: "#7c3aed", photo: "", photoFile: "Rui.jpg" },
-      { id: "p19", name: "Bráulio Neto", number: 21, pos: "MC", rawPos: "MC / MCO", style: "buzz", color: "#4f46e5", photo: "", photoFile: "Bráulio.jpg" },
-      { id: "p20", name: "Kerem Sanver", number: 18, pos: "MC", rawPos: "MC / MCO", style: "curly", color: "#4f46e5", photo: "", photoFile: "Kerem.jpg" },
-      { id: "p21", name: "Diogo Pires", number: 11, pos: "EXT", rawPos: "EE / ED / AVA", style: "classic", color: "#0d9488", photo: "", photoFile: "Pires.jpg" },
-      { id: "p22", name: "Samir Cruz", number: 22, pos: "MDC", rawPos: "MDC / MC", style: "buzz", color: "#4f46e5", photo: "", photoFile: "Samir.jpg" },
-      { id: "p23", name: "Rodrigo Duarte", number: 9, pos: "PL", rawPos: "PL", style: "classic", color: "#dc2626", photo: "", photoFile: "Rodrigo.jpg" },
-      { id: "p24", name: "Rúben Reis", number: 23, pos: "EXT", rawPos: "DD / ED / EE", style: "curly", color: "#0d9488", photo: "", photoFile: "Ruben.jpg" },
-      { id: "p25", name: "Miguel Rebocho", number: 25, pos: "MC", rawPos: "MC / MCO", style: "buzz", color: "#4f46e5", photo: "", photoFile: "Rebocho.jpg" },
-      { id: "p26", name: "Miguel Miranda", number: 26, pos: "PL", rawPos: "EE / ED / PL", style: "classic", color: "#dc2626", photo: "", photoFile: "Miguel Miranda.jpg" }
-    ];
-
-    const UPCOMING_FIXTURES = [
-      { id: 'round_j11', title: 'J11 • 2026-12-13 • (C) Ponte Frielas' },
-      { id: 'round_j12', title: 'J12 • 2026-12-20 • (F) At. Malveira' },
-      { id: 'round_j13', title: 'J13 • 2027-01-10 • (C) Ponterrolense' },
-      { id: 'round_j14', title: 'J14 • 2027-01-17 • (F) Sp. Lourel' },
-      { id: 'round_j16', title: 'J16 • 2027-01-31 • (F) Carregado' },
-      { id: 'round_j17', title: 'J17 • 2027-02-07 • (C) Venda do Pinheiro' },
-      { id: 'round_j18', title: 'J18 • 2027-02-14 • (F) Sacavenense B' },
-      { id: 'round_j19', title: 'J19 • 2027-02-21 • (C) Santa Iria' },
-      { id: 'round_j20', title: 'J20 • 2027-02-28 • (F) Vila Verde' },
-      { id: 'round_j21', title: 'J21 • 2027-03-07 • (C) 1º Dezembro B' },
-      { id: 'round_j22', title: 'J22 • 2027-03-14 • (F) GS Loures' },
-      { id: 'round_j23', title: 'J23 • 2027-03-21 • (C) Águias de Camarate' },
-      { id: 'round_j24', title: 'J24 • 2027-03-26 • (F) Casalinhense' },
-      { id: 'round_j25', title: 'J25 • 2027-04-04 • (C) Colégio Pedro Arrupe' },
-      { id: 'round_j26', title: 'J26 • 2027-04-11 • (F) At. Tojal' },
-      { id: 'round_j27', title: 'J27 • 2027-04-18 • (C) CD Mafra B' },
-      { id: 'round_j28', title: 'J28 • 2027-04-25 • (F) Ponte Frielas' },
-      { id: 'round_j29', title: 'J29 • 2027-05-02 • (C) At. Malveira' },
-      { id: 'round_j30', title: 'J30 • 2027-05-09 • (F) Ponterrolense' },
-      { id: 'round_j31', title: 'J31 • 2027-05-16 • (C) Sp. Lourel' },
-      { id: 'round_j33', title: 'J33 • 2027-05-27 • (C) Carregado' },
-      { id: 'round_j34', title: 'J34 • 2027-05-30 • (F) Venda do Pinheiro' }
-    ];
-
-    function cloneData(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
-
-    function buildDefaultScenarioLayouts() {
-      const scenarioLayouts = {};
-      Object.keys(SCENARIOS).forEach(scKey => {
-        const sc = SCENARIOS[scKey];
-        scenarioLayouts[scKey] = {
-          note: sc.note,
-          ball: { x: sc.ball.x, y: sc.ball.y },
-          customArrows: [],
-          positions: sc.slots.map((slot, idx) => ({
-            slotIndex: idx,
-            x: slot.x,
-            y: slot.y,
-            role: slot.role
-          }))
-        };
-      });
-      return scenarioLayouts;
-    }
-
-    function createRoundSnapshot(id, title, starterIds, subIds, scenarioLayouts) {
-      return {
-        id,
-        title,
-        savedAt: new Date().toLocaleDateString('pt-PT'),
-        starterIds: [...(starterIds || [])],
-        initialStarterIds: [...(starterIds || [])],
-        subIds: [...(subIds || [])],
-        scenarioLayouts: cloneData(scenarioLayouts || buildDefaultScenarioLayouts())
-      };
-    }
-
-    function buildInitialState() {
-      const starterIds = ['p1', 'p4', 'p5', 'p6', 'p9', 'p10', 'p13', 'p18', 'p12', 'p21', 'p23'];
-      const subIds = ['p2', 'p7', 'p8', 'p14', 'p17', 'p20', 'p26'];
-      const scenarioLayouts = buildDefaultScenarioLayouts();
-
-      const savedPresets = UPCOMING_FIXTURES.map(fx =>
-        createRoundSnapshot(fx.id, fx.title, starterIds, subIds, scenarioLayouts)
-      );
-      const firstRound = savedPresets[0];
-
-      return {
-        matchTitle: firstRound.title,
-        activeRoundId: firstRound.id,
-        photoBaseDir: './fotos',
-        pdfFolder: './convocatórias',
-        updatedAt: Date.now(),
-        roster: cloneData(DEFAULT_ROSTER),
-        starterIds: [...starterIds],
-        initialStarterIds: [...starterIds],
-        subIds: [...subIds],
-        activeScenario: 'corner_att_left',
-        showArrows: true,
-        showZoneLabels: true,
-        scenarioLayouts,
-        subHistory: [],
-        savedPresets
-      };
-    }
-
-    function buildDefaultSyncConfig() {
-      return {
-        mode: 'local',
-        sbUrl: '',
-        sbAnonKey: '',
-        sbTable: 'quadro_tactico',
-        sbDocId: 'sintrense_s17b',
-        restUrl: '',
-        restMethod: 'PUT'
-      };
-    }
-
-    function loadSyncConfig() {
-      try {
-        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
-        return { ...buildDefaultSyncConfig(), ...(raw ? JSON.parse(raw) : {}) };
-      } catch (_) {
-        return buildDefaultSyncConfig();
-      }
-    }
-
-    let syncConfig = loadSyncConfig();
     let state = loadState();
-    let repoPhotoManifest = null;
-    let currentView = 'board';
-    let pendingSubFromBenchId = null;
-    let activeRoleSlotIndex = null;
-    let modalTempPhoto = '';
-    let modalTempColor = TOKEN_COLORS[0].hex;
-    let isDrawingCustomArrow = false;
-    let isErasingCustomArrow = false;
-    let drawStartPt = null;
-    let activeDragState = null;
-
-    function ensureRoundsInitialized() {
-      if (!Array.isArray(state.savedPresets)) state.savedPresets = [];
-      if (!state.savedPresets.length) {
-        const base = buildInitialState();
-        state.savedPresets = base.savedPresets;
-        state.activeRoundId = base.activeRoundId;
-        state.matchTitle = base.matchTitle;
-      } else {
-        const existingIds = new Set(state.savedPresets.map(r => r.id));
-        const existingTitles = new Set(state.savedPresets.map(r => r.title));
-        const defaultLayouts = buildDefaultScenarioLayouts();
-        const baseStarters = Array.isArray(state.starterIds) && state.starterIds.length
-          ? state.starterIds
-          : ['p1', 'p4', 'p5', 'p6', 'p9', 'p10', 'p13', 'p18', 'p12', 'p21', 'p23'];
-        const baseSubs = Array.isArray(state.subIds) && state.subIds.length
-          ? state.subIds
-          : ['p2', 'p7', 'p8', 'p14', 'p17', 'p20', 'p26'];
-
-        const missingSnapshots = UPCOMING_FIXTURES
-          .filter(fx => !existingIds.has(fx.id) && !existingTitles.has(fx.title))
-          .map(fx => createRoundSnapshot(fx.id, fx.title, baseStarters, baseSubs, defaultLayouts));
-
-        if (missingSnapshots.length) state.savedPresets.push(...missingSnapshots);
-
-        if (!state.activeRoundId || !state.savedPresets.some(r => r.id === state.activeRoundId)) {
-          state.activeRoundId = state.savedPresets[0].id;
-          state.matchTitle = state.savedPresets[0].title;
-        }
-      }
-    }
-
-    function syncActiveRoundSnapshot() {
-      ensureRoundsInitialized();
-      const active = state.savedPresets.find(r => r.id === state.activeRoundId);
-      if (!active) return;
-      active.title = state.matchTitle || active.title || 'Jornada';
-      active.savedAt = new Date().toLocaleDateString('pt-PT');
-      active.starterIds = [...state.starterIds];
-      active.initialStarterIds = [...(state.initialStarterIds || state.starterIds)];
-      active.subIds = [...state.subIds];
-      active.scenarioLayouts = cloneData(state.scenarioLayouts);
-    }
+    let fotosIndex = [];
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        const base = buildInitialState();
-        if (!raw) return base;
+        if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        const merged = {
-          ...base,
-          ...parsed,
-          photoBaseDir: (parsed.photoBaseDir || base.photoBaseDir || './fotos').replace(/\/+$/, '') || './fotos',
-          pdfFolder: (parsed.pdfFolder || base.pdfFolder || './convocatórias').replace(/\/+$/, '') || './convocatórias',
-          updatedAt: Number(parsed.updatedAt) || Date.now(),
-          roster: Array.isArray(parsed.roster) && parsed.roster.length ? parsed.roster : base.roster,
-          scenarioLayouts: {
-            ...base.scenarioLayouts,
-            ...(parsed.scenarioLayouts || {})
-          }
-        };
-        Object.keys(merged.scenarioLayouts).forEach(k => {
-          const sc = SCENARIOS[k];
-          if (sc) {
-            if (!merged.scenarioLayouts[k].ball) {
-              merged.scenarioLayouts[k].ball = { x: sc.ball.x, y: sc.ball.y };
-            }
-            if (k === 'corner_att_left' || k === 'corner_att_right') {
-              const grSlot = merged.scenarioLayouts[k].positions && merged.scenarioLayouts[k].positions[10];
-              if (grSlot && grSlot.role === 'GR') {
-                const defaultX = sc.slots[10].x;
-                if ((k === 'corner_att_left' && grSlot.x < 50) || (k === 'corner_att_right' && grSlot.x > 50)) {
-                  grSlot.x = defaultX;
-                  grSlot.y = sc.slots[10].y;
-                }
-              }
-            }
-          }
-        });
-        if (!Array.isArray(merged.savedPresets) || !merged.savedPresets.length) {
-          merged.savedPresets = [
-            createRoundSnapshot(
-              merged.activeRoundId || 'round_1',
-              merged.matchTitle || 'Jornada 1',
-              merged.starterIds,
-              merged.subIds,
-              merged.scenarioLayouts
-            )
-          ];
-        }
-        return merged;
-      } catch (err) {
-        console.error('Erro ao carregar estado:', err);
-        return buildInitialState();
-      }
-    }
-
-    function saveState(pushCloud = true) {
-      try {
-        state.updatedAt = Date.now();
-        syncActiveRoundSnapshot();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        const ind = document.getElementById('saveIndicator');
-        if (ind) {
-          ind.classList.remove('hidden');
-          clearTimeout(window._saveTimer);
-          window._saveTimer = setTimeout(() => ind.classList.add('hidden'), 1400);
-        }
-        if (pushCloud && syncConfig.mode !== 'local') {
-          clearTimeout(window._cloudPushTimer);
-          window._cloudPushTimer = setTimeout(() => pushToCloud(false), 650);
-        }
-      } catch (err) {
-        console.error('Erro ao guardar:', err);
-        showToast('Espaço local cheio — remove fotos locais ou usa ficheiros em ./fotos/.', 'warn');
-      }
-    }
-
-    function resetAllData() {
-      cleanupDragGhost();
-      cancelPendingSub();
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (_) {}
-      state = buildInitialState();
-      const titleInput = document.getElementById('matchTitleInput');
-      if (titleInput) titleInput.value = state.matchTitle;
-      const baseDirInput = document.getElementById('photoBaseDirInput');
-      if (baseDirInput) baseDirInput.value = state.photoBaseDir;
-      const pdfFolderInput = document.getElementById('pdfFolderInput');
-      if (pdfFolderInput) pdfFolderInput.value = state.pdfFolder;
-      saveState(true);
-      renderRoundSelector();
-      updatePdfTargetIndicator();
-      renderBoard();
-      if (currentView === 'squad') renderSquadView();
-      if (currentView === 'roster') renderRosterView();
-      showToast('Dados repostos.', 'info');
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const el = document.createElement('div');
-      const palette = {
-        info: 'bg-slate-900 border-emerald-500/50 text-slate-100',
-        warn: 'bg-slate-900 border-amber-500/60 text-amber-200',
-        error: 'bg-rose-950 border-rose-500/60 text-rose-100'
-      };
-      el.className = `pointer-events-auto border rounded-xl px-4 py-2.5 text-xs font-semibold shadow-xl transition-all duration-300 ${palette[type] || palette.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 250);
-      }, 2600);
-    }
-
-    // ---------------- CLOUD SYNC ----------------
-    function updateSyncStatusBadge(label = '') {
-      const btn = document.getElementById('cloudSyncBadgeBtn');
-      if (!btn) return;
-      if (label) {
-        btn.textContent = label;
-        return;
-      }
-      if (syncConfig.mode === 'supabase') {
-        btn.textContent = '☁️ Sync: Supabase';
-      } else if (syncConfig.mode === 'rest') {
-        btn.textContent = '☁️ Sync: API';
-      } else {
-        btn.textContent = '☁️ Sync: Local';
-      }
-    }
-
-    function openCloudSyncModal() {
-      document.getElementById('syncModeSelect').value = syncConfig.mode || 'local';
-      document.getElementById('sbUrlInput').value = syncConfig.sbUrl || '';
-      document.getElementById('sbAnonKeyInput').value = syncConfig.sbAnonKey || '';
-      document.getElementById('sbTableInput').value = syncConfig.sbTable || 'quadro_tactico';
-      document.getElementById('sbDocIdInput').value = syncConfig.sbDocId || 'sintrense_s17b';
-      document.getElementById('restUrlInput').value = syncConfig.restUrl || '';
-      document.getElementById('restMethodInput').value = syncConfig.restMethod || 'PUT';
-      toggleSyncFieldsVisibility();
-      const modal = document.getElementById('cloudSyncModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCloudSyncModal() {
-      const modal = document.getElementById('cloudSyncModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function toggleSyncFieldsVisibility() {
-      const mode = document.getElementById('syncModeSelect').value;
-      document.getElementById('supabaseFields').classList.toggle('hidden', mode !== 'supabase');
-      document.getElementById('restFields').classList.toggle('hidden', mode !== 'rest');
-    }
-
-    function readSyncFormIntoConfig() {
-      syncConfig = {
-        mode: document.getElementById('syncModeSelect').value || 'local',
-        sbUrl: document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, ''),
-        sbAnonKey: document.getElementById('sbAnonKeyInput').value.trim(),
-        sbTable: (document.getElementById('sbTableInput').value || 'quadro_tactico').trim(),
-        sbDocId: (document.getElementById('sbDocIdInput').value || 'sintrense_s17b').trim(),
-        restUrl: document.getElementById('restUrlInput').value.trim(),
-        restMethod: document.getElementById('restMethodInput').value || 'PUT'
-      };
-      try {
-        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
-      } catch (_) {}
-      updateSyncStatusBadge();
-    }
-
-    function saveSyncConfigAndPush(doPush = false) {
-      readSyncFormIntoConfig();
-      showToast('Configuração de sincronização guardada.', 'info');
-      if (doPush && syncConfig.mode !== 'local') {
-        pushToCloud(true);
-      }
-    }
-
-    async function pushToCloud(notify = false) {
-      if (syncConfig.mode === 'local') return;
-      syncActiveRoundSnapshot();
-      const payload = cloneData(state);
-
-      try {
-        if (syncConfig.mode === 'supabase') {
-          if (!syncConfig.sbUrl || !syncConfig.sbAnonKey) {
-            if (notify) showToast('Preenche o URL e a chave anon do Supabase.', 'warn');
-            return;
-          }
-          const endpoint = `${syncConfig.sbUrl}/rest/v1/${encodeURIComponent(syncConfig.sbTable)}?on_conflict=id`;
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': syncConfig.sbAnonKey,
-              'Authorization': `Bearer ${syncConfig.sbAnonKey}`,
-              'Prefer': 'resolution=merge-duplicates,return=minimal'
-            },
-            body: JSON.stringify([{
-              id: syncConfig.sbDocId,
-              estado: payload,
-              updated_at: new Date().toISOString()
-            }])
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          updateSyncStatusBadge('☁️ Sync: OK');
-          if (notify) showToast('Enviado para a nuvem com sucesso.', 'info');
-        } else if (syncConfig.mode === 'rest') {
-          if (!syncConfig.restUrl) {
-            if (notify) showToast('Indica o URL do endpoint.', 'warn');
-            return;
-          }
-          const res = await fetch(syncConfig.restUrl, {
-            method: syncConfig.restMethod || 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          updateSyncStatusBadge('☁️ Sync: OK');
-          if (notify) showToast('Estado enviado para o endpoint.', 'info');
-        }
-      } catch (err) {
-        console.error('Erro ao enviar para nuvem:', err);
-        updateSyncStatusBadge('☁️ Sync: Erro');
-        if (notify) showToast('Falha ao enviar para a nuvem.', 'error');
-      }
-    }
-
-    async function pullFromCloud(notify = false) {
-      if (syncConfig.mode === 'local') return;
-
-      try {
-        let remoteState = null;
-        if (syncConfig.mode === 'supabase') {
-          if (!syncConfig.sbUrl || !syncConfig.sbAnonKey) {
-            if (notify) showToast('Preenche o URL e a chave anon do Supabase.', 'warn');
-            return;
-          }
-          const endpoint = `${syncConfig.sbUrl}/rest/v1/${encodeURIComponent(syncConfig.sbTable)}?id=eq.${encodeURIComponent(syncConfig.sbDocId)}&select=estado,updated_at`;
-          const res = await fetch(endpoint, {
-            headers: {
-              'apikey': syncConfig.sbAnonKey,
-              'Authorization': `Bearer ${syncConfig.sbAnonKey}`
-            }
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const rows = await res.json();
-          if (Array.isArray(rows) && rows.length && rows[0].estado) {
-            remoteState = rows[0].estado;
-          }
-        } else if (syncConfig.mode === 'rest') {
-          if (!syncConfig.restUrl) {
-            if (notify) showToast('Indica o URL do endpoint.', 'warn');
-            return;
-          }
-          const res = await fetch(syncConfig.restUrl, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          remoteState = await res.json();
-        }
-
-        if (!remoteState || !Array.isArray(remoteState.roster)) {
-          if (notify) showToast('Sem dados remotos encontrados ainda.', 'info');
-          return;
-        }
-
-        const remoteTs = Number(remoteState.updatedAt) || 0;
-        const localTs = Number(state.updatedAt) || 0;
-        if (notify || remoteTs >= localTs) {
-          const base = buildInitialState();
-          state = {
-            ...base,
-            ...remoteState,
-            scenarioLayouts: {
-              ...base.scenarioLayouts,
-              ...(remoteState.scenarioLayouts || {})
-            }
-          };
-          ensureRoundsInitialized();
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          } catch (_) {}
-          const titleInput = document.getElementById('matchTitleInput');
-          if (titleInput) titleInput.value = state.matchTitle || 'Jornada 1';
-          renderRoundSelector();
-          updatePdfTargetIndicator();
-          renderBoard();
-          if (currentView === 'squad') renderSquadView();
-          if (currentView === 'roster') renderRosterView();
-          updateSyncStatusBadge('☁️ Sync: Atualizado');
-          if (notify) showToast('Dados sincronizados da nuvem.', 'info');
-        }
-      } catch (err) {
-        console.error('Erro ao baixar da nuvem:', err);
-        updateSyncStatusBadge('☁️ Sync: Erro');
-        if (notify) showToast('Erro ao obter dados da nuvem.', 'error');
-      }
-    }
-
-    // ---------------- PDF CONVOCATÓRIA PARSER ----------------
-    function normalizeForMatch(str) {
-      return String(str || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function extractRoundNumberFromText(text) {
-      const m = String(text || '').match(/jornada\s*(\d+)|\bj\s*(\d+)\b/i);
-      if (!m) return null;
-      return parseInt(m[1] || m[2], 10);
-    }
-
-    function getActiveRoundPdfFilename() {
-      const roundNum = extractRoundNumberFromText(state.matchTitle)
-        || extractRoundNumberFromText(state.activeRoundId)
-        || 11;
-      return `jornada${roundNum}.pdf`;
-    }
-
-    function updatePdfTargetIndicator() {
-      const folder = (state.pdfFolder || './convocatórias').replace(/\/+$/, '');
-      const file = getActiveRoundPdfFilename();
-      const codeEl = document.getElementById('pdfTargetFileCode');
-      if (codeEl) codeEl.textContent = `${folder}/${file}`;
-    }
-
-    function updatePdfFolder(val) {
-      state.pdfFolder = (val || './convocatórias').trim().replace(/\/+$/, '') || './convocatórias';
-      saveState(true);
-      updatePdfTargetIndicator();
-      showToast(`Pasta de PDFs: ${state.pdfFolder}`, 'info');
-    }
-
-    async function extractPdfTextFromArrayBuffer(arrayBuffer) {
-      if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
-        throw new Error('Biblioteca PDF.js indisponível');
-      }
-      const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
-      const pdf = await loadingTask.promise;
-      const pagesText = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        const line = content.items.map(it => it.str || '').join(' ');
-        pagesText.push(line);
-      }
-      return pagesText.join('\n');
-    }
-
-    function matchPlayersFromPdfText(rawText) {
-      const normText = ` ${normalizeForMatch(rawText)} `;
-      if (!normText.trim()) return { matchedIds: [], starterIds: [], subIds: [] };
-
-      const subSplitMatch = normText.match(/\b(suplentes?|banco)\b/);
-      let startersText = normText;
-      let subsText = '';
-      if (subSplitMatch && typeof subSplitMatch.index === 'number') {
-        startersText = normText.slice(0, subSplitMatch.index);
-        subsText = normText.slice(subSplitMatch.index);
-      }
-
-      const scorePlayerInText = (player, targetStr) => {
-        const fullNorm = normalizeForMatch(player.name);
-        const parts = fullNorm.split(' ').filter(Boolean);
-        const shortNorm = parts.length > 1 ? parts[parts.length - 1] : fullNorm;
-        const fileStemNorm = normalizeForMatch((player.photoFile || '').replace(/\.[^/.]+$/, ''));
-
-        const candidates = [fullNorm, fileStemNorm, shortNorm].filter(c => c && c.length >= 3);
-        let bestIdx = -1;
-        for (const cand of candidates) {
-          const idx = targetStr.indexOf(` ${cand} `);
-          if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) {
-            bestIdx = idx;
-          }
-        }
-        return bestIdx;
-      };
-
-      const foundFromStarSec = [];
-      const foundFromSubSec = [];
-      const foundGeneral = [];
-
-      state.roster.forEach(p => {
-        const idxAll = scorePlayerInText(p, normText);
-        if (idxAll === -1) return;
-        foundGeneral.push({ id: p.id, idx: idxAll });
-
-        if (subsText) {
-          const idxSub = scorePlayerInText(p, subsText);
-          const idxSt = scorePlayerInText(p, startersText);
-          if (idxSub !== -1 && idxSt === -1) {
-            foundFromSubSec.push({ id: p.id, idx: idxSub });
-          } else if (idxSt !== -1) {
-            foundFromStarSec.push({ id: p.id, idx: idxSt });
-          }
-        }
-      });
-
-      foundGeneral.sort((a, b) => a.idx - b.idx);
-      foundFromStarSec.sort((a, b) => a.idx - b.idx);
-      foundFromSubSec.sort((a, b) => a.idx - b.idx);
-
-      let starterIds = [];
-      let subIds = [];
-
-      if (subsText && (foundFromStarSec.length || foundFromSubSec.length)) {
-        starterIds = foundFromStarSec.map(x => x.id).slice(0, 11);
-        const stSet = new Set(starterIds);
-        subIds = foundFromSubSec.map(x => x.id).filter(id => !stSet.has(id)).slice(0, 7);
-        const allIds = foundGeneral.map(x => x.id);
-        for (const id of allIds) {
-          if (starterIds.length < 11 && !starterIds.includes(id) && !subIds.includes(id)) {
-            starterIds.push(id);
-          } else if (subIds.length < 7 && !starterIds.includes(id) && !subIds.includes(id)) {
-            subIds.push(id);
-          }
-        }
-      } else {
-        const allIds = foundGeneral.map(x => x.id);
-        starterIds = allIds.slice(0, 11);
-        subIds = allIds.slice(11, 18);
-      }
-
-      return {
-        matchedIds: foundGeneral.map(x => x.id),
-        starterIds,
-        subIds
-      };
-    }
-
-    function applyParsedConvocatoria(result, sourceLabel) {
-      if (!result || !result.matchedIds.length) {
-        showToast(`Não foram identificados atletas do plantel em ${sourceLabel}.`, 'warn');
-        return;
-      }
-      state.starterIds = [...result.starterIds];
-      state.initialStarterIds = [...result.starterIds];
-      state.subIds = [...result.subIds];
-      state.subHistory = [];
-      saveState(true);
-      renderSquadView();
-      if (currentView === 'board') renderBoard();
-
-      const repEl = document.getElementById('pdfLastReport');
-      if (repEl) {
-        repEl.textContent = `${sourceLabel}: ${result.matchedIds.length} atletas (${state.starterIds.length} titulares, ${state.subIds.length} suplentes)`;
-      }
-      showToast(`Convocatória carregada de ${sourceLabel} (${result.matchedIds.length} atletas).`, 'info');
-    }
-
-    async function loadConvocatoriaPdfForActiveRound(notifyIfMissing = true) {
-      const roundNum = extractRoundNumberFromText(state.matchTitle)
-        || extractRoundNumberFromText(state.activeRoundId)
-        || 11;
-      const primaryFolder = (state.pdfFolder || './convocatórias').replace(/\/+$/, '');
-      const foldersToTry = Array.from(new Set([
-        primaryFolder,
-        './convocatórias',
-        './convocatorias',
-        '.'
-      ]));
-      const filesToTry = [
-        `Jornada${roundNum}.pdf`,
-        `jornada${roundNum}.pdf`,
-        `Jornada ${roundNum}.pdf`,
-        `jornada ${roundNum}.pdf`,
-        `J${roundNum}.pdf`,
-        `j${roundNum}.pdf`
-      ];
-
-      try {
-        if (notifyIfMissing) {
-          showToast(`A procurar PDF da Jornada ${roundNum}...`, 'info');
-        }
-        let foundRes = null;
-        let foundFilename = `Jornada${roundNum}.pdf`;
-
-        for (const fld of foldersToTry) {
-          for (const fname of filesToTry) {
-            const candidateUrl = fld === '.'
-              ? encodeURIComponent(fname)
-              : `${fld}/${encodeURIComponent(fname)}`;
-            try {
-              const r = await fetch(candidateUrl, { cache: 'no-store' });
-              if (r && r.ok) {
-                const ct = (r.headers.get('content-type') || '').toLowerCase();
-                if (!ct.includes('text/html')) {
-                  foundRes = r;
-                  foundFilename = fname;
-                  break;
-                }
-              }
-            } catch (_) {}
-          }
-          if (foundRes) break;
-        }
-
-        if (!foundRes) {
-          if (notifyIfMissing) {
-            showToast(`PDF da Jornada ${roundNum} não encontrado em ${primaryFolder}/ (ex.: Jornada${roundNum}.pdf).`, 'warn');
-          }
-          return;
-        }
-
-        const buf = await foundRes.arrayBuffer();
-        const text = await extractPdfTextFromArrayBuffer(buf);
-        const parsed = matchPlayersFromPdfText(text);
-        applyParsedConvocatoria(parsed, foundFilename);
-      } catch (err) {
-        console.error('Erro ao ler PDF:', err);
-        if (notifyIfMissing) {
-          showToast(`Erro ao processar PDF da Jornada ${roundNum}.`, 'error');
-        }
-      }
-    }
-
-    async function handleLocalConvocatoriaPdf(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      try {
-        const buf = await file.arrayBuffer();
-        const text = await extractPdfTextFromArrayBuffer(buf);
-        const parsed = matchPlayersFromPdfText(text);
-        applyParsedConvocatoria(parsed, file.name);
-      } catch (err) {
-        console.error('Erro ao ler PDF local:', err);
-        showToast('Não foi possível ler o PDF selecionado.', 'error');
-      }
-      event.target.value = '';
-    }
-
-    // ---------------- VIEW SWITCHING & HELPERS ----------------
-    function switchView(viewName) {
-      cleanupDragGhost();
-      cancelPendingSub();
-
-      currentView = viewName;
-      document.getElementById('viewBoard').classList.toggle('hidden', viewName !== 'board');
-      document.getElementById('viewSquad').classList.toggle('hidden', viewName !== 'squad');
-      document.getElementById('viewRoster').classList.toggle('hidden', viewName !== 'roster');
-
-      const tabs = {
-        board: document.getElementById('tabBoard'),
-        squad: document.getElementById('tabSquad'),
-        roster: document.getElementById('tabRoster')
-      };
-
-      Object.entries(tabs).forEach(([key, btn]) => {
-        if (!btn) return;
-        if (key === viewName) {
-          btn.className = 'min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow';
-        } else {
-          btn.className = 'min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
-        }
-      });
-
-      if (viewName === 'board') renderBoard();
-      if (viewName === 'squad') {
-        const pdfFolderInput = document.getElementById('pdfFolderInput');
-        if (pdfFolderInput) pdfFolderInput.value = state.pdfFolder || './convocatórias';
-        updatePdfTargetIndicator();
-        renderSquadView();
-        loadConvocatoriaPdfForActiveRound(false);
-      }
-      if (viewName === 'roster') {
-        const baseDirInput = document.getElementById('photoBaseDirInput');
-        if (baseDirInput) baseDirInput.value = state.photoBaseDir;
-        const hint = document.getElementById('photoBaseHint');
-        if (hint) hint.textContent = `${state.photoBaseDir}/<ficheiro>`;
-        renderRosterView();
-      }
-    }
-
-    function getPlayerById(id) {
-      return state.roster.find(p => p.id === id) || null;
-    }
-
-    function getShortName(fullName) {
-      const parts = (fullName || '').trim().split(/\s+/);
-      if (parts.length <= 1) return parts[0] || 'Jog.';
-      return parts[parts.length - 1];
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    async function syncGitHubPhotoManifest(notify = false) {
-      const baseDir = (state.photoBaseDir || './fotos').replace(/\/+$/, '');
-      const manifestUrl = `${baseDir}/fotos.json`;
-      try {
-        const res = await fetch(manifestUrl, { cache: 'no-store' });
-        if (!res.ok) {
-          if (notify) showToast('fotos.json não encontrado — a usar nomes de ficheiro diretos.', 'info');
-          return;
-        }
-        const data = await res.json();
-        const map = new Map();
-        if (Array.isArray(data)) {
-          data.forEach(item => {
-            if (typeof item === 'string') {
-              const stem = item.replace(/\.[^/.]+$/, '').toLowerCase();
-              map.set(stem, item);
-            }
-          });
-        } else if (data && typeof data === 'object') {
-          Object.entries(data).forEach(([k, v]) => {
-            if (typeof v === 'string') map.set(String(k).toLowerCase(), v);
-          });
-        }
-        repoPhotoManifest = map;
-
-        let updatedCount = 0;
-        state.roster.forEach(player => {
-          const matchedFile = map.get(player.id.toLowerCase())
-            || map.get(player.name.toLowerCase())
-            || map.get(getShortName(player.name).toLowerCase());
-          if (matchedFile && player.photoFile !== matchedFile) {
-            player.photoFile = matchedFile;
-            updatedCount++;
-          }
-        });
-
-        if (updatedCount > 0) saveState(true);
-        if (currentView === 'board') renderBoard();
-        if (currentView === 'roster') renderRosterView();
-        if (notify) showToast(`JSON sincronizado (${map.size} entradas, ${updatedCount} atualizadas).`, 'info');
-      } catch (_) {
-        if (notify) showToast('A usar ligação direta aos ficheiros em ' + baseDir + '.', 'info');
-      }
-    }
-
-    function getRepoPhotoUrl(player) {
-      const baseDir = (state.photoBaseDir || './fotos').replace(/\/+$/, '');
-      let fileName = (player.photoFile || `${player.name || player.id}.jpg`).trim();
-      if (repoPhotoManifest) {
-        const mapped = repoPhotoManifest.get(player.id.toLowerCase())
-          || repoPhotoManifest.get(player.name.toLowerCase())
-          || repoPhotoManifest.get(getShortName(player.name).toLowerCase());
-        if (mapped) fileName = mapped;
-      }
-      if (/^https?:\/\//i.test(fileName)) return fileName;
-      const cleanFile = fileName.replace(/^\/+/, '');
-      return `${baseDir}/${encodeURIComponent(cleanFile)}`;
-    }
-
-    function updatePhotoBaseDir(val) {
-      state.photoBaseDir = (val || './fotos').trim().replace(/\/+$/, '') || './fotos';
-      const hint = document.getElementById('photoBaseHint');
-      if (hint) hint.textContent = `${state.photoBaseDir}/<ficheiro>`;
-      saveState(true);
-      syncGitHubPhotoManifest(false);
-      renderRosterView();
-      if (currentView === 'board') renderBoard();
-      showToast(`Pasta de fotos atualizada: ${state.photoBaseDir}`, 'info');
-    }
-
-    function buildCaricatureSVG(player, sizeClass = 'w-full h-full') {
-      const style = player.style || 'classic';
-      const hairColor = '#1e293b';
-      const skinColor = '#fcd34d';
-
-      let hairMarkup = `<path d="M12 18 C12 8, 28 8, 28 18 C28 14, 12 14, 12 18 Z" fill="${hairColor}" />`;
-      if (style === 'curly') {
-        hairMarkup = `
-          <circle cx="13" cy="13" r="4.5" fill="${hairColor}" />
-          <circle cx="20" cy="10" r="5" fill="${hairColor}" />
-          <circle cx="27" cy="13" r="4.5" fill="${hairColor}" />
-        `;
-      } else if (style === 'buzz') {
-        hairMarkup = `<path d="M13 16 C13 10, 27 10, 27 16 Z" fill="${hairColor}" opacity="0.85" />`;
-      } else if (style === 'ponytail') {
-        hairMarkup = `
-          <path d="M12 17 C12 9, 28 9, 28 17 Z" fill="${hairColor}" />
-          <circle cx="29" cy="13" r="4" fill="${hairColor}" />
-        `;
-      } else if (style === 'cap') {
-        hairMarkup = `<rect x="11" y="11" width="18" height="4" rx="2" fill="#f8fafc" />`;
-      }
-
-      return `
-        <svg viewBox="0 0 40 40" class="${sizeClass}" aria-hidden="true">
-          <rect width="40" height="40" fill="${player.color || '#059669'}" />
-          <path d="M6 40 C7 31, 14 28, 20 28 C26 28, 33 31, 34 40 Z" fill="rgba(15,23,42,0.45)" />
-          <circle cx="20" cy="20" r="8.2" fill="${skinColor}" />
-          <circle cx="17.2" cy="19.5" r="1.2" fill="#0f172a" />
-          <circle cx="22.8" cy="19.5" r="1.2" fill="#0f172a" />
-          <path d="M17.5 23.2 Q20 25.2 22.5 23.2" stroke="#0f172a" stroke-width="1.3" fill="none" stroke-linecap="round" />
-          ${hairMarkup}
-        </svg>
-      `;
-    }
-
-    function renderAvatarHTML(player, sizePxClass = 'w-10 h-10') {
-      if (!player) return '';
-      const repoPhotoSrc = getRepoPhotoUrl(player);
-      const primaryPhotoSrc = player.photo || repoPhotoSrc;
-      const hasCustomPhoto = Boolean(player.photo);
-
-      return `
-        <img
-          src="${escapeHtml(primaryPhotoSrc)}"
-          alt="${escapeHtml(player.name)}"
-          data-repo-photo="${escapeHtml(repoPhotoSrc)}"
-          data-tried-repo="${hasCustomPhoto ? '0' : '1'}"
-          onerror="handleAvatarImgError(this)"
-          class="${sizePxClass} rounded-full object-cover border border-white/30"
-        />
-        <div style="display:none" class="${sizePxClass} rounded-full overflow-hidden items-center justify-center border border-white/25">
-          ${buildCaricatureSVG(player)}
-        </div>
-      `;
-    }
-
-    function handleAvatarImgError(imgEl) {
-      try {
-        const repoPhoto = imgEl.getAttribute('data-repo-photo');
-        const triedRepo = imgEl.getAttribute('data-tried-repo') === '1';
-        if (!triedRepo && repoPhoto && imgEl.src !== repoPhoto) {
-          imgEl.setAttribute('data-tried-repo', '1');
-          imgEl.src = repoPhoto;
-          return;
-        }
-      } catch (_) {}
-      imgEl.style.display = 'none';
-      if (imgEl.nextElementSibling) {
-        imgEl.nextElementSibling.style.display = 'flex';
-      }
-    }
-
-    // ---------------- SCENARIO & BOARD INTERACTIONS ----------------
-    function selectScenario(scenarioId) {
-      if (!SCENARIOS[scenarioId]) return;
-      state.activeScenario = scenarioId;
-      saveState(true);
-      renderBoard();
-    }
-
-    function toggleArrows() {
-      state.showArrows = !state.showArrows;
-      saveState(true);
-      renderArrowsLayer();
-      updateToolButtons();
-    }
-
-    function toggleZoneLabels() {
-      state.showZoneLabels = !state.showZoneLabels;
-      saveState(true);
-      renderZoneLabels();
-      updateToolButtons();
-    }
-
-    function toggleCustomArrowMode() {
-      isDrawingCustomArrow = !isDrawingCustomArrow;
-      if (isDrawingCustomArrow) isErasingCustomArrow = false;
-      document.getElementById('drawCaptureOverlay').classList.toggle('hidden', !isDrawingCustomArrow);
-      updateToolButtons();
-      renderArrowsLayer();
-      if (isDrawingCustomArrow) {
-        showToast('Arrasta no relvado para desenhar uma seta.', 'info');
-      }
-    }
-
-    function toggleEraseArrowMode() {
-      isErasingCustomArrow = !isErasingCustomArrow;
-      if (isErasingCustomArrow) {
-        isDrawingCustomArrow = false;
-        document.getElementById('drawCaptureOverlay').classList.add('hidden');
-        showToast('Toca numa seta azul para a remover.', 'info');
-      }
-      updateToolButtons();
-      renderArrowsLayer();
-    }
-
-    function deleteCustomArrowAt(index) {
-      const layout = state.scenarioLayouts[state.activeScenario];
-      if (!layout || !Array.isArray(layout.customArrows)) return;
-      layout.customArrows.splice(index, 1);
-      saveState(true);
-      renderArrowsLayer();
-      showToast('Seta removida.', 'info');
-    }
-
-    function clearCustomArrows() {
-      const layout = state.scenarioLayouts[state.activeScenario];
-      if (layout) {
-        layout.customArrows = [];
-        isErasingCustomArrow = false;
-        updateToolButtons();
-        saveState(true);
-        renderArrowsLayer();
-        showToast('Setas desenhadas limpas.', 'info');
-      }
-    }
-
-    function resetCurrentScenarioLayout() {
-      const scKey = state.activeScenario;
-      const sc = SCENARIOS[scKey];
-      if (!sc) return;
-      state.scenarioLayouts[scKey] = {
-        note: sc.note,
-        ball: { x: sc.ball.x, y: sc.ball.y },
-        customArrows: [],
-        positions: sc.slots.map((slot, idx) => ({
-          slotIndex: idx,
-          x: slot.x,
-          y: slot.y,
-          role: slot.role
-        }))
-      };
-      isErasingCustomArrow = false;
-      saveState(true);
-      renderBoard();
-      showToast(`Esquema "${sc.label}" reposto.`, 'info');
-    }
-
-    function updateScenarioNote(val) {
-      const layout = state.scenarioLayouts[state.activeScenario];
-      if (layout) {
-        layout.note = val;
-        saveState(true);
-      }
-    }
-
-    function updateToolButtons() {
-      const btnArrows = document.getElementById('btnToggleArrows');
-      const btnLabels = document.getElementById('btnToggleLabels');
-      const btnDraw = document.getElementById('btnDrawMode');
-      const btnErase = document.getElementById('btnEraseArrowMode');
-
-      btnArrows.classList.toggle('ring-2', state.showArrows);
-      btnArrows.classList.toggle('ring-amber-400/70', state.showArrows);
-
-      btnLabels.classList.toggle('ring-2', state.showZoneLabels);
-      btnLabels.classList.toggle('ring-amber-300/70', state.showZoneLabels);
-
-      btnDraw.classList.toggle('bg-sky-600', isDrawingCustomArrow);
-      btnDraw.classList.toggle('text-white', isDrawingCustomArrow);
-
-      btnErase.classList.toggle('bg-rose-600', isErasingCustomArrow);
-      btnErase.classList.toggle('text-white', isErasingCustomArrow);
-    }
-
-    function renderBoard() {
-      updateToolButtons();
-      const scKey = state.activeScenario;
-      const sc = SCENARIOS[scKey];
-      const layout = state.scenarioLayouts[scKey];
-
-      document.querySelectorAll('.scenario-btn').forEach(btn => {
-        const active = btn.dataset.scenario === scKey;
-        btn.className = active
-          ? 'scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-emerald-600 text-white border-emerald-400 shadow'
-          : 'scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white';
-      });
-
-      const noteInput = document.getElementById('scenarioNoteInput');
-      if (noteInput && document.activeElement !== noteInput) {
-        noteInput.value = layout.note || '';
-      }
-
-      const ballPos = layout.ball || sc.ball;
-      const ballEl = document.getElementById('setPieceBall');
-      ballEl.style.left = `${ballPos.x}%`;
-      ballEl.style.top = `${ballPos.y}%`;
-
-      renderZoneLabels();
-      renderArrowsLayer();
-      renderPitchPlayers();
-      renderBench();
-      renderSubHistory();
-    }
-
-    (function setupBallDrag() {
-      const ballEl = document.getElementById('setPieceBall');
-      if (!ballEl) return;
-      ballEl.addEventListener('pointerdown', (e) => {
-        if (isDrawingCustomArrow || isErasingCustomArrow) return;
-        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-        e.preventDefault();
-        e.stopPropagation();
-        const container = document.getElementById('pitchPlayersLayer');
-        if (!container) return;
-        const rect = container.getBoundingClientRect();
-        try { ballEl.setPointerCapture(e.pointerId); } catch (_) {}
-
-        const onMove = (ev) => {
-          if (ev.pointerId !== e.pointerId) return;
-          const px = Math.max(1.5, Math.min(98.5, ((ev.clientX - rect.left) / rect.width) * 100));
-          const py = Math.max(2, Math.min(98, ((ev.clientY - rect.top) / rect.height) * 100));
-          ballEl.style.left = `${px}%`;
-          ballEl.style.top = `${py}%`;
-          const layout = state.scenarioLayouts[state.activeScenario];
-          if (layout) {
-            layout.ball = { x: Number(px.toFixed(1)), y: Number(py.toFixed(1)) };
-          }
-        };
-
-        const onEnd = () => {
-          try { ballEl.releasePointerCapture(e.pointerId); } catch (_) {}
-          ballEl.removeEventListener('pointermove', onMove);
-          ballEl.removeEventListener('pointerup', onEnd);
-          ballEl.removeEventListener('pointercancel', onEnd);
-          saveState(true);
-        };
-
-        ballEl.addEventListener('pointermove', onMove);
-        ballEl.addEventListener('pointerup', onEnd);
-        ballEl.addEventListener('pointercancel', onEnd);
-      });
-    })();
-
-    function renderZoneLabels() {
-      const layer = document.getElementById('zoneLabelsLayer');
-      if (!state.showZoneLabels) {
-        layer.innerHTML = '';
-        return;
-      }
-      const sc = SCENARIOS[state.activeScenario];
-      layer.innerHTML = (sc.zones || []).map(z => {
-        const vx = (z.x / 100) * 1000;
-        const vy = (z.y / 100) * 650;
-        const w = Math.max(76, z.text.length * 8 + 18);
-        return `
-          <g transform="translate(${vx - w / 2}, ${vy - 12})">
-            <rect width="${w}" height="24" rx="12" fill="rgba(15, 23, 42, 0.75)" stroke="rgba(250, 204, 21, 0.65)" stroke-width="1.2" />
-            <text x="${w / 2}" y="15.5" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">${escapeHtml(z.text)}</text>
-          </g>
-        `;
-      }).join('');
-    }
-
-    function renderArrowsLayer() {
-      const defLayer = document.getElementById('defaultArrowsLayer');
-      const customLayer = document.getElementById('customArrowsLayer');
-      const sc = SCENARIOS[state.activeScenario];
-      const layout = state.scenarioLayouts[state.activeScenario];
-
-      defLayer.innerHTML = state.showArrows
-        ? (sc.defaultArrows || []).map(a => `<line x1="${(a.x1 / 100) * 1000}" y1="${(a.y1 / 100) * 650}" x2="${(a.x2 / 100) * 1000}" y2="${(a.y2 / 100) * 650}" stroke="#facc15" stroke-width="3.5" stroke-dasharray="9 6" opacity="0.85" marker-end="url(#arrowHead)" />`).join('')
-        : '';
-
-      const arrows = layout.customArrows || [];
-      customLayer.innerHTML = arrows.map((a, idx) => `
-        <line
-          data-arrow-idx="${idx}"
-          x1="${(a.x1 / 100) * 1000}"
-          y1="${(a.y1 / 100) * 650}"
-          x2="${(a.x2 / 100) * 1000}"
-          y2="${(a.y2 / 100) * 650}"
-          stroke="#38bdf8"
-          stroke-width="${isErasingCustomArrow ? '5' : '4'}"
-          marker-end="url(#customArrowHead)"
-          class="custom-arrow-line ${isErasingCustomArrow ? 'pointer-events-auto' : 'pointer-events-none'}"
-        />
-      `).join('');
-
-      if (isErasingCustomArrow) {
-        customLayer.querySelectorAll('.custom-arrow-line').forEach(lineEl => {
-          lineEl.addEventListener('pointerenter', () => lineEl.classList.add('delete-hover'));
-          lineEl.addEventListener('pointerleave', () => lineEl.classList.remove('delete-hover'));
-          lineEl.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const idx = Number(lineEl.dataset.arrowIdx);
-            if (!Number.isNaN(idx)) deleteCustomArrowAt(idx);
-          });
-        });
-      }
-    }
-
-    function renderPitchPlayers() {
-      const container = document.getElementById('pitchPlayersLayer');
-      const layout = state.scenarioLayouts[state.activeScenario];
-      container.innerHTML = '';
-
-      layout.positions.forEach((posObj, idx) => {
-        const player = getPlayerById(state.starterIds[idx]);
-        if (!player) return;
-
-        const isSubTarget = Boolean(pendingSubFromBenchId);
-        const token = document.createElement('div');
-        token.dataset.slotIndex = idx;
-        token.dataset.playerId = player.id;
-        token.style.left = `${posObj.x}%`;
-        token.style.top = `${posObj.y}%`;
-        token.className = `player-token absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-grab active:cursor-grabbing ${isSubTarget ? 'pulse-swap' : ''}`;
-
-        token.innerHTML = `
-          <div class="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-white shadow-[0_6px_16px_rgba(0,0,0,0.65)] overflow-hidden" style="background-color:${player.color || '#059669'}">
-            ${renderAvatarHTML(player, 'w-full h-full')}
-            <span class="absolute -bottom-0.5 -right-0.5 min-w-[22px] h-5 px-1 rounded-full bg-slate-950 text-white text-[11px] font-extrabold flex items-center justify-center border border-white/60">
-              ${player.number}
-            </span>
-          </div>
-          <div class="mt-1 px-2 py-0.5 rounded-md bg-slate-950/88 border border-white/15 text-[11px] sm:text-xs font-bold text-white leading-tight whitespace-nowrap shadow">
-            ${escapeHtml(getShortName(player.name))}
-          </div>
-          ${posObj.role ? `<div class="mt-0.5 px-1.5 py-[1px] rounded bg-emerald-950/90 border border-emerald-400/30 text-[10px] font-semibold text-emerald-200 leading-tight whitespace-nowrap">${escapeHtml(posObj.role)}</div>` : ''}
-        `;
-
-        let moved = false;
-        let lastX = 0;
-        let lastY = 0;
-
-        token.addEventListener('pointerdown', (e) => {
-          if (isDrawingCustomArrow || isErasingCustomArrow) return;
-          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-          e.preventDefault();
-          cleanupDragGhost();
-          moved = false;
-          lastX = e.clientX;
-          lastY = e.clientY;
-
-          const rect = container.getBoundingClientRect();
-          token.classList.add('dragging');
-          try { token.setPointerCapture(e.pointerId); } catch (_) {}
-
-          const onMove = (ev) => {
-            if (ev.pointerId !== e.pointerId) return;
-            if (Math.hypot(ev.clientX - lastX, ev.clientY - lastY) > 4) moved = true;
-            lastX = ev.clientX;
-            lastY = ev.clientY;
-
-            const px = Math.max(3, Math.min(97, ((ev.clientX - rect.left) / rect.width) * 100));
-            const py = Math.max(4, Math.min(96, ((ev.clientY - rect.top) / rect.height) * 100));
-            token.style.left = `${px}%`;
-            token.style.top = `${py}%`;
-            posObj.x = Number(px.toFixed(1));
-            posObj.y = Number(py.toFixed(1));
-          };
-
-          const onEnd = (ev) => {
-            token.classList.remove('dragging');
-            try { token.releasePointerCapture(e.pointerId); } catch (_) {}
-            token.removeEventListener('pointermove', onMove);
-            token.removeEventListener('pointerup', onEnd);
-            token.removeEventListener('pointercancel', onEnd);
-
-            if (moved) {
-              saveState(true);
-            } else if (ev && ev.type === 'pointerup') {
-              if (pendingSubFromBenchId) {
-                executeSubstitution(pendingSubFromBenchId, player.id);
-                cancelPendingSub();
-              } else {
-                openRoleModal(idx);
-              }
-            }
-          };
-
-          token.addEventListener('pointermove', onMove);
-          token.addEventListener('pointerup', onEnd);
-          token.addEventListener('pointercancel', onEnd);
-        });
-
-        container.appendChild(token);
-      });
-    }
-
-    (function setupCustomArrowDrawing() {
-      const overlay = document.getElementById('drawCaptureOverlay');
-      const previewLine = document.getElementById('previewArrowLine');
-      if (!overlay) return;
-
-      function toCoords(clientX, clientY) {
-        const rect = overlay.getBoundingClientRect();
-        const px = Math.max(0, Math.min(100, ((clientX - rect.left) / (rect.width || 1)) * 100));
-        const py = Math.max(0, Math.min(100, ((clientY - rect.top) / (rect.height || 1)) * 100));
         return {
-          pctX: Number(px.toFixed(1)),
-          pctY: Number(py.toFixed(1)),
-          svgX: (px / 100) * 1000,
-          svgY: (py / 100) * 650
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          teams: { ...DEFAULT_STATE.teams, ...(parsed.teams || {}) }
         };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function normalizeKey(str = "") {
+      return str
+        .toString()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function resolvePhotoPath(label, explicitFile = "") {
+      if (explicitFile && explicitFile.trim()) {
+        const clean = explicitFile.trim().replace(/^\/+/, "");
+        return clean.startsWith("fotos/") ? clean : `fotos/${clean}`;
       }
 
-      overlay.addEventListener('pointerdown', (e) => {
-        if (!isDrawingCustomArrow) return;
-        try { overlay.setPointerCapture(e.pointerId); } catch (_) {}
-        drawStartPt = toCoords(e.clientX, e.clientY);
-        if (previewLine) {
-          previewLine.setAttribute('x1', drawStartPt.svgX);
-          previewLine.setAttribute('y1', drawStartPt.svgY);
-          previewLine.setAttribute('x2', drawStartPt.svgX);
-          previewLine.setAttribute('y2', drawStartPt.svgY);
-          previewLine.classList.remove('hidden');
-        }
-      });
+      const targetKey = normalizeKey(label);
 
-      overlay.addEventListener('pointermove', (e) => {
-        if (!isDrawingCustomArrow || !drawStartPt) return;
-        const curr = toCoords(e.clientX, e.clientY);
-        if (previewLine) {
-          previewLine.setAttribute('x2', curr.svgX);
-          previewLine.setAttribute('y2', curr.svgY);
-        }
-      });
-
-      overlay.addEventListener('pointerup', (e) => {
-        if (!isDrawingCustomArrow || !drawStartPt) return;
-        try { overlay.releasePointerCapture(e.pointerId); } catch (_) {}
-        const endPt = toCoords(e.clientX, e.clientY);
-        if (previewLine) previewLine.classList.add('hidden');
-
-        if (Math.hypot(endPt.pctX - drawStartPt.pctX, endPt.pctY - drawStartPt.pctY) > 3.5) {
-          const layout = state.scenarioLayouts[state.activeScenario];
-          if (layout) {
-            layout.customArrows = layout.customArrows || [];
-            layout.customArrows.push({
-              x1: drawStartPt.pctX,
-              y1: drawStartPt.pctY,
-              x2: endPt.pctX,
-              y2: endPt.pctY
-            });
-            saveState(true);
-            renderArrowsLayer();
+      // Procura correspondência em ./fotos.json (aceita strings ou objetos com nome/ficheiro/url/categoria)
+      for (const entry of fotosIndex) {
+        if (typeof entry === "string") {
+          const base = entry.split("/").pop().replace(/\.[^.]+$/, "");
+          if (normalizeKey(base) === targetKey) {
+            return entry.startsWith("fotos/") ? entry : `fotos/${entry}`;
+          }
+        } else if (entry && typeof entry === "object") {
+          const candidateName = entry.nome || entry.name || entry.atleta || entry.titulo || entry.file || "";
+          const baseName = candidateName.replace(/\.[^.]+$/, "");
+          if (normalizeKey(baseName) === targetKey || normalizeKey(candidateName) === targetKey) {
+            const rawFile = entry.ficheiro || entry.file || entry.path || entry.url || `${targetKey}.jpg`;
+            const clean = rawFile.toString().replace(/^\/+/, "");
+            return clean.startsWith("fotos/") || clean.startsWith("http") ? clean : `fotos/${clean}`;
           }
         }
-        drawStartPt = null;
-        toggleCustomArrowMode();
-      });
-    })();
-
-    function cleanupDragGhost() {
-      const ghostLayer = document.getElementById('dragGhostLayer');
-      if (ghostLayer) ghostLayer.innerHTML = '';
-      document.querySelectorAll('.player-token.drop-target-hover').forEach(el => {
-        el.classList.remove('drop-target-hover');
-      });
-      if (activeDragState) {
-        activeDragState.active = false;
-        activeDragState = null;
-      }
-    }
-
-    window.addEventListener('pointercancel', cleanupDragGhost);
-    window.addEventListener('blur', cleanupDragGhost);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) cleanupDragGhost();
-    });
-
-    function findStarterTokenAtPoint(clientX, clientY) {
-      const tokens = Array.from(document.querySelectorAll('#pitchPlayersLayer .player-token'));
-      for (const tok of tokens) {
-        const r = tok.getBoundingClientRect();
-        if (clientX >= r.left - 10 && clientX <= r.right + 10 && clientY >= r.top - 10 && clientY <= r.bottom + 10) {
-          return tok;
-        }
-      }
-      return null;
-    }
-
-    // ---------------- BENCH & SUBSTITUTIONS ----------------
-    function renderBench() {
-      const benchEl = document.getElementById('benchList');
-      document.getElementById('benchCountBadge').textContent = state.subIds.length;
-
-      if (!state.subIds.length) {
-        benchEl.innerHTML = `<p class="text-xs text-slate-500 py-3">Sem suplentes no banco.</p>`;
-        return;
       }
 
-      benchEl.innerHTML = '';
-      state.subIds.forEach(subId => {
-        const player = getPlayerById(subId);
-        if (!player) return;
-
-        const isSelected = pendingSubFromBenchId === player.id;
-        const card = document.createElement('div');
-        card.className = `draggable-touch min-h-[58px] flex items-center justify-between gap-2 p-2.5 rounded-xl border transition cursor-grab active:cursor-grabbing ${
-          isSelected
-            ? 'bg-sky-950/80 border-sky-400 ring-2 ring-sky-400/50'
-            : 'bg-slate-950/75 hover:bg-slate-800/80 border-slate-800'
-        }`;
-
-        card.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="relative shrink-0">
-              ${renderAvatarHTML(player, 'w-11 h-11')}
-              <span class="absolute -bottom-1 -right-1 px-1.5 rounded-full bg-slate-900 text-[10px] font-extrabold text-white border border-slate-600">
-                ${player.number}
-              </span>
-            </div>
-            <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(player.name)}</div>
-              <div class="text-[11px] font-semibold text-slate-400">${escapeHtml(player.rawPos || player.pos)} • Arrasta ou toca</div>
-            </div>
-          </div>
-          <button
-            type="button"
-            data-sub-id="${escapeHtml(player.id)}"
-            class="bench-enter-btn min-h-[44px] shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition ${
-              isSelected ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 hover:bg-sky-600 text-sky-300 hover:text-white'
-            }"
-          >
-            ${isSelected ? 'A escolher...' : 'Entra'}
-          </button>
-        `;
-
-        const enterBtn = card.querySelector('.bench-enter-btn');
-        if (enterBtn) {
-          enterBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            togglePendingSub(player.id);
-          });
-        }
-
-        card.addEventListener('pointerdown', (e) => {
-          if (e.target.closest('button')) return;
-          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-
-          cleanupDragGhost();
-          const pointerId = e.pointerId;
-          const startX = e.clientX;
-          const startY = e.clientY;
-          let ghostEl = null;
-          let hoveredToken = null;
-
-          activeDragState = { pointerId, active: false, playerId: player.id };
-
-          const createGhost = (x, y) => {
-            const ghostLayer = document.getElementById('dragGhostLayer');
-            ghostLayer.innerHTML = '';
-            const g = document.createElement('div');
-            g.style.left = `${x}px`;
-            g.style.top = `${y}px`;
-            g.className = 'fixed -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-3.5 py-2 rounded-full bg-sky-600 text-white text-xs sm:text-sm font-extrabold shadow-2xl border-2 border-white';
-            g.innerHTML = `
-              <span class="px-1.5 py-0.5 rounded-full bg-slate-950 text-sky-300 text-[11px]">#${player.number}</span>
-              <span>${escapeHtml(getShortName(player.name))}</span>
-            `;
-            ghostLayer.appendChild(g);
-            return g;
-          };
-
-          const onWindowMove = (ev) => {
-            if (ev.pointerId !== pointerId || !activeDragState) return;
-            if (!activeDragState.active && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8) {
-              activeDragState.active = true;
-              ghostEl = createGhost(ev.clientX, ev.clientY);
-            }
-            if (activeDragState.active && ghostEl) {
-              ghostEl.style.left = `${ev.clientX}px`;
-              ghostEl.style.top = `${ev.clientY}px`;
-              const found = findStarterTokenAtPoint(ev.clientX, ev.clientY);
-              if (hoveredToken && hoveredToken !== found) hoveredToken.classList.remove('drop-target-hover');
-              if (found) found.classList.add('drop-target-hover');
-              hoveredToken = found;
-            }
-          };
-
-          const onWindowEnd = (ev) => {
-            if (ev.pointerId !== pointerId) return;
-            window.removeEventListener('pointermove', onWindowMove);
-            window.removeEventListener('pointerup', onWindowEnd);
-            window.removeEventListener('pointercancel', onWindowEnd);
-
-            const wasDragging = Boolean(activeDragState && activeDragState.active);
-            const targetToken = hoveredToken || findStarterTokenAtPoint(ev.clientX, ev.clientY);
-            cleanupDragGhost();
-
-            if (wasDragging && ev.type === 'pointerup') {
-              if (targetToken && targetToken.dataset.playerId) {
-                executeSubstitution(player.id, targetToken.dataset.playerId);
-              }
-            } else if (!wasDragging && ev.type === 'pointerup') {
-              togglePendingSub(player.id);
-            }
-          };
-
-          window.addEventListener('pointermove', onWindowMove);
-          window.addEventListener('pointerup', onWindowEnd);
-          window.addEventListener('pointercancel', onWindowEnd);
-        });
-
-        benchEl.appendChild(card);
-      });
+      // Fallback direto para ./fotos/<nome-normalizado>.jpg
+      return `fotos/${targetKey || "sem-foto"}.jpg`;
     }
 
-    function togglePendingSub(benchPlayerId) {
-      if (pendingSubFromBenchId === benchPlayerId) {
-        cancelPendingSub();
-      } else {
-        pendingSubFromBenchId = benchPlayerId;
-        const banner = document.getElementById('swapHintBanner');
-        banner.classList.remove('hidden');
-        banner.classList.add('flex');
-        renderBench();
-        renderPitchPlayers();
-      }
-    }
-
-    function cancelPendingSub() {
-      pendingSubFromBenchId = null;
-      const banner = document.getElementById('swapHintBanner');
-      banner.classList.add('hidden');
-      banner.classList.remove('flex');
-      renderBench();
-      renderPitchPlayers();
-    }
-
-    function executeSubstitution(inPlayerId, outPlayerId) {
-      if (inPlayerId === outPlayerId) return;
-      const starterIdx = state.starterIds.indexOf(outPlayerId);
-      const benchIdx = state.subIds.indexOf(inPlayerId);
-      if (starterIdx === -1 || benchIdx === -1) return;
-
-      const outPlayer = getPlayerById(outPlayerId);
-      const inPlayer = getPlayerById(inPlayerId);
-
-      state.starterIds[starterIdx] = inPlayerId;
-      state.subIds[benchIdx] = outPlayerId;
-
-      const time = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
-      state.subHistory.unshift({
-        id: 'sub_' + Date.now(),
-        inId: inPlayerId,
-        outId: outPlayerId,
-        time
-      });
-
-      saveState(true);
-      renderBoard();
-      showToast(`Entrou #${inPlayer.number} ${getShortName(inPlayer.name)} por #${outPlayer.number} ${getShortName(outPlayer.name)}`, 'info');
-    }
-
-    function undoLastSub() {
-      const last = state.subHistory.shift();
-      if (!last) return;
-      const starterIdx = state.starterIds.indexOf(last.inId);
-      const benchIdx = state.subIds.indexOf(last.outId);
-      if (starterIdx !== -1 && benchIdx !== -1) {
-        state.starterIds[starterIdx] = last.outId;
-        state.subIds[benchIdx] = last.inId;
-      }
-      saveState(true);
-      renderBoard();
-      showToast('Última substituição anulada.', 'info');
-    }
-
-    function resetToInitialEleven() {
-      if (!state.initialStarterIds || state.initialStarterIds.length !== 11) return;
-      const allConvoked = [...state.starterIds, ...state.subIds];
-      state.starterIds = [...state.initialStarterIds];
-      const starterSet = new Set(state.starterIds);
-      state.subIds = allConvoked.filter(id => !starterSet.has(id)).slice(0, 7);
-      state.subHistory = [];
-      saveState(true);
-      renderBoard();
-      showToast('11 inicial reposto.', 'info');
-    }
-
-    function renderSubHistory() {
-      const listEl = document.getElementById('subHistoryList');
-      document.getElementById('btnUndoSub').disabled = state.subHistory.length === 0;
-
-      if (!state.subHistory.length) {
-        listEl.innerHTML = `<p class="text-slate-500 italic py-2">Sem substituições registadas nesta jornada.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = state.subHistory.map(item => {
-        const pIn = getPlayerById(item.inId);
-        const pOut = getPlayerById(item.outId);
-        return `
-          <div class="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-emerald-400 font-extrabold">▲ #${pIn ? pIn.number : '?'} ${pIn ? escapeHtml(getShortName(pIn.name)) : ''}</span>
-              <span class="text-slate-600">/</span>
-              <span class="text-rose-400 font-semibold truncate">▼ #${pOut ? pOut.number : '?'} ${pOut ? escapeHtml(getShortName(pOut.name)) : ''}</span>
-            </div>
-            <span class="text-[10px] text-slate-500 shrink-0">${item.time}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // ---------------- ROLE MODAL ----------------
-    function openRoleModal(slotIndex) {
-      activeRoleSlotIndex = slotIndex;
-      const player = getPlayerById(state.starterIds[slotIndex]);
-      const posObj = state.scenarioLayouts[state.activeScenario].positions[slotIndex];
-      const sc = SCENARIOS[state.activeScenario];
-
-      document.getElementById('roleModalPlayerName').textContent = player ? `#${player.number} ${player.name}` : 'Jogador';
-      document.getElementById('roleModalScenarioLabel').textContent = sc.label;
-      document.getElementById('roleAssignmentInput').value = posObj ? (posObj.role || '') : '';
-
-      const modal = document.getElementById('roleModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('roleAssignmentInput').focus();
-    }
-
-    function closeRoleModal() {
-      activeRoleSlotIndex = null;
-      const modal = document.getElementById('roleModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function setQuickRole(roleText) {
-      document.getElementById('roleAssignmentInput').value = roleText;
-    }
-
-    function saveRoleAssignment() {
-      if (activeRoleSlotIndex === null) return;
-      const posObj = state.scenarioLayouts[state.activeScenario].positions[activeRoleSlotIndex];
-      if (posObj) {
-        posObj.role = document.getElementById('roleAssignmentInput').value.trim();
-        saveState(true);
-        renderPitchPlayers();
-      }
-      closeRoleModal();
-    }
-
-    // ---------------- SQUAD & ROSTER VIEWS ----------------
-    function renderSquadView() {
-      updatePdfTargetIndicator();
-      const sLen = state.starterIds.length;
-      const bLen = state.subIds.length;
-      document.getElementById('startersCounter').textContent = `Titulares: ${sLen} / 11`;
-      document.getElementById('subsCounter').textContent = `Suplentes: ${bLen} / 7`;
-
-      const badge = document.getElementById('squadStatusBadge');
-      if (badge) {
-        if (sLen === 11 && bLen === 7) {
-          badge.textContent = '✓ Convocatória completa (11 + 7)';
-          badge.className = 'text-xs font-bold text-emerald-400';
-        } else {
-          badge.textContent = `Convocados: ${sLen + bLen} / 18`;
-          badge.className = 'text-xs font-semibold text-amber-300';
-        }
-      }
-
-      const startersContainer = document.getElementById('matchdayStartersList');
-      const subsContainer = document.getElementById('matchdaySubsList');
-      const unselContainer = document.getElementById('matchdayUnselectedList');
-
-      startersContainer.innerHTML = '';
-      subsContainer.innerHTML = '';
-      unselContainer.innerHTML = '';
-
-      state.starterIds.forEach(id => {
-        const p = getPlayerById(id);
-        if (p) startersContainer.appendChild(createConvocationRow(p, 'starter'));
-      });
-
-      state.subIds.forEach(id => {
-        const p = getPlayerById(id);
-        if (p) subsContainer.appendChild(createConvocationRow(p, 'sub'));
-      });
-
-      const convoked = new Set([...state.starterIds, ...state.subIds]);
-      const unselected = state.roster.filter(p => !convoked.has(p.id));
-      if (!unselected.length) {
-        unselContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">Todos os jogadores estão convocados.</p>`;
-      } else {
-        unselected.forEach(p => unselContainer.appendChild(createConvocationRow(p, 'none')));
-      }
-    }
-
-    function createConvocationRow(player, group) {
-      const row = document.createElement('div');
-      row.className = 'flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2';
-
-      let actionsHtml = '';
-      if (group === 'starter') {
-        actionsHtml = `
-          <button type="button" onclick="moveToBench('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30">→ Banco</button>
-          <button type="button" onclick="unconvokePlayer('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
-        `;
-      } else if (group === 'sub') {
-        actionsHtml = `
-          <button type="button" onclick="promoteToStarter('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">↑ 11</button>
-          <button type="button" onclick="unconvokePlayer('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
-        `;
-      } else {
-        actionsHtml = `
-          <button type="button" onclick="addToStarters('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30">+ Titular</button>
-          <button type="button" onclick="addToBench('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/30">+ Supl.</button>
-        `;
-      }
-
-      row.innerHTML = `
-        <div class="flex items-center gap-2.5 min-w-0">
-          ${renderAvatarHTML(player, 'w-9 h-9')}
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-white truncate">#${player.number} ${escapeHtml(player.name)}</div>
-            <div class="text-[10px] font-semibold text-slate-400">${escapeHtml(player.rawPos || player.pos)}</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">${actionsHtml}</div>
-      `;
-      return row;
-    }
-
-    function addToStarters(id) {
-      if (state.starterIds.includes(id)) return;
-      if (state.starterIds.length >= 11) {
-        showToast('Já tens 11 titulares.', 'warn');
-        return;
-      }
-      state.subIds = state.subIds.filter(x => x !== id);
-      state.starterIds.push(id);
-      state.initialStarterIds = [...state.starterIds];
-      saveState(true);
-      renderSquadView();
-    }
-
-    function addToBench(id) {
-      if (state.subIds.includes(id)) return;
-      if (state.subIds.length >= 7) {
-        showToast('Já tens 7 suplentes.', 'warn');
-        return;
-      }
-      state.starterIds = state.starterIds.filter(x => x !== id);
-      state.subIds.push(id);
-      saveState(true);
-      renderSquadView();
-    }
-
-    function moveToBench(id) {
-      if (state.subIds.length >= 7) {
-        showToast('Banco já tem 7 suplentes.', 'warn');
-        return;
-      }
-      state.starterIds = state.starterIds.filter(x => x !== id);
-      state.subIds.push(id);
-      state.initialStarterIds = [...state.starterIds];
-      saveState(true);
-      renderSquadView();
-    }
-
-    function promoteToStarter(id) {
-      if (state.starterIds.length >= 11) {
-        showToast('Já tens 11 titulares.', 'warn');
-        return;
-      }
-      state.subIds = state.subIds.filter(x => x !== id);
-      state.starterIds.push(id);
-      state.initialStarterIds = [...state.starterIds];
-      saveState(true);
-      renderSquadView();
-    }
-
-    function unconvokePlayer(id) {
-      state.starterIds = state.starterIds.filter(x => x !== id);
-      state.subIds = state.subIds.filter(x => x !== id);
-      state.initialStarterIds = [...state.starterIds];
-      saveState(true);
-      renderSquadView();
-    }
-
-    function autoFillMatchday() {
-      const ids = state.roster.map(p => p.id);
-      state.starterIds = ids.slice(0, 11);
-      state.initialStarterIds = [...state.starterIds];
-      state.subIds = ids.slice(11, 18);
-      state.subHistory = [];
-      saveState(true);
-      renderSquadView();
-      showToast('Convocatória (11 + 7) preenchida.', 'info');
-    }
-
-    function renderRosterView() {
-      const grid = document.getElementById('fullRosterGrid');
-      const searchVal = (document.getElementById('rosterSearchInput')?.value || '').trim().toLowerCase();
-      const sortVal = document.getElementById('rosterSortSelect')?.value || 'number';
-
-      let list = state.roster.filter(p => {
-        if (!searchVal) return true;
-        return (
-          p.name.toLowerCase().includes(searchVal) ||
-          String(p.number).includes(searchVal) ||
-          (p.pos || '').toLowerCase().includes(searchVal) ||
-          (p.rawPos || '').toLowerCase().includes(searchVal)
-        );
-      });
-
-      list = [...list].sort((a, b) => {
-        if (sortVal === 'name') return a.name.localeCompare(b.name, 'pt');
-        if (sortVal === 'pos') return (a.pos || '').localeCompare(b.pos || '', 'pt') || a.number - b.number;
-        return a.number - b.number;
-      });
-
-      grid.innerHTML = '';
-
-      list.forEach(player => {
-        const isStarter = state.starterIds.includes(player.id);
-        const isSub = state.subIds.includes(player.id);
-        const badge = isStarter
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Titular</span>`
-          : isSub
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">Suplente</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">Plantel</span>`;
-
-        const card = document.createElement('div');
-        card.className = 'bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3';
-        card.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="relative shrink-0">
-              ${renderAvatarHTML(player, 'w-12 h-12')}
-              <span class="absolute -bottom-1 -right-1 px-1.5 rounded-full bg-slate-950 text-[11px] font-extrabold text-white border border-slate-600">#${player.number}</span>
-            </div>
-            <div class="min-w-0">
-              <div class="text-sm font-extrabold text-white truncate">${escapeHtml(player.name)}</div>
-              <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                <span class="text-[11px] font-bold text-slate-400">${escapeHtml(player.rawPos || player.pos)}</span>
-                ${badge}
-              </div>
-              <div class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(player.photoFile || player.name + '.jpg')}</div>
-            </div>
-          </div>
-          <button type="button" onclick="openPlayerModal('${player.id}')" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0">
-            Editar
-          </button>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    // ---------------- PLAYER MODAL ----------------
-    function buildColorPalette() {
-      const palette = document.getElementById('colorPalette');
-      palette.innerHTML = TOKEN_COLORS.map(c => `
-        <button
-          type="button"
-          data-hex="${c.hex}"
-          onclick="selectModalColor('${c.hex}')"
-          class="w-8 h-8 rounded-full border-2 border-white/30 transition"
-          style="background-color:${c.hex}"
-        ></button>
-      `).join('');
-    }
-
-    function selectModalColor(hex) {
-      modalTempColor = hex;
-      highlightSelectedColor();
-      refreshModalAvatarPreview();
-    }
-
-    function highlightSelectedColor() {
-      document.querySelectorAll('#colorPalette button').forEach(btn => {
-        const sel = btn.dataset.hex === modalTempColor;
-        btn.classList.toggle('ring-2', sel);
-        btn.classList.toggle('ring-white', sel);
-        btn.classList.toggle('scale-110', sel);
-      });
-    }
-
-    function refreshModalAvatarPreview() {
-      const preview = document.getElementById('playerModalAvatarPreview');
-      const nameVal = document.getElementById('playerNameInput').value || 'Jog';
-      const fileVal = document.getElementById('playerPhotoFileInput')?.value.trim() || `${nameVal}.jpg`;
-      const dummy = {
-        name: nameVal,
-        photoFile: fileVal,
-        style: document.getElementById('playerStyleInput').value || 'classic',
-        color: modalTempColor,
-        photo: modalTempPhoto
-      };
-      if (preview) preview.innerHTML = renderAvatarHTML(dummy, 'w-full h-full');
-    }
-
-    function openPlayerModal(playerId) {
-      const modal = document.getElementById('playerModal');
-      const delBtn = document.getElementById('deletePlayerBtn');
-      buildColorPalette();
-
-      if (playerId) {
-        const p = getPlayerById(playerId);
-        if (!p) return;
-        document.getElementById('playerModalTitle').textContent = 'Editar Jogador';
-        document.getElementById('editPlayerId').value = p.id;
-        document.getElementById('playerNameInput').value = p.name;
-        document.getElementById('playerPhotoFileInput').value = p.photoFile || `${p.name}.jpg`;
-        document.getElementById('playerNumberInput').value = p.number;
-        document.getElementById('playerPosInput').value = p.pos;
-        document.getElementById('playerStyleInput').value = p.style || 'classic';
-        modalTempColor = p.color || TOKEN_COLORS[0].hex;
-        modalTempPhoto = p.photo || '';
-        delBtn.classList.remove('hidden');
-      } else {
-        document.getElementById('playerModalTitle').textContent = 'Novo Jogador';
-        document.getElementById('editPlayerId').value = '';
-        document.getElementById('playerNameInput').value = '';
-        document.getElementById('playerPhotoFileInput').value = '';
-        document.getElementById('playerNumberInput').value = String(state.roster.length + 1);
-        document.getElementById('playerPosInput').value = 'MC';
-        document.getElementById('playerStyleInput').value = 'classic';
-        modalTempColor = TOKEN_COLORS[0].hex;
-        modalTempPhoto = '';
-        delBtn.classList.add('hidden');
-      }
-
-      highlightSelectedColor();
-      refreshModalAvatarPreview();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('playerNameInput').focus();
-    }
-
-    function closePlayerModal() {
-      const modal = document.getElementById('playerModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function handlePlayerPhotoUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxDim = 128;
-          let w = img.width;
-          let h = img.height;
-          if (w > h && w > maxDim) {
-            h = (h * maxDim) / w;
-            w = maxDim;
-          } else if (h > maxDim) {
-            w = (w * maxDim) / h;
-            h = maxDim;
-          }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          modalTempPhoto = canvas.toDataURL('image/jpeg', 0.72);
-          refreshModalAvatarPreview();
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearPlayerPhoto() {
-      modalTempPhoto = '';
-      refreshModalAvatarPreview();
-    }
-
-    function savePlayerFromModal(event) {
-      event.preventDefault();
-      const idVal = document.getElementById('editPlayerId').value;
-      const name = document.getElementById('playerNameInput').value.trim();
-      const photoFile = (document.getElementById('playerPhotoFileInput')?.value || '').trim() || `${name}.jpg`;
-      const number = parseInt(document.getElementById('playerNumberInput').value, 10) || 1;
-      const pos = document.getElementById('playerPosInput').value;
-      const style = document.getElementById('playerStyleInput').value;
-      if (!name) return;
-
-      if (idVal) {
-        const p = getPlayerById(idVal);
-        if (p) {
-          p.name = name;
-          p.photoFile = photoFile;
-          p.number = number;
-          p.pos = pos;
-          p.style = style;
-          p.color = modalTempColor;
-          p.photo = modalTempPhoto;
-        }
-        showToast('Jogador atualizado.', 'info');
-      } else {
-        state.roster.push({
-          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          name,
-          photoFile,
-          number,
-          pos,
-          rawPos: pos,
-          style,
-          color: modalTempColor,
-          photo: modalTempPhoto
-        });
-        showToast(`${name} adicionado ao plantel.`, 'info');
-      }
-
-      saveState(true);
-      closePlayerModal();
-      renderRosterView();
-      if (currentView === 'board') renderBoard();
-    }
-
-    function deleteCurrentModalPlayer() {
-      const idVal = document.getElementById('editPlayerId').value;
-      if (!idVal) return;
-      state.roster = state.roster.filter(p => p.id !== idVal);
-      state.starterIds = state.starterIds.filter(id => id !== idVal);
-      state.initialStarterIds = state.initialStarterIds.filter(id => id !== idVal);
-      state.subIds = state.subIds.filter(id => id !== idVal);
-      state.subHistory = state.subHistory.filter(h => h.inId !== idVal && h.outId !== idVal);
-      saveState(true);
-      closePlayerModal();
-      renderRosterView();
-      if (currentView === 'board') renderBoard();
-      showToast('Jogador removido.', 'info');
-    }
-
-    // ---------------- ROUNDS & JSON IMPORT/EXPORT ----------------
-    function renderRoundSelector() {
-      ensureRoundsInitialized();
-      const sel = document.getElementById('roundSelector');
-      if (!sel) return;
-      sel.innerHTML = state.savedPresets
-        .map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.title)}</option>`)
-        .join('');
-      sel.value = state.activeRoundId;
-    }
-
-    function selectRoundFromBar(roundId) {
-      if (!roundId || roundId === state.activeRoundId) return;
-      syncActiveRoundSnapshot();
-      loadPreset(roundId);
-    }
-
-    function openMatchPresetsModal() {
-      renderSavedPresetsList();
-      const modal = document.getElementById('presetsModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeMatchPresetsModal() {
-      const modal = document.getElementById('presetsModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function saveCurrentMatchAsPreset() {
-      const input = document.getElementById('newPresetNameInput');
-      const nextNum = (state.savedPresets ? state.savedPresets.length : 0) + 1;
-      const title = ((input && input.value) || `Jornada ${nextNum}`).trim();
-      syncActiveRoundSnapshot();
-
-      const snap = createRoundSnapshot(
-        'round_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        title,
-        state.starterIds,
-        state.subIds,
-        state.scenarioLayouts
-      );
-      snap.initialStarterIds = [...(state.initialStarterIds || state.starterIds)];
-
-      state.savedPresets.push(snap);
-      state.activeRoundId = snap.id;
-      state.matchTitle = title;
-      state.subHistory = [];
-
-      const titleInput = document.getElementById('matchTitleInput');
-      if (titleInput) titleInput.value = title;
-      if (input) input.value = '';
-
-      saveState(true);
-      renderRoundSelector();
-      updatePdfTargetIndicator();
-      renderSavedPresetsList();
-      renderBoard();
-      showToast(`Jornada "${title}" criada.`, 'info');
-      loadConvocatoriaPdfForActiveRound(false);
-    }
-
-    function loadPreset(presetId) {
-      ensureRoundsInitialized();
-      const preset = state.savedPresets.find(p => p.id === presetId);
-      if (!preset) return;
-      cleanupDragGhost();
-      cancelPendingSub();
-
-      state.activeRoundId = preset.id;
-      state.matchTitle = preset.title;
-      const titleInput = document.getElementById('matchTitleInput');
-      if (titleInput) titleInput.value = preset.title;
-
-      state.starterIds = [...preset.starterIds];
-      state.initialStarterIds = [...(preset.initialStarterIds || preset.starterIds)];
-      state.subIds = [...preset.subIds];
-      state.scenarioLayouts = {
-        ...buildDefaultScenarioLayouts(),
-        ...cloneData(preset.scenarioLayouts)
-      };
-      state.subHistory = [];
-
-      saveState(true);
-      renderRoundSelector();
-      updatePdfTargetIndicator();
-      closeMatchPresetsModal();
-      renderBoard();
-      if (currentView === 'squad') renderSquadView();
-      if (currentView === 'roster') renderRosterView();
-      showToast(`Jornada ativa: "${preset.title}"`, 'info');
-      loadConvocatoriaPdfForActiveRound(false);
-    }
-
-    function deletePreset(presetId) {
-      ensureRoundsInitialized();
-      if (state.savedPresets.length <= 1) {
-        showToast('Mantém pelo menos uma jornada.', 'warn');
-        return;
-      }
-      const wasActive = state.activeRoundId === presetId;
-      state.savedPresets = state.savedPresets.filter(p => p.id !== presetId);
-      if (wasActive && state.savedPresets[0]) {
-        loadPreset(state.savedPresets[0].id);
-        return;
-      }
-      saveState(true);
-      renderRoundSelector();
-      renderSavedPresetsList();
-    }
-
-    function renderSavedPresetsList() {
-      ensureRoundsInitialized();
-      const list = document.getElementById('savedPresetsList');
-      if (!list) return;
-
-      list.innerHTML = state.savedPresets.map(p => {
-        const isCurrent = p.id === state.activeRoundId;
-        return `
-          <div class="flex items-center justify-between gap-2 bg-slate-950 border ${isCurrent ? 'border-emerald-500/50' : 'border-slate-800'} rounded-xl px-3 py-2.5">
-            <div>
-              <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                <span>${escapeHtml(p.title)}</span>
-                ${isCurrent ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Ativa</span>' : ''}
-              </div>
-              <div class="text-[11px] text-slate-400">${p.starterIds.length} titulares + ${p.subIds.length} suplentes</div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="loadPreset('${p.id}')" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Carregar</button>
-              <button type="button" onclick="deletePreset('${p.id}')" class="min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function exportJSON() {
+    async function loadFotosJson() {
+      const pill = document.getElementById("sync-status");
+      const preview = document.getElementById("fotos-json-preview");
       try {
-        syncActiveRoundSnapshot();
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'bolas-paradas-jornadas.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('JSON exportado.', 'info');
-      } catch (_) {
-        showToast('Erro ao exportar JSON.', 'error');
+        const res = await fetch("./fotos.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        fotosIndex = Array.isArray(data)
+          ? data
+          : Array.isArray(data.fotos)
+          ? data.fotos
+          : Array.isArray(data.items)
+          ? data.items
+          : Object.entries(data).map(([k, v]) => ({ nome: k, ficheiro: v }));
+
+        // Extrai categorias de vencedores/campeãs caso existam em fotos.json
+        if (Array.isArray(data.vencedores) && state.trainingWinners.length === 0) {
+          state.trainingWinners = data.vencedores;
+        }
+        if (Array.isArray(data.campeas) && state.champions.length === 0) {
+          state.champions = data.campeas;
+        }
+
+        pill.textContent = `fotos.json ativo (${fotosIndex.length} registos)`;
+        pill.className = "status-pill";
+        preview.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        fotosIndex = [];
+        pill.textContent = "fotos.json não encontrado (fallback ativo)";
+        pill.className = "status-pill warn";
+        preview.textContent = `Não foi possível ler ./fotos.json (${err.message}).
+Certifica-te de que fotos.json está na raiz (ao mesmo nível de /fotos).`;
       }
+      renderAll();
     }
 
-    function importJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || !Array.isArray(parsed.roster) || !Array.isArray(parsed.starterIds)) {
-            throw new Error('Formato inválido');
-          }
-          const base = buildInitialState();
-          state = {
-            ...base,
-            ...parsed,
-            scenarioLayouts: {
-              ...base.scenarioLayouts,
-              ...(parsed.scenarioLayouts || {})
-            }
-          };
-          ensureRoundsInitialized();
-          const titleInput = document.getElementById('matchTitleInput');
-          if (titleInput) titleInput.value = state.matchTitle || 'Jornada 1';
-          saveState(true);
-          renderRoundSelector();
-          updatePdfTargetIndicator();
-          renderBoard();
-          if (currentView === 'squad') renderSquadView();
-          if (currentView === 'roster') renderRosterView();
-          showToast('Dados importados com sucesso.', 'info');
-        } catch (_) {
-          showToast('Ficheiro JSON inválido.', 'error');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
+    function computeStandings() {
+      const keys = ["amarelo", "vermelho", "verde"];
+      const table = {};
+      for (const k of keys) {
+        table[k] = {
+          key: k,
+          name: state.teams[k],
+          played: 0,
+          won: 0,
+          draw: 0,
+          lost: 0,
+          gf: 0,
+          ga: 0,
+          pts: 0
+        };
+      }
 
-    // ---------------- EVENT LISTENERS & INITIALIZATION ----------------
-    const matchTitleInputEl = document.getElementById('matchTitleInput');
-    if (matchTitleInputEl) {
-      matchTitleInputEl.addEventListener('input', (e) => {
-        state.matchTitle = e.target.value;
-        saveState(true);
-        updatePdfTargetIndicator();
-        const sel = document.getElementById('roundSelector');
-        if (sel) {
-          const opt = sel.querySelector(`option[value="${CSS.escape(state.activeRoundId)}"]`);
-          if (opt) opt.textContent = state.matchTitle || 'Jornada';
+      for (const m of state.matches) {
+        if (m.homeGoals === null || m.awayGoals === null || m.homeGoals === "" || m.awayGoals === "") continue;
+        const hg = Number(m.homeGoals);
+        const ag = Number(m.awayGoals);
+        if (Number.isNaN(hg) || Number.isNaN(ag)) continue;
+
+        const home = table[m.home];
+        const away = table[m.away];
+        if (!home || !away) continue;
+
+        home.played += 1;
+        away.played += 1;
+        home.gf += hg;
+        home.ga += ag;
+        away.gf += ag;
+        away.ga += hg;
+
+        if (hg > ag) {
+          home.won += 1;
+          home.pts += 3;
+          away.lost += 1;
+        } else if (hg < ag) {
+          away.won += 1;
+          away.pts += 3;
+          home.lost += 1;
+        } else {
+          home.draw += 1;
+          away.draw += 1;
+          home.pts += 1;
+          away.pts += 1;
         }
+      }
+
+      return Object.values(table).sort((a, b) => {
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        const dgA = a.gf - a.ga;
+        const dgB = b.gf - b.ga;
+        if (dgB !== dgA) return dgB - dgA;
+        if (b.gf !== a.gf) return b.gf - a.gf;
+        return a.name.localeCompare(b.name, "pt");
       });
-      matchTitleInputEl.addEventListener('change', () => renderRoundSelector());
     }
 
-    const playerStyleInputEl = document.getElementById('playerStyleInput');
-    if (playerStyleInputEl) {
-      playerStyleInputEl.addEventListener('change', refreshModalAvatarPreview);
+    function renderStandings() {
+      const tbody = document.getElementById("standings-body");
+      const rows = computeStandings();
+      tbody.innerHTML = rows
+        .map((r, idx) => {
+          const dg = r.gf - r.ga;
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><span class="team-dot dot-${r.key}"></span><strong>${escapeHtml(r.name)}</strong></td>
+              <td>${r.played}</td>
+              <td>${r.won}</td>
+              <td>${r.draw}</td>
+              <td>${r.lost}</td>
+              <td>${r.gf}</td>
+              <td>${r.ga}</td>
+              <td>${dg > 0 ? `+${dg}` : dg}</td>
+              <td><strong>${r.pts}</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
     }
 
-    const playerNameInputEl = document.getElementById('playerNameInput');
-    if (playerNameInputEl) {
-      playerNameInputEl.addEventListener('input', refreshModalAvatarPreview);
+    function renderMatches() {
+      const container = document.getElementById("matches-list");
+      container.innerHTML = state.matches
+        .map((m) => {
+          const homeName = state.teams[m.home] || m.home;
+          const awayName = state.teams[m.away] || m.away;
+          return `
+            <div class="match-row">
+              <div>
+                <span class="team-dot dot-${m.home}"></span>
+                <strong>${escapeHtml(homeName)}</strong>
+                <span style="color:var(--muted); margin: 0 0.4rem;">vs</span>
+                <span class="team-dot dot-${m.away}"></span>
+                <strong>${escapeHtml(awayName)}</strong>
+              </div>
+              <div class="score-box">
+                <input class="score-input" type="number" min="0" max="99" value="${m.homeGoals ?? ""}" data-match="${m.id}" data-side="homeGoals" aria-label="Golos ${escapeHtml(homeName)}" />
+                <span>-</span>
+                <input class="score-input" type="number" min="0" max="99" value="${m.awayGoals ?? ""}" data-match="${m.id}" data-side="awayGoals" aria-label="Golos ${escapeHtml(awayName)}" />
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".score-input").forEach((input) => {
+        input.addEventListener("change", (e) => {
+          const id = Number(e.target.dataset.match);
+          const side = e.target.dataset.side;
+          const val = e.target.value === "" ? null : Math.max(0, Number(e.target.value));
+          const match = state.matches.find((item) => item.id === id);
+          if (match) {
+            match[side] = val;
+            saveState();
+            renderStandings();
+          }
+        });
+      });
     }
 
-    const playerPhotoFileInputEl = document.getElementById('playerPhotoFileInput');
-    if (playerPhotoFileInputEl) {
-      playerPhotoFileInputEl.addEventListener('input', refreshModalAvatarPreview);
+    function renderAthletes() {
+      const grid = document.getElementById("athletes-grid");
+      grid.innerHTML = state.athletes
+        .map((ath) => {
+          const name = typeof ath === "string" ? ath : ath.name;
+          const src = resolvePhotoPath(name, typeof ath === "object" ? ath.file : "");
+          return `
+            <article class="photo-card">
+              <img src="${escapeAttr(src)}" alt="${escapeAttr(name)}" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%231a243d%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%239fb0cc%22 font-family=%22sans-serif%22 font-size=%2218%22>Sem foto</text></svg>';" />
+              <div class="photo-meta">
+                <div class="photo-title">${escapeHtml(name)}</div>
+                <div class="photo-sub">${escapeHtml(src)}</div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
     }
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeRoleModal();
-        closePlayerModal();
-        closeMatchPresetsModal();
-        closeCloudSyncModal();
-        if (pendingSubFromBenchId) cancelPendingSub();
-        if (isDrawingCustomArrow) toggleCustomArrowMode();
-        if (isErasingCustomArrow) toggleEraseArrowMode();
+    function renderGalleryList(containerId, items, emptyText) {
+      const el = document.getElementById(containerId);
+      if (!items || items.length === 0) {
+        el.innerHTML = `<p class="helper">${escapeHtml(emptyText)}</p>`;
+        return;
+      }
+      el.innerHTML = items
+        .map((item) => {
+          const title = item.title || item.titulo || item.name || "Registo";
+          const sub = item.team || item.equipa || item.date || "";
+          const src = resolvePhotoPath(title, item.file || item.ficheiro || "");
+          return `
+            <article class="photo-card">
+              <img src="${escapeAttr(src)}" alt="${escapeAttr(title)}" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%231a243d%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%239fb0cc%22 font-family=%22sans-serif%22 font-size=%2218%22>Sem foto</text></svg>';" />
+              <div class="photo-meta">
+                <div class="photo-title">${escapeHtml(title)}</div>
+                <div class="photo-sub">${escapeHtml(sub)} · ${escapeHtml(src)}</div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderConfigInputs() {
+      document.getElementById("name-amarelo").value = state.teams.amarelo;
+      document.getElementById("name-vermelho").value = state.teams.vermelho;
+      document.getElementById("name-verde").value = state.teams.verde;
+      document.getElementById("convocatoria-text").value = state.athletes
+        .map((a) => (typeof a === "string" ? a : a.name))
+        .join("
+");
+    }
+
+    function renderAll() {
+      renderStandings();
+      renderMatches();
+      renderAthletes();
+      renderGalleryList("winners-grid", state.trainingWinners, "Ainda não há equipas vencedoras de treino registadas.");
+      renderGalleryList("champions-grid", state.champions, "Ainda não há fotos na galeria de campeãs.");
+      renderConfigInputs();
+    }
+
+    function escapeHtml(str = "") {
+      return str
+        .toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str = "") {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    // Navegação por separadores
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.getElementById("btn-recalc").addEventListener("click", renderStandings);
+
+    document.getElementById("btn-save-teams").addEventListener("click", () => {
+      state.teams.amarelo = document.getElementById("name-amarelo").value.trim() || "Sintrense Amarelo";
+      state.teams.vermelho = document.getElementById("name-vermelho").value.trim() || "Sintrense Vermelho";
+      state.teams.verde = document.getElementById("name-verde").value.trim() || "Sintrense Verde";
+      saveState();
+      renderStandings();
+      renderMatches();
+      alert("Nomes das equipas guardados.");
+    });
+
+    document.getElementById("winner-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("winner-title").value.trim();
+      const team = document.getElementById("winner-team").value.trim();
+      const file = document.getElementById("winner-file").value.trim();
+      if (!title || !team) return;
+
+      state.trainingWinners.unshift({
+        title,
+        team,
+        file,
+        date: new Date().toLocaleDateString("pt-PT")
+      });
+      saveState();
+      renderGalleryList("winners-grid", state.trainingWinners, "");
+      e.target.reset();
+    });
+
+    // Extração básica de texto de PDF (blocos BT...ET / parênteses) como apoio rápido
+    document.getElementById("pdf-convocatoria-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const buffer = await file.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        const latin1 = new TextDecoder("latin1").decode(bytes);
+        const matches = [...latin1.matchAll(/\(([^()]{2,80})\)/g)]
+          .map((m) => m[1].replace(/\[()\]/g, "").trim())
+          .filter((txt) => /[A-Za-zÀ-ÿ]{2,}/.test(txt));
+
+        if (matches.length > 0) {
+          const unique = [...new Set(matches)];
+          document.getElementById("convocatoria-text").value = unique.join("
+");
+          alert(`Texto extraído do PDF (${unique.length} linhas detetadas). Revê e clica em "Atualizar Lista de Atletas".`);
+        } else {
+          alert("Não foi possível extrair texto simples deste PDF. Cola os nomes manualmente na caixa de texto.");
+        }
+      } catch {
+        alert("Erro ao ler o ficheiro PDF.");
       }
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      ensureRoundsInitialized();
-      updateSyncStatusBadge();
-      const titleInput = document.getElementById('matchTitleInput');
-      if (titleInput) titleInput.value = state.matchTitle || 'Jornada 1';
-      const baseDirInput = document.getElementById('photoBaseDirInput');
-      if (baseDirInput) baseDirInput.value = state.photoBaseDir || './fotos';
-      const pdfFolderInput = document.getElementById('pdfFolderInput');
-      if (pdfFolderInput) pdfFolderInput.value = state.pdfFolder || './convocatórias';
-      renderRoundSelector();
-      updatePdfTargetIndicator();
-      renderBoard();
-      syncGitHubPhotoManifest(false);
-      loadConvocatoriaPdfForActiveRound(false);
-      if (syncConfig.mode !== 'local') {
-        pullFromCloud(false);
+    document.getElementById("btn-apply-convocatoria").addEventListener("click", () => {
+      const lines = document
+        .getElementById("convocatoria-text")
+        .value.split(/?
+/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length === 0) return;
+      state.athletes = lines.map((name) => ({ name }));
+      saveState();
+      renderAthletes();
+      alert(`Lista de atletas atualizada (${lines.length} convocados).`);
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sintrense-sub17-estado.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("import-json-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const imported = JSON.parse(text);
+        state = {
+          ...structuredClone(DEFAULT_STATE),
+          ...imported,
+          teams: { ...DEFAULT_STATE.teams, ...(imported.teams || {}) }
+        };
+        saveState();
+        renderAll();
+        alert("Estado importado com sucesso.");
+      } catch {
+        alert("Ficheiro JSON inválido.");
       }
     });
+
+    renderAll();
+    loadFotosJson();
   </script>
 </body>
 </html>
