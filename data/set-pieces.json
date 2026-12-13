@@ -1,7 +1,7 @@
 {
   "equipa": "Sintrense Jun.B S17 B",
   "jornadaAtual": 11,
-  "atualizadoEm": "2026-12-13T02:35:00Z",
+  "atualizadoEm": "2026-12-13T02:37:59.855Z",
   "esquemas": {
     "ofensivo-esq": {
       "nome": "Canto Ofensivo (Esquerda)",
@@ -19,61 +19,61 @@
           "papel": "GR"
         },
         {
-          "playerId": "p-eduardo-saramago",
+          "playerId": "p-miguel-silva",
           "x": 78,
           "y": 36,
           "papel": "1º Poste"
         },
         {
-          "playerId": "p-martim-teixeira",
+          "playerId": "p-santiago",
           "x": 84,
           "y": 50,
           "papel": "Zona Central"
         },
         {
-          "playerId": "p-parracho",
+          "playerId": "p-eduardo-saramago",
           "x": 80,
           "y": 65,
           "papel": "2º Poste"
         },
         {
-          "playerId": "p-francisco-passarinho",
+          "playerId": "p-ruan",
           "x": 66,
           "y": 24,
           "papel": "Entrada Área"
         },
         {
-          "playerId": "p-senica",
+          "playerId": "p-francisco-passarinho",
           "x": 58,
           "y": 46,
           "papel": "Equilíbrio"
         },
         {
-          "playerId": "p-diogo-marques",
+          "playerId": "p-senica",
           "x": 55,
           "y": 64,
           "papel": "Cobertura"
         },
         {
-          "playerId": "p-pedro-vale",
+          "playerId": "p-daniel-trindade",
           "x": 74,
           "y": 15,
           "papel": "Curto / Apoio"
         },
         {
-          "playerId": "p-rui-dias",
+          "playerId": "p-antonio-pascoal",
           "x": 14,
           "y": 12,
           "papel": "Marcador"
         },
         {
-          "playerId": "p-rodrigo-duarte",
+          "playerId": "p-diogo-marques",
           "x": 86,
           "y": 28,
           "papel": "Ataque 1ª"
         },
         {
-          "playerId": "p-miguel-miranda",
+          "playerId": "p-jose-paredes",
           "x": 68,
           "y": 78,
           "papel": "2ª Bola"
