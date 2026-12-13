@@ -20,7 +20,6 @@
       --danger: #ef4444;
       --pitch-1: #166534;
       --pitch-2: #15803d;
-      --line: rgba(255, 255, 255, 0.72);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -48,12 +47,7 @@
       backdrop-filter: blur(10px);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
       width: 38px;
       height: 38px;
@@ -77,10 +71,7 @@
       gap: 8px;
     }
 
-    select, button, input, textarea {
-      font-family: inherit;
-      color: var(--text);
-    }
+    select, button, input, textarea { font-family: inherit; color: var(--text); }
 
     select {
       background: var(--bg-card);
@@ -284,8 +275,8 @@
     }
 
     .token-avatar {
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       border: 2.5px solid #ffffff;
       background: #0f172a;
@@ -300,13 +291,14 @@
     }
 
     @media (max-width: 640px) {
-      .token-avatar { width: 42px; height: 42px; font-size: 12px; }
+      .token-avatar { width: 44px; height: 44px; font-size: 12px; }
     }
 
     .token-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 20%;
       pointer-events: none;
     }
 
@@ -388,11 +380,23 @@
 
     .muted { color: var(--muted); font-size: 12px; }
 
+    .squad-section-header {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      margin: 8px 0 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
     .squad-list {
       display: grid;
       grid-template-columns: 1fr;
       gap: 6px;
-      max-height: 430px;
+      max-height: 480px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -422,8 +426,8 @@
     }
 
     .mini-avatar {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: #0f172a;
       border: 1.5px solid rgba(255, 255, 255, 0.3);
@@ -435,7 +439,12 @@
       flex-shrink: 0;
     }
 
-    .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
 
     .squad-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .squad-pos { font-size: 11px; color: var(--muted); }
@@ -449,7 +458,18 @@
     }
 
     .tag-pitch { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    .tag-bench { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .tag-bench { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
+
+    .empty-conv-box {
+      padding: 16px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -467,7 +487,7 @@
 
     .modal {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--bg-panel);
@@ -583,7 +603,7 @@
       <span class="sync-pill" id="syncStatusPill">Pronto</span>
       <span class="muted" id="syncDetailText">A aguardar sincronização com data/set-pieces.json</span>
     </div>
-    <div class="muted" id="selectionHint">Toca num jogador em campo e depois num do banco (ou vice-versa) para trocar.</div>
+    <div class="muted" id="selectionHint">Toca num jogador em campo e depois num suplente (ou vice-versa) para trocar.</div>
   </div>
 
   <main class="workspace">
@@ -645,21 +665,21 @@
       <div class="panel">
         <div class="panel-title">
           <span>Convocatória & 11 da Jornada</span>
-          <span class="muted" id="jornadaSquadSummary">0 convocados • 0 titulares</span>
+          <span class="muted" id="jornadaSquadSummary">0 convocados • 0 titulares • 0 suplentes</span>
         </div>
         <div class="muted" id="jornadaPdfStatus">PDF esperado: convocatorias/j11-ponte-frielas.pdf</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
-          <button class="btn" id="btnSelectAllConv" type="button">Marcar Todos Convocados</button>
+          <button class="btn btn-accent" id="btnSyncAllCorners11" type="button">Aplicar 11 Titular aos 4 Cantos</button>
           <button class="btn" id="btnClearConv" type="button">Limpar</button>
         </div>
       </div>
 
       <div class="panel">
         <div class="panel-title">
-          <span>Plantel / Banco (26 Atletas)</span>
+          <span id="sidebarSquadTitle">Convocados do Jogo (0)</span>
           <span class="muted" id="selectedPlayerBadge">Nenhum selecionado</span>
         </div>
-        <input id="searchPlayerInput" type="text" placeholder="Filtrar atleta ou posição..." style="width:100%; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:8px;" />
+        <input id="searchPlayerInput" type="text" placeholder="Filtrar convocado..." style="width:100%; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:8px;" />
         <div class="squad-list" id="squadList"></div>
       </div>
     </aside>
@@ -705,7 +725,7 @@
 
       <div class="field-group">
         <label for="manualPdfText">Texto extraído / manual do PDF da jornada (opcional)</label>
-        <textarea id="manualPdfText" rows="4" placeholder="Cola aqui o texto da convocatória / 11 titular se quiseres processar manualmente..."></textarea>
+        <textarea id="manualPdfText" rows="5" placeholder="Cola aqui o texto da ficha de jogo / convocatória se quiseres testar ou aplicar manualmente..."></textarea>
         <div style="margin-top:6px;">
           <button class="btn btn-accent" id="btnApplyManualText" type="button">Aplicar Texto à Jornada Atual</button>
         </div>
@@ -730,184 +750,184 @@
     {
         "id": "p-andre-braz",
         "nome": "André Braz",
-        "numero": null,
+        "numero": 1,
         "posicao": "GR",
-        "foto": "fotos/andre-braz.jpg"
+        "foto": "fotos/Braz.jpg"
     },
     {
         "id": "p-miguel-silva",
         "nome": "Miguel Silva",
-        "numero": null,
+        "numero": 2,
         "posicao": "GR",
-        "foto": "fotos/miguel-silva.jpg"
+        "foto": "fotos/Miguel.jpg"
     },
     {
         "id": "p-duarte-vieira",
         "nome": "Duarte Vieira",
-        "numero": null,
+        "numero": 3,
         "posicao": "GR",
-        "foto": "fotos/duarte-vieira.jpg"
+        "foto": "fotos/Duarte.jpg"
     },
     {
-        "id": "p-santiago",
-        "nome": "Santiago",
-        "numero": null,
+        "id": "p-santiago-nunes",
+        "nome": "Santiago Nunes",
+        "numero": 4,
         "posicao": "DD",
-        "foto": "fotos/santiago.jpg"
+        "foto": "fotos/Santi.jpg"
     },
     {
         "id": "p-eduardo-saramago",
         "nome": "Eduardo Saramago",
-        "numero": null,
+        "numero": 5,
         "posicao": "DC",
-        "foto": "fotos/eduardo-saramago.jpg"
+        "foto": "fotos/Saramago.jpg"
     },
     {
         "id": "p-martim-teixeira",
         "nome": "Martim Teixeira",
-        "numero": null,
-        "posicao": "DC / MDC",
-        "foto": "fotos/martim-teixeira.jpg"
+        "numero": 6,
+        "posicao": "DC",
+        "foto": "fotos/Teixeira.jpg"
     },
     {
         "id": "p-parracho",
         "nome": "Parracho",
-        "numero": null,
+        "numero": 7,
         "posicao": "DC",
-        "foto": "fotos/parracho.jpg"
+        "foto": "fotos/Parracho.jpg"
     },
     {
-        "id": "p-ruan",
-        "nome": "Ruan",
-        "numero": null,
-        "posicao": "DC / MDC",
-        "foto": "fotos/ruan.jpg"
+        "id": "p-ruan-silva",
+        "nome": "Ruan Silva",
+        "numero": 8,
+        "posicao": "DE",
+        "foto": "fotos/Ruan.jpg"
     },
     {
         "id": "p-francisco-passarinho",
         "nome": "Francisco Passarinho",
-        "numero": null,
-        "posicao": "DE",
-        "foto": "fotos/francisco-passarinho.jpg"
+        "numero": 9,
+        "posicao": "MC",
+        "foto": "fotos/Passarinho.jpg"
     },
     {
-        "id": "p-senica",
-        "nome": "Senica",
-        "numero": null,
-        "posicao": "MDC / MC",
-        "foto": "fotos/senica.jpg"
+        "id": "p-bernardo-senica",
+        "nome": "Bernardo Senica",
+        "numero": 10,
+        "posicao": "MC",
+        "foto": "fotos/Sénica.jpg"
     },
     {
         "id": "p-daniel-trindade",
         "nome": "Daniel Trindade",
-        "numero": null,
-        "posicao": "DE / MC / AVA",
-        "foto": "fotos/daniel-trindade.jpg"
+        "numero": 11,
+        "posicao": "AV",
+        "foto": "fotos/Trindade.jpg"
     },
     {
         "id": "p-pedro-vale",
         "nome": "Pedro Vale",
-        "numero": null,
-        "posicao": "EE / ED / AVA",
-        "foto": "fotos/pedro-vale.jpg"
+        "numero": 12,
+        "posicao": "MD",
+        "foto": "fotos/Vale.jpg"
     },
     {
         "id": "p-antonio-pascoal",
-        "nome": "Antônio Pascoal",
-        "numero": null,
-        "posicao": "MC / MCO",
-        "foto": "fotos/antonio-pascoal.jpg"
+        "nome": "António Pascoal",
+        "numero": 13,
+        "posicao": "AV",
+        "foto": "fotos/António.jpg"
     },
     {
         "id": "p-diogo-marques",
         "nome": "Diogo Marques",
-        "numero": null,
-        "posicao": "MDC / MC",
-        "foto": "fotos/diogo-marques.jpg"
+        "numero": 14,
+        "posicao": "MC",
+        "foto": "fotos/Diogo.jpg"
     },
     {
         "id": "p-jose-paredes",
         "nome": "José Paredes",
-        "numero": null,
-        "posicao": "DC / DD",
-        "foto": "fotos/jose-paredes.jpg"
+        "numero": 15,
+        "posicao": "DC",
+        "foto": "fotos/Paredes.jpg"
     },
     {
         "id": "p-martim-melo",
         "nome": "Martim Melo",
-        "numero": null,
-        "posicao": "MC / MCO",
-        "foto": "fotos/martim-melo.jpg"
+        "numero": 16,
+        "posicao": "MC",
+        "foto": "fotos/Melo.jpg"
     },
     {
         "id": "p-rodrigo-silvestre",
         "nome": "Rodrigo Silvestre",
-        "numero": null,
-        "posicao": "MDC / MC",
-        "foto": "fotos/rodrigo-silvestre.jpg"
+        "numero": 17,
+        "posicao": "DC",
+        "foto": "fotos/Silvestre.jpg"
     },
     {
         "id": "p-rui-dias",
         "nome": "Rui Dias",
-        "numero": null,
-        "posicao": "MCO / EE / AVA",
-        "foto": "fotos/rui-dias.jpg"
+        "numero": 18,
+        "posicao": "ME",
+        "foto": "fotos/Rui.jpg"
     },
     {
         "id": "p-braulio-neto",
         "nome": "Bráulio Neto",
-        "numero": null,
-        "posicao": "MC / MCO",
-        "foto": "fotos/braulio-neto.jpg"
+        "numero": 19,
+        "posicao": "AV",
+        "foto": "fotos/Bráulio.jpg"
     },
     {
         "id": "p-kerem-sanver",
         "nome": "Kerem Sanver",
-        "numero": null,
-        "posicao": "MC / MCO",
-        "foto": "fotos/kerem-sanver.jpg"
+        "numero": 20,
+        "posicao": "MC",
+        "foto": "fotos/Kerem.jpg"
     },
     {
         "id": "p-diogo-pires",
         "nome": "Diogo Pires",
-        "numero": null,
-        "posicao": "EE / ED / AVA",
-        "foto": "fotos/diogo-pires.jpg"
+        "numero": 21,
+        "posicao": "AV",
+        "foto": "fotos/Pires.jpg"
     },
     {
         "id": "p-samir-cruz",
         "nome": "Samir Cruz",
-        "numero": null,
-        "posicao": "MDC / MC",
-        "foto": "fotos/samir-cruz.jpg"
+        "numero": 22,
+        "posicao": "MC",
+        "foto": "fotos/Samir.jpg"
     },
     {
         "id": "p-rodrigo-duarte",
         "nome": "Rodrigo Duarte",
-        "numero": null,
-        "posicao": "PL",
-        "foto": "fotos/rodrigo-duarte.jpg"
+        "numero": 23,
+        "posicao": "AV",
+        "foto": "fotos/Rodrigo.jpg"
     },
     {
         "id": "p-ruben-reis",
         "nome": "Rúben Reis",
-        "numero": null,
-        "posicao": "DD / ED / EE",
-        "foto": "fotos/ruben-reis.jpg"
+        "numero": 24,
+        "posicao": "MC",
+        "foto": "fotos/Ruben.jpg"
     },
     {
         "id": "p-miguel-rebocho",
         "nome": "Miguel Rebocho",
-        "numero": null,
-        "posicao": "MC / MCO",
-        "foto": "fotos/miguel-rebocho.jpg"
+        "numero": 25,
+        "posicao": "DE",
+        "foto": "fotos/Rebocho.jpg"
     },
     {
         "id": "p-miguel-miranda",
         "nome": "Miguel Miranda",
-        "numero": null,
-        "posicao": "EE / ED / PL",
-        "foto": "fotos/miguel-miranda.jpg"
+        "numero": 26,
+        "posicao": "AV",
+        "foto": "fotos/Miranda.jpg"
     }
 ];
 
@@ -920,6 +940,7 @@
         "local": "Casa",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j11-ponte-frielas.pdf"
     },
     {
@@ -930,6 +951,7 @@
         "local": "Fora",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j12-at-malveira.pdf"
     },
     {
@@ -940,6 +962,7 @@
         "local": "Casa",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j13-ponterrolense.pdf"
     },
     {
@@ -950,6 +973,7 @@
         "local": "Fora",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j14-sp-lourel.pdf"
     },
     {
@@ -960,6 +984,7 @@
         "local": "Fora",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j15-carregado.pdf"
     },
     {
@@ -970,6 +995,7 @@
         "local": "Casa",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j16-venda-do-pinheiro.pdf"
     },
     {
@@ -980,6 +1006,7 @@
         "local": "Fora",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j17-sacavenense-b.pdf"
     },
     {
@@ -990,6 +1017,7 @@
         "local": "Casa",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j18-santa-iria.pdf"
     },
     {
@@ -1000,6 +1028,7 @@
         "local": "Fora",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j19-vila-verde.pdf"
     },
     {
@@ -1010,6 +1039,7 @@
         "local": "Casa",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j20-1o-dezembro-b.pdf"
     },
     {
@@ -1020,6 +1050,7 @@
         "local": "Fora",
         "convocadosIds": [],
         "titularesIds": [],
+        "suplentesIds": [],
         "pdf": "convocatorias/j21-gs-loures.pdf"
     }
 ];
@@ -1036,7 +1067,7 @@
           { playerId: "p-martim-teixeira", x: 84, y: 50, papel: "Zona Central" },
           { playerId: "p-parracho", x: 80, y: 65, papel: "2º Poste" },
           { playerId: "p-francisco-passarinho", x: 66, y: 24, papel: "Entrada Área" },
-          { playerId: "p-senica", x: 58, y: 46, papel: "Equilíbrio" },
+          { playerId: "p-bernardo-senica", x: 58, y: 46, papel: "Equilíbrio" },
           { playerId: "p-diogo-marques", x: 55, y: 64, papel: "Cobertura" },
           { playerId: "p-pedro-vale", x: 74, y: 15, papel: "Curto / Apoio" },
           { playerId: "p-rui-dias", x: 14, y: 12, papel: "Marcador" },
@@ -1055,7 +1086,7 @@
           { playerId: "p-martim-teixeira", x: 16, y: 50, papel: "Zona Central" },
           { playerId: "p-parracho", x: 20, y: 65, papel: "2º Poste" },
           { playerId: "p-francisco-passarinho", x: 34, y: 24, papel: "Entrada Área" },
-          { playerId: "p-senica", x: 42, y: 46, papel: "Equilíbrio" },
+          { playerId: "p-bernardo-senica", x: 42, y: 46, papel: "Equilíbrio" },
           { playerId: "p-diogo-marques", x: 45, y: 64, papel: "Cobertura" },
           { playerId: "p-pedro-vale", x: 26, y: 15, papel: "Curto / Apoio" },
           { playerId: "p-rui-dias", x: 86, y: 12, papel: "Marcador" },
@@ -1073,9 +1104,9 @@
           { playerId: "p-eduardo-saramago", x: 11, y: 36, papel: "1º Poste" },
           { playerId: "p-martim-teixeira", x: 13, y: 46, papel: "Marcação Zonal" },
           { playerId: "p-parracho", x: 13, y: 56, papel: "Marcação Zonal" },
-          { playerId: "p-ruan", x: 11, y: 66, papel: "2º Poste" },
+          { playerId: "p-ruan-silva", x: 11, y: 66, papel: "2º Poste" },
           { playerId: "p-francisco-passarinho", x: 9, y: 26, papel: "Trave / Curto" },
-          { playerId: "p-senica", x: 22, y: 42, papel: "Entrada Pequena" },
+          { playerId: "p-bernardo-senica", x: 22, y: 42, papel: "Entrada Pequena" },
           { playerId: "p-diogo-marques", x: 22, y: 58, papel: "Entrada Grande" },
           { playerId: "p-pedro-vale", x: 34, y: 76, papel: "Contra-ataque" },
           { playerId: "p-rodrigo-duarte", x: 42, y: 62, papel: "Referência" },
@@ -1092,9 +1123,9 @@
           { playerId: "p-eduardo-saramago", x: 89, y: 36, papel: "1º Poste" },
           { playerId: "p-martim-teixeira", x: 87, y: 46, papel: "Marcação Zonal" },
           { playerId: "p-parracho", x: 87, y: 56, papel: "Marcação Zonal" },
-          { playerId: "p-ruan", x: 89, y: 66, papel: "2º Poste" },
+          { playerId: "p-ruan-silva", x: 89, y: 66, papel: "2º Poste" },
           { playerId: "p-francisco-passarinho", x: 91, y: 26, papel: "Trave / Curto" },
-          { playerId: "p-senica", x: 78, y: 42, papel: "Entrada Pequena" },
+          { playerId: "p-bernardo-senica", x: 78, y: 42, papel: "Entrada Pequena" },
           { playerId: "p-diogo-marques", x: 78, y: 58, papel: "Entrada Grande" },
           { playerId: "p-pedro-vale", x: 66, y: 76, papel: "Contra-ataque" },
           { playerId: "p-rodrigo-duarte", x: 58, y: 62, papel: "Referência" },
@@ -1112,8 +1143,8 @@
       selectedPlayerId: null,
       draggingPlayerId: null,
       ghConfig: {
-        owner: "",
-        repo: "",
+        owner: "hugomlmartins",
+        repo: "bolaparadapro",
         branch: "main",
         path: "data/set-pieces.json",
         token: "",
@@ -1129,7 +1160,7 @@
       box.textContent = msg;
       box.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => box.classList.remove("show"), 2600);
+      showToast._t = setTimeout(() => box.classList.remove("show"), 2800);
     }
 
     function setSyncBadge(mode, label, detail) {
@@ -1179,6 +1210,93 @@
       return state.setPieces[state.currentCorner];
     }
 
+    function buildPhotoCandidates(player) {
+      const candidates = [];
+      const add = (u) => {
+        if (u && !candidates.includes(u)) candidates.push(u);
+      };
+
+      add(player.foto);
+
+      const fileNameOnly = String(player.foto || "").split("/").pop() || "";
+      const baseNoExt = fileNameOnly.replace(/\.[^/.]+$/, "");
+      const normBase = normalizeStr(baseNoExt);
+      const firstName = normalizeStr((player.nome || "").split(/\s+/)[0] || "");
+      const lastName = normalizeStr((player.nome || "").split(/\s+/).slice(-1)[0] || "");
+      const slugFull = normalizeStr(player.nome || "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+      const stems = [
+        baseNoExt,
+        normBase,
+        baseNoExt.charAt(0).toUpperCase() + baseNoExt.slice(1),
+        normBase.charAt(0).toUpperCase() + normBase.slice(1),
+        firstName,
+        firstName.charAt(0).toUpperCase() + firstName.slice(1),
+        lastName,
+        lastName.charAt(0).toUpperCase() + lastName.slice(1),
+        slugFull
+      ].filter(Boolean);
+
+      const exts = [".jpg", ".jpeg", ".png", ".webp", ".JPG", ".JPEG", ".PNG", ".WEBP"];
+      for (const st of stems) {
+        for (const ext of exts) {
+          add(`fotos/${st}${ext}`);
+        }
+      }
+
+      return candidates;
+    }
+
+    function applyPhotoWithFallback(imgEl, player, onExhausted) {
+      const candidates = buildPhotoCandidates(player);
+      let idx = 0;
+      imgEl.style.display = "none";
+
+      function tryNext() {
+        if (idx >= candidates.length) {
+          imgEl.remove();
+          if (typeof onExhausted === "function") onExhausted();
+          return;
+        }
+        const src = candidates[idx++];
+        const sep = src.includes("?") ? "&" : "?";
+        imgEl.src = `${src}${sep}v=3`;
+      }
+
+      imgEl.onload = () => {
+        imgEl.style.display = "block";
+      };
+      imgEl.onerror = () => {
+        tryNext();
+      };
+
+      tryNext();
+    }
+
+    async function loadFotosManifestIfPresent() {
+      try {
+        const res = await fetch(`./fotos/fotos.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const map = await res.json();
+        if (!map || typeof map !== "object") return;
+
+        for (const p of state.players) {
+          if (map[p.nome]) {
+            const val = String(map[p.nome]);
+            p.foto = val.startsWith("fotos/") ? val : `fotos/${val}`;
+            continue;
+          }
+          const foundKey = Object.keys(map).find(k => normalizeStr(k) === normalizeStr(p.nome));
+          if (foundKey) {
+            const val = String(map[foundKey]);
+            p.foto = val.startsWith("fotos/") ? val : `fotos/${val}`;
+          }
+        }
+        renderPitch();
+        renderSquadList();
+      } catch (_) {}
+    }
+
     function renderJornadaSelect() {
       const sel = document.getElementById("jornadaSelect");
       sel.innerHTML = "";
@@ -1196,8 +1314,11 @@
         `PDF esperado: ${jObj.pdf}`;
       const convCount = (jObj.convocadosIds || []).length;
       const titCount = (jObj.titularesIds || []).length;
+      const supCount = (jObj.suplentesIds || []).length;
       document.getElementById("jornadaSquadSummary").textContent =
-        `${convCount} convocados • ${titCount} titulares`;
+        `${convCount} convocados • ${titCount} titulares • ${supCount} suplentes`;
+      document.getElementById("sidebarSquadTitle").textContent =
+        `Convocados do Jogo (${convCount})`;
     }
 
     function renderPitch() {
@@ -1229,14 +1350,11 @@
         const avatar = document.createElement("div");
         avatar.className = "token-avatar";
         const img = document.createElement("img");
-        img.src = `${player.foto}?t=${Date.now()}`;
         img.alt = player.nome;
-        img.onload = () => { img.style.display = "block"; };
-        img.onerror = () => {
-          img.remove();
-          avatar.textContent = getInitials(player.nome);
-        };
         avatar.appendChild(img);
+        applyPhotoWithFallback(img, player, () => {
+          avatar.textContent = getInitials(player.nome);
+        });
 
         const label = document.createElement("div");
         label.className = "token-label";
@@ -1266,73 +1384,105 @@
       }
     }
 
+    function createSquadItemRow(p, isOnPitch, isTit, isSup) {
+      const isSel = state.selectedPlayerId === p.id;
+      const item = document.createElement("div");
+      item.className = "squad-item" + (isOnPitch ? " on-pitch" : "") + (isSel ? " selected" : "");
+
+      const left = document.createElement("div");
+      left.className = "squad-left";
+
+      const av = document.createElement("div");
+      av.className = "mini-avatar";
+      const img = document.createElement("img");
+      img.alt = p.nome;
+      av.appendChild(img);
+      applyPhotoWithFallback(img, p, () => {
+        av.textContent = getInitials(p.nome);
+      });
+
+      const info = document.createElement("div");
+      info.style.minWidth = "0";
+      const nm = document.createElement("div");
+      nm.className = "squad-name";
+      nm.textContent = p.nome;
+
+      const sub = document.createElement("div");
+      sub.className = "squad-pos";
+      const flags = [];
+      if (p.posicao) flags.push(p.posicao);
+      if (isTit) flags.push("11 Titular");
+      else if (isSup) flags.push("Suplente");
+      else flags.push("Convocado");
+      sub.textContent = flags.join(" • ");
+
+      info.appendChild(nm);
+      info.appendChild(sub);
+      left.appendChild(av);
+      left.appendChild(info);
+
+      const tag = document.createElement("span");
+      tag.className = "status-tag " + (isOnPitch ? "tag-pitch" : "tag-bench");
+      tag.textContent = isOnPitch ? "Em Campo" : "Banco";
+
+      item.appendChild(left);
+      item.appendChild(tag);
+
+      item.addEventListener("click", () => handlePlayerSelectionOrSwap(p.id, false));
+      return item;
+    }
+
     function renderSquadList() {
       const corner = getCurrentCornerData();
       const onPitchSet = new Set(corner.emCampo.map(s => s.playerId));
       const jObj = getCurrentJornadaObj();
-      const convSet = new Set(jObj.convocadosIds || []);
+      const convIds = jObj.convocadosIds || [];
       const titSet = new Set(jObj.titularesIds || []);
+      const supSet = new Set(jObj.suplentesIds || []);
       const q = normalizeStr(document.getElementById("searchPlayerInput").value);
 
       const listEl = document.getElementById("squadList");
       listEl.innerHTML = "";
 
-      const filtered = state.players.filter(p => {
-        if (!q) return true;
-        return normalizeStr(p.nome).includes(q) || normalizeStr(p.posicao).includes(q);
-      });
+      if (convIds.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-conv-box";
+        empty.innerHTML =
+          `Ainda não há convocados carregados para a <strong>Jornada ${jObj.jornada}</strong>.<br>` +
+          `Clica em <strong>"Ler PDF Jornada"</strong> ou <strong>"Carregar PDF"</strong> para carregar os 18 convocados (11 titulares + 7 suplentes).`;
+        listEl.appendChild(empty);
+        const selPlayer = getPlayerById(state.selectedPlayerId);
+        document.getElementById("selectedPlayerBadge").textContent =
+          selPlayer ? `Selecionado: ${selPlayer.nome}` : "Nenhum selecionado";
+        return;
+      }
 
-      for (const p of filtered) {
-        const isOnPitch = onPitchSet.has(p.id);
-        const isSel = state.selectedPlayerId === p.id;
-        const isConv = convSet.has(p.id);
-        const isTit = titSet.has(p.id);
+      const convPlayers = convIds
+        .map(id => getPlayerById(id))
+        .filter(Boolean)
+        .filter(p => !q || normalizeStr(p.nome).includes(q) || normalizeStr(p.posicao).includes(q));
 
-        const item = document.createElement("div");
-        item.className = "squad-item" + (isOnPitch ? " on-pitch" : "") + (isSel ? " selected" : "");
+      const titularesList = convPlayers.filter(p => titSet.has(p.id));
+      const suplentesList = convPlayers.filter(p => !titSet.has(p.id));
 
-        const left = document.createElement("div");
-        left.className = "squad-left";
+      if (titularesList.length > 0) {
+        const h1 = document.createElement("div");
+        h1.className = "squad-section-header";
+        h1.innerHTML = `<span>11 Titular (${titularesList.length})</span>`;
+        listEl.appendChild(h1);
+        for (const p of titularesList) {
+          listEl.appendChild(createSquadItemRow(p, onPitchSet.has(p.id), true, false));
+        }
+      }
 
-        const av = document.createElement("div");
-        av.className = "mini-avatar";
-        const img = document.createElement("img");
-        img.src = `${p.foto}?t=${Date.now()}`;
-        img.alt = p.nome;
-        img.onerror = () => {
-          img.remove();
-          av.textContent = getInitials(p.nome);
-        };
-        av.appendChild(img);
-
-        const info = document.createElement("div");
-        info.style.minWidth = "0";
-        const nm = document.createElement("div");
-        nm.className = "squad-name";
-        nm.textContent = p.nome;
-
-        const sub = document.createElement("div");
-        sub.className = "squad-pos";
-        const flags = [];
-        if (p.posicao) flags.push(p.posicao);
-        if (isTit) flags.push("11 Inicial");
-        else if (isConv) flags.push("Convocado");
-        sub.textContent = flags.join(" • ") || "Plantel";
-
-        info.appendChild(nm);
-        info.appendChild(sub);
-        left.appendChild(av);
-        left.appendChild(info);
-
-        const tag = document.createElement("span");
-        tag.className = "status-tag " + (isOnPitch ? "tag-pitch" : "tag-bench");
-        tag.textContent = isOnPitch ? "Em Campo" : "Banco";
-
-        item.appendChild(left);
-        item.appendChild(tag);
-
-        item.addEventListener("click", () => handlePlayerSelectionOrSwap(p.id, false));
-        listEl.appendChild(item);
+      if (suplentesList.length > 0) {
+        const h2 = document.createElement("div");
+        h2.className = "squad-section-header";
+        h2.innerHTML = `<span>Suplentes (${suplentesList.length})</span>`;
+        listEl.appendChild(h2);
+        for (const p of suplentesList) {
+          listEl.appendChild(createSquadItemRow(p, onPitchSet.has(p.id), false, supSet.has(p.id) || true));
+        }
       }
 
       const selPlayer = getPlayerById(state.selectedPlayerId);
@@ -1504,58 +1654,251 @@
       }
     }
 
-    function matchPlayersInText(rawText) {
-      const normText = normalizeStr(rawText).replace(/\s+/g, " ");
-      const matched = [];
-      for (const p of state.players) {
-        const normName = normalizeStr(p.nome);
-        const parts = normName.split(/\s+/).filter(w => w.length >= 3);
-        const fullMatch = normText.includes(normName);
-        const partialMatch = parts.length > 0 && parts.every(part => normText.includes(part));
-        if (fullMatch || partialMatch) {
-          matched.push(p.id);
-        }
-      }
-      return matched;
-    }
-
-    function applyExtractedPdfTextToJornada(text) {
-      const jObj = getCurrentJornadaObj();
-      const ids = matchPlayersInText(text);
-      if (!ids.length) {
-        showToast("Não foram detetados nomes do plantel nesse PDF.");
-        return;
-      }
-      jObj.convocadosIds = ids;
-      jObj.titularesIds = ids.slice(0, 11);
-
-      const corner = getCurrentCornerData();
-      if (jObj.titularesIds.length >= 1) {
+    function applyStartingElevenToAllCorners(titularesIds) {
+      if (!Array.isArray(titularesIds) || titularesIds.length === 0) return;
+      const lineUp = titularesIds.slice(0, 11);
+      for (const key of Object.keys(state.setPieces)) {
+        const corner = state.setPieces[key];
         const coords = corner.emCampo.map(s => ({ x: s.x, y: s.y, papel: s.papel }));
-        corner.emCampo = jObj.titularesIds.slice(0, 11).map((pid, idx) => ({
+        corner.emCampo = lineUp.map((pid, idx) => ({
           playerId: pid,
           x: coords[idx] ? coords[idx].x : 20 + (idx % 5) * 15,
           y: coords[idx] ? coords[idx].y : 25 + Math.floor(idx / 5) * 25,
           papel: coords[idx] ? coords[idx].papel : (getPlayerById(pid)?.posicao || "Titular")
         }));
       }
+    }
+
+    function parseLineupFromPdfItems(structuredLines, fullText) {
+      const playerMatchers = state.players.map(p => {
+        const normFull = normalizeStr(p.nome);
+        const tokens = normFull.split(/\s+/).filter(w => w.length >= 3);
+        const lastTok = tokens[tokens.length - 1] || normFull;
+        const firstTok = tokens[0] || normFull;
+        return { player: p, normFull, tokens, firstTok, lastTok };
+      });
+
+      function findPlayersInFragment(fragment) {
+        const normFrag = normalizeStr(fragment);
+        const hits = [];
+        for (const m of playerMatchers) {
+          let pos = normFrag.indexOf(m.normFull);
+          if (pos === -1 && m.tokens.length >= 2) {
+            const allMatch = m.tokens.every(t => {
+              const rx = new RegExp(`(?:^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\]/g, "\$&")}(?:$|[^a-z0-9])`);
+              return rx.test(normFrag);
+            });
+            if (allMatch) {
+              pos = normFrag.indexOf(m.firstTok);
+            }
+          }
+          if (pos === -1 && m.tokens.length === 1 && m.normFull.length >= 5) {
+            const rx = new RegExp(`(?:^|[^a-z0-9])${m.normFull.replace(/[.*+?^${}()|[\]\]/g, "\$&")}(?:$|[^a-z0-9])`);
+            const matchObj = rx.exec(normFrag);
+            if (matchObj) pos = matchObj.index;
+          }
+          if (pos !== -1) {
+            hits.push({ player: m.player, pos });
+          }
+        }
+        hits.sort((a, b) => a.pos - b.pos);
+        const unique = [];
+        for (const h of hits) {
+          if (!unique.some(u => u.id === h.player.id)) unique.push(h.player);
+        }
+        return unique;
+      }
+
+      const normAll = normalizeStr(fullText);
+
+      // 1. Tentar isolar o bloco do Sintrense caso seja Ficha Oficial FPF/AFL (2 equipas lado a lado ou em secções)
+      let sintrenseBlockText = fullText;
+      const idxSintrense = normAll.indexOf("sintrense");
+      if (idxSintrense !== -1) {
+        // Se houver colunas lado a lado na mesma página (Visitado vs Visitante), filtrar os itens PDF pela coluna X do Sintrense
+        const sintrenseLine = structuredLines.find(ln => normalizeStr(ln.text).includes("sintrense"));
+        if (sintrenseLine && sintrenseLine.items && sintrenseLine.items.length > 0) {
+          const sinItem = sintrenseLine.items.find(it => normalizeStr(it.str).includes("sintrense")) || sintrenseLine.items[0];
+          const sinX = sinItem.x;
+          // Verificar se há outro clube na mesma linha noutra coluna (ex. X > 280 vs X < 280)
+          const otherClubsOnLine = sintrenseLine.items.filter(it => Math.abs(it.x - sinX) > 140 && it.str.trim().length > 3);
+          if (otherClubsOnLine.length > 0) {
+            const isLeftCol = sinX < otherClubsOnLine[0].x;
+            const colLines = structuredLines.map(ln => {
+              const filteredItems = ln.items.filter(it => isLeftCol ? it.x < 295 : it.x >= 285);
+              return {
+                y: ln.y,
+                text: filteredItems.map(it => it.str).join(" "),
+                items: filteredItems
+              };
+            }).filter(ln => ln.text.trim().length > 0);
+            sintrenseBlockText = colLines.map(l => l.text).join("
+");
+          }
+        }
+      }
+
+      // 2. Procurar marcadores explícitos de "Titulares" / "11 Inicial" e "Suplentes" dentro do texto
+      const normBlock = normalizeStr(sintrenseBlockText);
+      const supMarkers = ["suplentes", "banco", "substitutos", "nao utilizados"];
+      const titMarkers = ["titulares", "11 inicial", "onze inicial", "equipa inicial", "efetivos"];
+
+      let supIdx = -1;
+      for (const mk of supMarkers) {
+        const idx = normBlock.indexOf(mk);
+        if (idx !== -1 && (supIdx === -1 || idx < supIdx)) supIdx = idx;
+      }
+
+      let titIdx = -1;
+      for (const mk of titMarkers) {
+        const idx = normBlock.indexOf(mk);
+        if (idx !== -1 && (titIdx === -1 || idx < titIdx)) titIdx = idx;
+      }
+
+      if (supIdx !== -1) {
+        const startTit = titIdx !== -1 && titIdx < supIdx ? titIdx : 0;
+        const titPart = sintrenseBlockText.slice(startTit, supIdx);
+        const supPart = sintrenseBlockText.slice(supIdx);
+
+        const titPlayers = findPlayersInFragment(titPart);
+        const supPlayers = findPlayersInFragment(supPart).filter(p => !titPlayers.some(t => t.id === p.id));
+
+        if (titPlayers.length >= 7 && titPlayers.length <= 11) {
+          const allConv = [...titPlayers, ...supPlayers].slice(0, 18);
+          const finalTit = allConv.slice(0, Math.min(11, titPlayers.length));
+          const finalSup = allConv.slice(finalTit.length);
+          return {
+            convocadosIds: allConv.map(p => p.id),
+            titularesIds: finalTit.map(p => p.id),
+            suplentesIds: finalSup.map(p => p.id),
+            metodo: "Secções Titulares / Suplentes"
+          };
+        }
+      }
+
+      // 3. Análise linha a linha por ordem visual (topo -> fundo) e coluna (esquerda -> direita),
+      // respeitando numeração de camisola ou ordem de ficha oficial (1º ao 11º = Titulares, 12º ao 18º = Suplentes)
+      const orderedLines = structuredLines.length > 0
+        ? structuredLines.map(l => l.text)
+        : sintrenseBlockText.split(/?
+/);
+
+      const lineDetected = [];
+      for (const lineStr of orderedLines) {
+        const normLn = normalizeStr(lineStr);
+        // Ignorar linhas de staff técnico (Treinador, Delegado, Massagista, Fisioterapeuta)
+        if (/(treinador|delegado|massagista|fisioterapeuta|diretor)/.test(normLn)) continue;
+
+        const foundInLine = findPlayersInFragment(lineStr);
+        for (const p of foundInLine) {
+          if (!lineDetected.some(x => x.id === p.id)) {
+            // Tentar extrair número de camisola antes do nome na linha
+            const normName = normalizeStr(p.nome);
+            const firstTok = normName.split(/\s+/)[0];
+            const idxName = normLn.indexOf(firstTok);
+            let jerseyNum = null;
+            if (idxName > 0) {
+              const prefix = normLn.slice(Math.max(0, idxName - 8), idxName);
+              const numMatch = prefix.match(/(\d{1,2})\s*[-.)]?\s*$/);
+              if (numMatch) jerseyNum = parseInt(numMatch[1], 10);
+            }
+            lineDetected.push({ id: p.id, nome: p.nome, jerseyNum });
+          }
+        }
+      }
+
+      const pool = lineDetected.length >= 11
+        ? lineDetected
+        : findPlayersInFragment(sintrenseBlockText).map(p => ({ id: p.id, nome: p.nome, jerseyNum: null }));
+
+      const conv18 = pool.slice(0, 18);
+
+      // Se existir marcação "(GR)" ou "(C)" ou se os primeiros 11 da lista já vierem ordenados como titulares na ficha:
+      // Na ficha oficial FPF/Score e nas convocatórias do Sintrense, os 11 primeiros listados são os Titulares
+      // e os 7 seguintes (posições 12 a 18) são os Suplentes.
+      const titulares11 = conv18.slice(0, 11).map(x => x.id);
+      const suplentes7 = conv18.slice(11, 18).map(x => x.id);
+
+      return {
+        convocadosIds: conv18.map(x => x.id),
+        titularesIds: titulares11,
+        suplentesIds: suplentes7,
+        metodo: "Ordem visual da ficha (1-11 Titulares / 12-18 Suplentes)"
+      };
+    }
+
+    function applyParsedSquadToJornada(parsed) {
+      const jObj = getCurrentJornadaObj();
+      if (!parsed || !parsed.convocadosIds || parsed.convocadosIds.length === 0) {
+        showToast("Não foram detetados nomes do plantel nesse PDF.");
+        return;
+      }
+
+      jObj.convocadosIds = parsed.convocadosIds;
+      jObj.titularesIds = parsed.titularesIds;
+      jObj.suplentesIds = parsed.suplentesIds;
+
+      applyStartingElevenToAllCorners(jObj.titularesIds);
 
       state.lastSyncSource = `PDF J${jObj.jornada}`;
       state.lastSyncTime = new Date().toLocaleTimeString("pt-PT", { hour12: false });
       renderAll();
-      showToast(`Jornada ${jObj.jornada}: ${ids.length} convocados e ${Math.min(11, ids.length)} titulares atribuídos.`);
+      showToast(
+        `J${jObj.jornada}: ${jObj.convocadosIds.length} convocados (${jObj.titularesIds.length} titulares + ${jObj.suplentesIds.length} suplentes).`
+      );
     }
 
-    async function extractTextFromPdfBuffer(arrayBuffer) {
+    async function extractStructuredPdfData(arrayBuffer) {
       if (!window.pdfjsLib) throw new Error("PDF.js indisponível");
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const allLines = [];
       let fullText = "";
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
         const content = await page.getTextContent();
-        fullText += " " + content.items.map(it => it.str).join(" ");
+
+        const rawItems = content.items
+          .map(it => ({
+            str: it.str || "",
+            x: Array.isArray(it.transform) ? it.transform[4] : 0,
+            y: Array.isArray(it.transform) ? it.transform[5] : 0,
+            page: pageNum
+          }))
+          .filter(it => it.str.trim().length > 0);
+
+        // Ordenar de cima para baixo (Y decrescente no PDF) e da esquerda para a direita (X crescente)
+        rawItems.sort((a, b) => {
+          if (Math.abs(b.y - a.y) > 4.5) return b.y - a.y;
+          return a.x - b.x;
+        });
+
+        const pageLines = [];
+        for (const item of rawItems) {
+          const lastLine = pageLines[pageLines.length - 1];
+          if (lastLine && Math.abs(lastLine.y - item.y) <= 4.5) {
+            lastLine.items.push(item);
+            lastLine.text += " " + item.str;
+          } else {
+            pageLines.push({
+              page: pageNum,
+              y: item.y,
+              items: [item],
+              text: item.str
+            });
+          }
+        }
+
+        for (const ln of pageLines) {
+          ln.items.sort((a, b) => a.x - b.x);
+          ln.text = ln.items.map(i => i.str).join(" ").replace(/\s+/g, " ").trim();
+          allLines.push(ln);
+          fullText += ln.text + "
+";
+        }
       }
-      return fullText;
+
+      return { lines: allLines, fullText };
     }
 
     async function handleFetchJornadaPdf() {
@@ -1566,13 +1909,29 @@
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const buf = await res.arrayBuffer();
-        const text = await extractTextFromPdfBuffer(buf);
-        setSyncBadge("ok", "PDF Lido", jObj.pdf);
-        applyExtractedPdfTextToJornada(text);
+        const extracted = await extractStructuredPdfData(buf);
+        const parsed = parseLineupFromPdfItems(extracted.lines, extracted.fullText);
+        setSyncBadge("ok", "PDF Lido", `${jObj.pdf} • ${parsed.metodo}`);
+        applyParsedSquadToJornada(parsed);
       } catch (err) {
         setSyncBadge("error", "PDF não encontrado", `Sem acesso a ${jObj.pdf}. Usa "Carregar PDF" ou Definições.`);
         showToast(`Não foi possível ler ${jObj.pdf}. Podes carregar o PDF manualmente.`);
       }
+    }
+
+    async function fetchLatestFileSha(apiUrl, br, token) {
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(br)}&t=${Date.now()}`, {
+        cache: "no-store",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json"
+        }
+      });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        return existing.sha || "";
+      }
+      return "";
     }
 
     async function pushSetPiecesToGithub(commitMessage = "Atualizar esquemas de cantos Sintrense S17 B") {
@@ -1589,18 +1948,6 @@
 
       setSyncBadge("busy", "A gravar no GitHub...", `A publicar em ${filePath}`);
       try {
-        let sha = state.ghConfig.lastSha || "";
-        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(br)}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/vnd.github+json"
-          }
-        });
-        if (getRes.ok) {
-          const existing = await getRes.json();
-          sha = existing.sha || sha;
-        }
-
         const payloadObj = {
           equipa: "Sintrense Jun.B S17 B",
           jornadaAtual: Number(state.currentJornada),
@@ -1610,22 +1957,33 @@
         const jsonString = JSON.stringify(payloadObj, null, 2);
         const base64Content = btoa(unescape(encodeURIComponent(jsonString)));
 
-        const putBody = {
-          message: `${commitMessage} (J${state.currentJornada})`,
-          content: base64Content,
-          branch: br
-        };
-        if (sha) putBody.sha = sha;
+        let sha = await fetchLatestFileSha(apiUrl, br, token);
 
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(putBody)
-        });
+        async function sendPut(currentSha) {
+          const putBody = {
+            message: `${commitMessage} (J${state.currentJornada})`,
+            content: base64Content,
+            branch: br
+          };
+          if (currentSha) putBody.sha = currentSha;
+
+          return fetch(apiUrl, {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(putBody)
+          });
+        }
+
+        let putRes = await sendPut(sha);
+
+        if (putRes.status === 409) {
+          sha = await fetchLatestFileSha(apiUrl, br, token);
+          putRes = await sendPut(sha);
+        }
 
         if (!putRes.ok) {
           const errText = await putRes.text();
@@ -1664,6 +2022,7 @@
 
     document.getElementById("jornadaSelect").addEventListener("change", (e) => {
       state.currentJornada = Number(e.target.value);
+      state.selectedPlayerId = null;
       renderAll();
       handleFetchJornadaPdf();
     });
@@ -1711,18 +2070,23 @@
       showToast("Posições padrão repostas.");
     });
 
-    document.getElementById("btnSelectAllConv").addEventListener("click", () => {
+    document.getElementById("btnSyncAllCorners11").addEventListener("click", () => {
       const jObj = getCurrentJornadaObj();
-      jObj.convocadosIds = state.players.map(p => p.id);
-      renderJornadaSelect();
-      renderSquadList();
-      showToast("Todos os 26 atletas marcados como convocados.");
+      if (!jObj.titularesIds || jObj.titularesIds.length === 0) {
+        showToast("Lê primeiro o PDF da jornada para obter o 11 titular.");
+        return;
+      }
+      applyStartingElevenToAllCorners(jObj.titularesIds);
+      state.lastSyncSource = `11 Titular J${jObj.jornada}`;
+      persistChanges("Aplicar 11 titular aos 4 cantos");
+      showToast("11 titular aplicado aos 4 esquemas de canto.");
     });
 
     document.getElementById("btnClearConv").addEventListener("click", () => {
       const jObj = getCurrentJornadaObj();
       jObj.convocadosIds = [];
       jObj.titularesIds = [];
+      jObj.suplentesIds = [];
       renderJornadaSelect();
       renderSquadList();
       showToast("Convocatória da jornada limpa.");
@@ -1737,9 +2101,10 @@
       setSyncBadge("busy", "A ler PDF local...", file.name);
       try {
         const buf = await file.arrayBuffer();
-        const text = await extractTextFromPdfBuffer(buf);
-        setSyncBadge("ok", "PDF Local Lido", file.name);
-        applyExtractedPdfTextToJornada(text);
+        const extracted = await extractStructuredPdfData(buf);
+        const parsed = parseLineupFromPdfItems(extracted.lines, extracted.fullText);
+        setSyncBadge("ok", "PDF Local Lido", `${file.name} • ${parsed.metodo}`);
+        applyParsedSquadToJornada(parsed);
       } catch (err) {
         setSyncBadge("error", "Erro no PDF", err.message);
         showToast("Não foi possível extrair texto do PDF.");
@@ -1749,6 +2114,7 @@
 
     document.getElementById("btnRefresh").addEventListener("click", async () => {
       await loadRemoteSetPieces();
+      await loadFotosManifestIfPresent();
       await handleFetchJornadaPdf();
       showToast("Dados atualizados.");
     });
@@ -1804,13 +2170,17 @@
 
     document.getElementById("btnApplyManualText").addEventListener("click", () => {
       const txt = document.getElementById("manualPdfText").value;
-      applyExtractedPdfTextToJornada(txt);
+      const lines = txt.split(/?
+/).map((l, idx) => ({ page: 1, y: 1000 - idx * 10, items: [], text: l }));
+      const parsed = parseLineupFromPdfItems(lines, txt);
+      applyParsedSquadToJornada(parsed);
       closeSettingsModal();
     });
 
     inferGithubDefaultsFromLocation();
     renderAll();
     loadRemoteSetPieces();
+    loadFotosManifestIfPresent();
   </script>
 </body>
 </html>
