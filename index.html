@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bolas Paradas Pro — Quadro Táctico & Substituições</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Padrão de relvado táctico com faixas alternadas */
+    .pitch-surface {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(22, 101, 52, 0.52) 0px,
+          rgba(22, 101, 52, 0.52) 8.333%,
+          rgba(20, 83, 45, 0.62) 8.333%,
+          rgba(20, 83, 45, 0.62) 16.666%
+        ),
+        radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.14), rgba(6, 24, 14, 0.78));
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.14),
+        0 20px 50px -15px rgba(0, 0, 0, 0.75);
+    }
+
+    .touch-scroll-y {
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .draggable-touch {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.75);
+    }
+
+    /* Peça do jogador no relvado */
+    .player-token {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+    .player-token:active {
+      z-index: 35;
+    }
+    .player-token.dragging {
+      z-index: 50;
+      transform: translate(-50%, -50%) scale(1.14);
+    }
+    .player-token.drop-target-hover {
+      transform: translate(-50%, -50%) scale(1.18);
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.95));
+    }
+
+    /* Camada isolada para o ghost de arrasto táctil */
+    #dragGhostLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
+      70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .pulse-swap {
+      animation: pulseRing 1.3s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- Camada dedicada e isolada para o ghost de arrasto táctil -->
+  <div id="dragGhostLayer" aria-hidden="true"></div>
+
+  <!-- Notificações discretas -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Marca & Jogo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/60 border border-emerald-400/30">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <line x1="12" y1="4" x2="12" y2="20" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M2 8h3v8H2" />
+            <path d="M22 8h-3v8h3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Bolas Paradas Pro</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Tablet & Touch
+            </span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+            <input
+              id="matchTitleInput"
+              type="text"
+              value="Jornada — Jogo do Fim-de-Semana"
+              aria-label="Nome do jogo ou jornada"
+              class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-emerald-400 focus:outline-none text-slate-300 font-medium px-0.5 py-0 transition-colors max-w-[210px] sm:max-w-xs"
+            />
+            <span id="saveIndicator" class="text-[11px] text-emerald-400/90 hidden sm:inline">• Guardado</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação Principal -->
+      <nav class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto justify-between sm:justify-start gap-1">
+        <button
+          id="tabBoard"
+          type="button"
+          onclick="switchView('board')"
+          class="min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow"
+        >
+          <span>Quadro & Jogo</span>
+        </button>
+        <button
+          id="tabSquad"
+          type="button"
+          onclick="switchView('squad')"
+          class="min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
+        >
+          <span>Convocados (18)</span>
+        </button>
+        <button
+          id="tabRoster"
+          type="button"
+          onclick="switchView('roster')"
+          class="min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
+        >
+          <span>Plantel</span>
+        </button>
+      </nav>
+
+      <!-- Ações Rápidas -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button
+          type="button"
+          onclick="openMatchPresetsModal()"
+          class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
+        >
+          Jornadas
+        </button>
+        <button
+          type="button"
+          onclick="exportJSON()"
+          class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
+        >
+          Exportar
+        </button>
+        <button
+          type="button"
+          onclick="triggerImportJSON()"
+          class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
+        >
+          Importar
+        </button>
+        <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" onchange="importJSON(event)" />
+        <button
+          type="button"
+          onclick="resetAllData()"
+          class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-800/60 transition"
+        >
+          Repor Tudo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4">
+
+    <!-- VISTA 1: QUADRO TÁCTICO & SUBSTITUIÇÕES EM JOGO -->
+    <section id="viewBoard" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+      <!-- Coluna Esquerda / Central: Quadro Táctico -->
+      <div class="xl:col-span-8 space-y-3">
+
+        <!-- Seletor de Situação de Bola Parada -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="scenarioButtonsBar">
+            <button type="button" data-scenario="corner_att_left" onclick="selectScenario('corner_att_left')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Of. Esq.</button>
+            <button type="button" data-scenario="corner_att_right" onclick="selectScenario('corner_att_right')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Of. Dir.</button>
+            <button type="button" data-scenario="corner_def_left" onclick="selectScenario('corner_def_left')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Def. Esq.</button>
+            <button type="button" data-scenario="corner_def_right" onclick="selectScenario('corner_def_right')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Def. Dir.</button>
+            <button type="button" data-scenario="fk_wide_att" onclick="selectScenario('fk_wide_att')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Lat. Of.</button>
+            <button type="button" data-scenario="fk_wide_def" onclick="selectScenario('fk_wide_def')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Lat. Def.</button>
+            <button type="button" data-scenario="fk_central" onclick="selectScenario('fk_central')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Frontal</button>
+          </div>
+
+          <!-- Ferramentas do Quadro -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button
+              id="btnToggleArrows"
+              type="button"
+              onclick="toggleArrows()"
+              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition"
+            >
+              Setas Base
+            </button>
+            <button
+              id="btnToggleLabels"
+              type="button"
+              onclick="toggleZoneLabels()"
+              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition"
+            >
+              Zonas
+            </button>
+            <button
+              id="btnDrawMode"
+              type="button"
+              onclick="toggleCustomArrowMode()"
+              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition"
+            >
+              + Seta
+            </button>
+            <button
+              type="button"
+              onclick="clearCustomArrows()"
+              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
+            >
+              Limpar Setas
+            </button>
+            <button
+              type="button"
+              onclick="resetCurrentScenarioLayout()"
+              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition"
+            >
+              Repor Esquema
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner de Substituição Ativa por Toque -->
+        <div id="swapHintBanner" class="hidden items-center justify-between gap-3 bg-sky-950/90 border border-sky-400/60 text-sky-100 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-lg">
+          <span>Suplente selecionado: toca num titular no relvado para concluir a substituição.</span>
+          <button type="button" onclick="cancelPendingSub()" class="px-3 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold text-xs shrink-0">
+            Cancelar
+          </button>
+        </div>
+
+        <!-- Relvado Táctico -->
+        <div class="relative w-full aspect-[1000/650] rounded-2xl overflow-hidden pitch-surface border border-emerald-500/30 select-none">
+          <!-- Linhas do Campo (SVG) -->
+          <svg viewBox="0 0 1000 650" class="w-full h-full block pointer-events-none" aria-hidden="true">
+            <defs>
+              <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 L1.8,4 Z" fill="#facc15" />
+              </marker>
+              <marker id="customArrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 L1.8,4 Z" fill="#38bdf8" />
+              </marker>
+              <marker id="previewArrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 L1.8,4 Z" fill="#7dd3fc" />
+              </marker>
+            </defs>
+
+            <!-- Linha exterior e meio-campo -->
+            <rect x="24" y="24" width="952" height="602" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="3" />
+            <line x1="500" y1="24" x2="500" y2="626" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
+            <circle cx="500" cy="325" r="78" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
+            <circle cx="500" cy="325" r="4.5" fill="rgba(255,255,255,0.8)" />
+
+            <!-- Grande área esquerda + pequena área + marca de penalty -->
+            <rect x="24" y="135" width="165" height="380" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+            <rect x="24" y="227" width="58" height="196" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+            <circle cx="136" cy="325" r="4" fill="rgba(255,255,255,0.8)" />
+            <path d="M 189 258 A 78 78 0 0 1 189 392" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+
+            <!-- Grande área direita + pequena área + marca de penalty -->
+            <rect x="811" y="135" width="165" height="380" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+            <rect x="918" y="227" width="58" height="196" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+            <circle cx="864" cy="325" r="4" fill="rgba(255,255,255,0.8)" />
+            <path d="M 811 258 A 78 78 0 0 0 811 392" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+
+            <!-- Arcos de canto -->
+            <path d="M 24 40 A 16 16 0 0 0 40 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" />
+            <path d="M 960 24 A 16 16 0 0 0 976 40" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" />
+            <path d="M 24 610 A 16 16 0 0 1 40 626" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" />
+            <path d="M 960 626 A 16 16 0 0 1 976 610" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" />
+
+            <!-- Camadas de Zonas e Setas -->
+            <g id="zoneLabelsLayer"></g>
+            <g id="defaultArrowsLayer"></g>
+            <g id="customArrowsLayer"></g>
+            <line id="previewArrowLine" x1="0" y1="0" x2="0" y2="0" stroke="#7dd3fc" stroke-width="4" stroke-dasharray="6 4" marker-end="url(#previewArrowHead)" class="hidden" />
+          </svg>
+
+          <!-- Bola da Jogada Parada -->
+          <div
+            id="setPieceBall"
+            title="Bola da jogada parada"
+            class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border-2 border-slate-900 shadow-[0_0_14px_rgba(255,255,255,0.9)] flex items-center justify-center z-20"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
+          </div>
+
+          <!-- Jogadores Titulares no Relvado -->
+          <div id="pitchPlayersLayer" class="absolute inset-0 z-20"></div>
+
+          <!-- Camada de Captura para Desenhar Setas -->
+          <div id="drawCaptureOverlay" class="hidden absolute inset-0 z-40 cursor-crosshair bg-sky-950/10" style="touch-action: none;"></div>
+        </div>
+
+        <!-- Notas Tácticas do Cenário -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+          <label for="scenarioNoteInput" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5">
+            Indicações Tácticas da Jogada
+          </label>
+          <input
+            id="scenarioNoteInput"
+            type="text"
+            oninput="updateScenarioNote(this.value)"
+            placeholder="Escreve aqui as instruções rápidas para os jogadores..."
+            class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-100"
+          />
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Banco de Suplentes & Substituições -->
+      <div class="xl:col-span-4 space-y-4">
+
+        <!-- Banco de Suplentes (7) -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                <span>Banco de Suplentes</span>
+                <span id="benchCountBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">7</span>
+              </h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Arrasta para cima de um titular no campo ou toca em "Entra".</p>
+            </div>
+            <button
+              type="button"
+              onclick="resetToInitialEleven()"
+              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition shrink-0"
+            >
+              Repor 11 Inicial
+            </button>
+          </div>
+
+          <div id="benchList" class="touch-scroll-y space-y-2 max-h-[430px] overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Histórico de Substituições -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-300">
+              Substituições do Jogo
+            </h3>
+            <button
+              id="btnUndoSub"
+              type="button"
+              onclick="undoLastSub()"
+              disabled
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-amber-300 border border-slate-700 transition"
+            >
+              Anular Última
+            </button>
+          </div>
+          <div id="subHistoryList" class="touch-scroll-y space-y-1.5 max-h-[200px] overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: CONVOCATÓRIA (11 TITULARES + 7 SUPLENTES) -->
+    <section id="viewSquad" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Convocatória do Fim-de-Semana</h2>
+          <p class="text-xs text-slate-400">Define os 11 titulares e os 7 suplentes a partir do plantel.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="startersCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Titulares: 11 / 11</span>
+          <span id="subsCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500/15 text-sky-300 border border-sky-500/30">Suplentes: 7 / 7</span>
+          <button
+            type="button"
+            onclick="autoFillMatchday()"
+            class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition"
+          >
+            Preencher 11 + 7
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4">
+          <h3 class="text-sm font-extrabold text-emerald-300 mb-3">11 Titulares</h3>
+          <div id="matchdayStartersList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-slate-900/90 border border-sky-500/30 rounded-2xl p-4">
+          <h3 class="text-sm font-extrabold text-sky-300 mb-3">7 Suplentes</h3>
+          <div id="matchdaySubsList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+          <h3 class="text-sm font-extrabold text-slate-300 mb-3">Restantes no Plantel</h3>
+          <div id="matchdayUnselectedList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: PLANTEL COMPLETO -->
+    <section id="viewRoster" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Plantel da Equipa</h2>
+          <p class="text-xs text-slate-400">Gere jogadores, números, posições, caricas e fotos em <code class="text-emerald-300">./fotos/&lt;id&gt;.jpg</code>.</p>
+        </div>
+        <button
+          type="button"
+          onclick="openPlayerModal(null)"
+          class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition"
+        >
+          + Novo Jogador
+        </button>
+      </div>
+
+      <div id="fullRosterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+    </section>
+  </main>
+
+  <!-- MODAL: FUNÇÃO / POSIÇÃO DO JOGADOR NO ESQUEMA -->
+  <div id="roleModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div>
+        <p id="roleModalScenarioLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400"></p>
+        <h3 id="roleModalPlayerName" class="text-lg font-extrabold text-white mt-0.5">Jogador</h3>
+      </div>
+
+      <div>
+        <label for="roleAssignmentInput" class="block text-xs font-bold text-slate-300 mb-1.5">Função / Zona neste lance</label>
+        <input
+          id="roleAssignmentInput"
+          type="text"
+          placeholder="Ex.: 1.º Poste, Homem a Homem, Entrada Área..."
+          class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white"
+        />
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="setQuickRole('1.º Poste')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">1.º Poste</button>
+        <button type="button" onclick="setQuickRole('2.º Poste')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">2.º Poste</button>
+        <button type="button" onclick="setQuickRole('Zona Central')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Zona Central</button>
+        <button type="button" onclick="setQuickRole('Homem a Homem')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Homem a Homem</button>
+        <button type="button" onclick="setQuickRole('Entrada Área')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Entrada Área</button>
+        <button type="button" onclick="setQuickRole('Cobertura')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Cobertura</button>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeRoleModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancelar</button>
+        <button type="button" onclick="saveRoleAssignment()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar Função</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR / EDITAR JOGADOR -->
+  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <form onsubmit="savePlayerFromModal(event)" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="playerModalTitle" class="text-lg font-extrabold text-white">Editar Jogador</h3>
+        <button type="button" onclick="closePlayerModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+      </div>
+
+      <input id="editPlayerId" type="hidden" />
+
+      <div class="flex items-center gap-4">
+        <div id="playerModalAvatarPreview" class="w-16 h-16 rounded-full overflow-hidden border-2 border-white/30 shrink-0 flex items-center justify-center bg-slate-800"></div>
+        <div class="space-y-2 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">
+              Carregar Foto
+              <input type="file" accept="image/*" class="hidden" onchange="handlePlayerPhotoUpload(event)" />
+            </label>
+            <button type="button" onclick="clearPlayerPhoto()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">
+              Usar Carica
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">Se não carregares foto manual, procura automaticamente em <code class="text-slate-300">./fotos/&lt;id&gt;.jpg</code>.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label for="playerNameInput" class="block text-xs font-bold text-slate-300 mb-1">Nome</label>
+          <input id="playerNameInput" type="text" required class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label for="playerNumberInput" class="block text-xs font-bold text-slate-300 mb-1">Camisola</label>
+          <input id="playerNumberInput" type="number" min="1" max="99" required class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="playerPosInput" class="block text-xs font-bold text-slate-300 mb-1">Posição</label>
+          <select id="playerPosInput" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white">
+            <option value="GR">GR</option>
+            <option value="DC">DC</option>
+            <option value="LD">LD</option>
+            <option value="LE">LE</option>
+            <option value="MDC">MDC</option>
+            <option value="MC">MC</option>
+            <option value="MO">MO</option>
+            <option value="EXT">EXT</option>
+            <option value="PL">PL</option>
+          </select>
+        </div>
+        <div>
+          <label for="playerStyleInput" class="block text-xs font-bold text-slate-300 mb-1">Estilo de Carica</label>
+          <select id="playerStyleInput" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white">
+            <option value="classic">Clássico</option>
+            <option value="curly">Caracóis</option>
+            <option value="buzz">Curto / Rapado</option>
+            <option value="ponytail">Apanhado</option>
+            <option value="cap">Fita / Faixa</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-xs font-bold text-slate-300 mb-1.5">Cor da Peça</span>
+        <div id="colorPalette" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button id="deletePlayerBtn" type="button" onclick="deleteCurrentModalPlayer()" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-800">
+          Eliminar
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closePlayerModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: JORNADAS GUARDADAS -->
+  <div id="presetsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">Jornadas / Jogos Guardados</h3>
+        <button type="button" onclick="closeMatchPresetsModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input
+          id="newPresetNameInput"
+          type="text"
+          placeholder="Nome da jornada ou adversário..."
+          class="flex-1 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white"
+        />
+        <button
+          type="button"
+          onclick="saveCurrentMatchAsPreset()"
+          class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0"
+        >
+          Guardar Atual
+        </button>
+      </div>
+
+      <div id="savedPresetsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bolas_paradas_pro_v2';
+
+    const TOKEN_COLORS = [
+      { name: 'Esmeralda', hex: '#059669' },
+      { name: 'Azul Celeste', hex: '#0284c7' },
+      { name: 'Âmbar', hex: '#d97706' },
+      { name: 'Índigo', hex: '#4f46e5' },
+      { name: 'Vermelho', hex: '#dc2626' },
+      { name: 'Roxo', hex: '#7c3aed' },
+      { name: 'Teal', hex: '#0d9488' },
+      { name: 'Ardósia', hex: '#475569' }
+    ];
+
+    const SCENARIOS = {
+      corner_att_left: {
+        id: 'corner_att_left',
+        label: 'Canto Ofensivo (Esquerdo)',
+        ball: { x: 2.4, y: 3.7 },
+        note: 'Cobrança direcionada para as zonas da área; atenção às coberturas.',
+        zones: [
+          { x: 11, y: 32, text: '1.º Poste' },
+          { x: 14, y: 50, text: 'Zona Central' },
+          { x: 12, y: 76, text: '2.º Poste' },
+          { x: 25, y: 42, text: 'Entrada Área' }
+        ],
+        defaultArrows: [
+          { x1: 3.5, y1: 5, x2: 11, y2: 34 },
+          { x1: 18, y1: 52, x2: 11.5, y2: 37 },
+          { x1: 25, y1: 36, x2: 14, y2: 47 }
+        ],
+        slots: [
+          { x: 4.5, y: 7.5, role: 'Cobrador' },
+          { x: 11.5, y: 36, role: '1.º Poste' },
+          { x: 13.5, y: 49, role: 'Ataque Bola' },
+          { x: 11.5, y: 74, role: '2.º Poste' },
+          { x: 18, y: 24, role: 'Curtas / Apoio' },
+          { x: 24.5, y: 37, role: 'Entrada Área' },
+          { x: 25.5, y: 55, role: '2.ª Bola' },
+          { x: 17, y: 63, role: 'Bloco / Cortina' },
+          { x: 37, y: 32, role: 'Equilíbrio' },
+          { x: 44, y: 54, role: 'Cobertura' },
+          { x: 6, y: 50, role: 'GR' }
+        ]
+      },
+      corner_att_right: {
+        id: 'corner_att_right',
+        label: 'Canto Ofensivo (Direito)',
+        ball: { x: 97.6, y: 3.7 },
+        note: 'Ataque às zonas da área e vigilância nas costas.',
+        zones: [
+          { x: 89, y: 32, text: '1.º Poste' },
+          { x: 86, y: 50, text: 'Zona Central' },
+          { x: 88, y: 76, text: '2.º Poste' },
+          { x: 75, y: 42, text: 'Entrada Área' }
+        ],
+        defaultArrows: [
+          { x1: 96.5, y1: 5, x2: 89, y2: 34 },
+          { x1: 82, y1: 52, x2: 88.5, y2: 37 },
+          { x1: 75, y1: 36, x2: 86, y2: 47 }
+        ],
+        slots: [
+          { x: 95.5, y: 7.5, role: 'Cobrador' },
+          { x: 88.5, y: 36, role: '1.º Poste' },
+          { x: 86.5, y: 49, role: 'Ataque Bola' },
+          { x: 88.5, y: 74, role: '2.º Poste' },
+          { x: 82, y: 24, role: 'Curtas / Apoio' },
+          { x: 75.5, y: 37, role: 'Entrada Área' },
+          { x: 74.5, y: 55, role: '2.ª Bola' },
+          { x: 83, y: 63, role: 'Bloco / Cortina' },
+          { x: 63, y: 32, role: 'Equilíbrio' },
+          { x: 56, y: 54, role: 'Cobertura' },
+          { x: 94, y: 50, role: 'GR' }
+        ]
+      },
+      corner_def_left: {
+        id: 'corner_def_left',
+        label: 'Canto Defensivo (Esquerdo)',
+        ball: { x: 2.4, y: 3.7 },
+        note: 'Organização defensiva e saída rápida.',
+        zones: [
+          { x: 10, y: 39, text: '1.º Poste' },
+          { x: 11, y: 50, text: 'Centro' },
+          { x: 10, y: 61, text: '2.º Poste' },
+          { x: 26, y: 25, text: 'Saída' }
+        ],
+        defaultArrows: [
+          { x1: 11, y1: 50, x2: 24, y2: 46 },
+          { x1: 26, y1: 22, x2: 45, y2: 18 }
+        ],
+        slots: [
+          { x: 4.5, y: 50, role: 'GR' },
+          { x: 9.5, y: 38, role: '1.º Poste' },
+          { x: 11.5, y: 46, role: 'Zonal Curta' },
+          { x: 11.5, y: 54, role: 'Zonal Centro' },
+          { x: 10, y: 63, role: '2.º Poste' },
+          { x: 15, y: 31, role: 'Homem a Homem' },
+          { x: 16.5, y: 50, role: 'Homem a Homem' },
+          { x: 15.5, y: 71, role: 'Homem a Homem' },
+          { x: 22, y: 41, role: 'Entrada Área' },
+          { x: 26, y: 20, role: 'Saída Rápida' },
+          { x: 29, y: 62, role: '2.ª Bola' }
+        ]
+      },
+      corner_def_right: {
+        id: 'corner_def_right',
+        label: 'Canto Defensivo (Direito)',
+        ball: { x: 97.6, y: 3.7 },
+        note: 'Fechar espaços na área e preparar transição.',
+        zones: [
+          { x: 90, y: 39, text: '1.º Poste' },
+          { x: 89, y: 50, text: 'Centro' },
+          { x: 90, y: 61, text: '2.º Poste' },
+          { x: 74, y: 25, text: 'Saída' }
+        ],
+        defaultArrows: [
+          { x1: 89, y1: 50, x2: 76, y2: 46 },
+          { x1: 74, y1: 22, x2: 55, y2: 18 }
+        ],
+        slots: [
+          { x: 95.5, y: 50, role: 'GR' },
+          { x: 90.5, y: 38, role: '1.º Poste' },
+          { x: 88.5, y: 46, role: 'Zonal Curta' },
+          { x: 88.5, y: 54, role: 'Zonal Centro' },
+          { x: 90, y: 63, role: '2.º Poste' },
+          { x: 85, y: 31, role: 'Homem a Homem' },
+          { x: 83.5, y: 50, role: 'Homem a Homem' },
+          { x: 84.5, y: 71, role: 'Homem a Homem' },
+          { x: 78, y: 41, role: 'Entrada Área' },
+          { x: 74, y: 20, role: 'Saída Rápida' },
+          { x: 71, y: 62, role: '2.ª Bola' }
+        ]
+      },
+      fk_wide_att: {
+        id: 'fk_wide_att',
+        label: 'Livre Lateral Ofensivo',
+        ball: { x: 25, y: 14 },
+        note: 'Ataque às zonas da área e vigilância atrás.',
+        zones: [
+          { x: 11, y: 36, text: '1.º Poste' },
+          { x: 13, y: 55, text: 'Zona Central' },
+          { x: 22, y: 22, text: 'Apoio' }
+        ],
+        defaultArrows: [
+          { x1: 25, y1: 14, x2: 12, y2: 48 },
+          { x1: 24, y1: 30, x2: 12, y2: 44 }
+        ],
+        slots: [
+          { x: 25, y: 14, role: 'Cobrador' },
+          { x: 22, y: 24, role: 'Apoio Curto' },
+          { x: 12, y: 36, role: '1.º Poste' },
+          { x: 14, y: 48, role: 'Ataque Central' },
+          { x: 12, y: 64, role: '2.º Poste' },
+          { x: 20, y: 34, role: 'Movimento' },
+          { x: 21, y: 56, role: '2.ª Bola' },
+          { x: 29, y: 44, role: 'Entrada Área' },
+          { x: 38, y: 28, role: 'Cobertura Esq.' },
+          { x: 42, y: 58, role: 'Cobertura Dir.' },
+          { x: 6, y: 50, role: 'GR' }
+        ]
+      },
+      fk_wide_def: {
+        id: 'fk_wide_def',
+        label: 'Livre Lateral Defensivo',
+        ball: { x: 25, y: 14 },
+        note: 'Alinhamento defensivo e vigilância do 2.º poste.',
+        zones: [
+          { x: 16, y: 38, text: 'Linha Def.' },
+          { x: 11, y: 65, text: '2.º Poste' },
+          { x: 36, y: 22, text: 'Saída' }
+        ],
+        defaultArrows: [
+          { x1: 16, y1: 48, x2: 12, y2: 48 }
+        ],
+        slots: [
+          { x: 5, y: 50, role: 'GR' },
+          { x: 15, y: 34, role: 'Marcação' },
+          { x: 16, y: 44, role: 'Central 1.º' },
+          { x: 16, y: 54, role: 'Central 2.º' },
+          { x: 13, y: 66, role: '2.º Poste' },
+          { x: 21, y: 28, role: 'Pressão Bola' },
+          { x: 22, y: 39, role: 'Marcação' },
+          { x: 22, y: 59, role: '2.ª Bola Def.' },
+          { x: 30, y: 48, role: 'Meio Campo' },
+          { x: 36, y: 20, role: 'Saída Rápida' },
+          { x: 38, y: 75, role: 'Apoio' }
+        ]
+      },
+      fk_central: {
+        id: 'fk_central',
+        label: 'Livre Frontal',
+        ball: { x: 23.5, y: 50 },
+        note: 'Remate ou combinação com atenção ao ressalto.',
+        zones: [
+          { x: 14, y: 50, text: 'Área' },
+          { x: 28, y: 42, text: 'Ressalto' }
+        ],
+        defaultArrows: [
+          { x1: 23.5, y1: 50, x2: 9, y2: 46 },
+          { x1: 20, y1: 38, x2: 12, y2: 56 }
+        ],
+        slots: [
+          { x: 23.5, y: 50, role: 'Cobrador' },
+          { x: 20, y: 38, role: '2.º Cobrador' },
+          { x: 12, y: 36, role: '1.º Poste' },
+          { x: 13, y: 56, role: '2.º Poste' },
+          { x: 16, y: 24, role: 'Apoio Lateral' },
+          { x: 16, y: 76, role: 'Apoio Lateral' },
+          { x: 29, y: 40, role: 'Entrada Área' },
+          { x: 29, y: 58, role: '2.ª Bola' },
+          { x: 40, y: 34, role: 'Equilíbrio' },
+          { x: 44, y: 56, role: 'Cobertura' },
+          { x: 6, y: 50, role: 'GR' }
+        ]
+      }
+    };
+
+    const DEFAULT_ROSTER = [
+      { id: 'p1', name: 'Jogador 1', number: 1, pos: 'GR', style: 'buzz', color: '#d97706', photo: '' },
+      { id: 'p2', name: 'Jogador 2', number: 2, pos: 'LD', style: 'buzz', color: '#0284c7', photo: '' },
+      { id: 'p3', name: 'Jogador 3', number: 3, pos: 'LE', style: 'curly', color: '#0284c7', photo: '' },
+      { id: 'p4', name: 'Jogador 4', number: 4, pos: 'DC', style: 'classic', color: '#059669', photo: '' },
+      { id: 'p5', name: 'Jogador 5', number: 5, pos: 'DC', style: 'classic', color: '#059669', photo: '' },
+      { id: 'p6', name: 'Jogador 6', number: 6, pos: 'MDC', style: 'curly', color: '#4f46e5', photo: '' },
+      { id: 'p7', name: 'Jogador 7', number: 7, pos: 'EXT', style: 'buzz', color: '#0d9488', photo: '' },
+      { id: 'p8', name: 'Jogador 8', number: 8, pos: 'MC', style: 'buzz', color: '#4f46e5', photo: '' },
+      { id: 'p9', name: 'Jogador 9', number: 9, pos: 'PL', style: 'classic', color: '#dc2626', photo: '' },
+      { id: 'p10', name: 'Jogador 10', number: 10, pos: 'MO', style: 'classic', color: '#7c3aed', photo: '' },
+      { id: 'p11', name: 'Jogador 11', number: 11, pos: 'EXT', style: 'curly', color: '#0d9488', photo: '' },
+      { id: 'p12', name: 'Suplente 12', number: 12, pos: 'GR', style: 'classic', color: '#d97706', photo: '' },
+      { id: 'p13', name: 'Suplente 13', number: 13, pos: 'DC', style: 'buzz', color: '#059669', photo: '' },
+      { id: 'p14', name: 'Suplente 14', number: 14, pos: 'MC', style: 'curly', color: '#4f46e5', photo: '' },
+      { id: 'p15', name: 'Suplente 15', number: 15, pos: 'MO', style: 'classic', color: '#7c3aed', photo: '' },
+      { id: 'p16', name: 'Suplente 16', number: 16, pos: 'EXT', style: 'buzz', color: '#0d9488', photo: '' },
+      { id: 'p17', name: 'Suplente 17', number: 17, pos: 'LD', style: 'classic', color: '#0284c7', photo: '' },
+      { id: 'p18', name: 'Suplente 18', number: 18, pos: 'PL', style: 'classic', color: '#dc2626', photo: '' }
+    ];
+
+    function buildInitialState() {
+      const starterIds = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11'];
+      const subIds = ['p12','p13','p14','p15','p16','p17','p18'];
+
+      const scenarioLayouts = {};
+      Object.keys(SCENARIOS).forEach(scKey => {
+        const sc = SCENARIOS[scKey];
+        scenarioLayouts[scKey] = {
+          note: sc.note,
+          customArrows: [],
+          positions: sc.slots.map((slot, idx) => ({
+            slotIndex: idx,
+            x: slot.x,
+            y: slot.y,
+            role: slot.role
+          }))
+        };
+      });
+
+      return {
+        matchTitle: 'Jornada — Jogo do Fim-de-Semana',
+        roster: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
+        starterIds: [...starterIds],
+        initialStarterIds: [...starterIds],
+        subIds: [...subIds],
+        activeScenario: 'corner_att_left',
+        showArrows: true,
+        showZoneLabels: true,
+        scenarioLayouts,
+        subHistory: [],
+        savedPresets: []
+      };
+    }
+
+    let state = loadState();
+    let currentView = 'board';
+    let pendingSubFromBenchId = null;
+    let activeRoleSlotIndex = null;
+    let modalTempPhoto = '';
+    let modalTempColor = TOKEN_COLORS[0].hex;
+    let isDrawingCustomArrow = false;
+    let drawStartPt = null;
+    let activeDragState = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildInitialState();
+        const parsed = JSON.parse(raw);
+        const base = buildInitialState();
+        return {
+          ...base,
+          ...parsed,
+          scenarioLayouts: {
+            ...base.scenarioLayouts,
+            ...(parsed.scenarioLayouts || {})
+          }
+        };
+      } catch (err) {
+        console.error('Erro ao carregar estado:', err);
+        return buildInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const ind = document.getElementById('saveIndicator');
+        if (ind) {
+          ind.classList.remove('hidden');
+          clearTimeout(window._saveTimer);
+          window._saveTimer = setTimeout(() => ind.classList.add('hidden'), 1400);
+        }
+      } catch (err) {
+        console.error('Erro ao guardar:', err);
+        showToast('Aviso: não foi possível guardar localmente.', 'warn');
+      }
+    }
+
+    function resetAllData() {
+      cleanupDragGhost();
+      cancelPendingSub();
+      localStorage.removeItem(STORAGE_KEY);
+      state = buildInitialState();
+      const titleEl = document.getElementById('matchTitleInput');
+      if (titleEl) titleEl.value = state.matchTitle;
+      saveState();
+      renderBoard();
+      if (currentView === 'squad') renderSquadView();
+      if (currentView === 'roster') renderRosterView();
+      showToast('Aplicação reposta.', 'info');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const palette = {
+        info: 'bg-slate-900 border-emerald-500/50 text-slate-100',
+        warn: 'bg-slate-900 border-amber-500/60 text-amber-200',
+        error: 'bg-rose-950 border-rose-500/60 text-rose-100'
+      };
+      el.className = `pointer-events-auto border rounded-xl px-4 py-2.5 text-xs font-semibold shadow-xl transition-all duration-300 ${palette[type] || palette.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
+    }
+
+    function switchView(viewName) {
+      cleanupDragGhost();
+      cancelPendingSub();
+
+      currentView = viewName;
+      document.getElementById('viewBoard').classList.toggle('hidden', viewName !== 'board');
+      document.getElementById('viewSquad').classList.toggle('hidden', viewName !== 'squad');
+      document.getElementById('viewRoster').classList.toggle('hidden', viewName !== 'roster');
+
+      const tabs = {
+        board: document.getElementById('tabBoard'),
+        squad: document.getElementById('tabSquad'),
+        roster: document.getElementById('tabRoster')
+      };
+
+      Object.entries(tabs).forEach(([key, btn]) => {
+        if (!btn) return;
+        if (key === viewName) {
+          btn.className = 'min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow';
+        } else {
+          btn.className = 'min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+        }
+      });
+
+      if (viewName === 'board') renderBoard();
+      if (viewName === 'squad') renderSquadView();
+      if (viewName === 'roster') renderRosterView();
+    }
+
+    function getPlayerById(id) {
+      return state.roster.find(p => p.id === id) || null;
+    }
+
+    function getShortName(fullName) {
+      const parts = (fullName || '').trim().split(/\s+/);
+      if (parts.length <= 1) return parts[0] || 'Jog.';
+      return parts[parts.length - 1];
+    }
+
+    function buildCaricatureSVG(player, sizeClass = 'w-full h-full') {
+      const style = player.style || 'classic';
+      const hairColor = '#1e293b';
+      const skinColor = '#fcd34d';
+
+      let hairMarkup = `<path d="M12 18 C12 8, 28 8, 28 18 C28 14, 12 14, 12 18 Z" fill="${hairColor}" />`;
+      if (style === 'curly') {
+        hairMarkup = `
+          <circle cx="13" cy="13" r="4.5" fill="${hairColor}" />
+          <circle cx="20" cy="10" r="5" fill="${hairColor}" />
+          <circle cx="27" cy="13" r="4.5" fill="${hairColor}" />
+        `;
+      } else if (style === 'buzz') {
+        hairMarkup = `<path d="M13 16 C13 10, 27 10, 27 16 Z" fill="${hairColor}" opacity="0.85" />`;
+      } else if (style === 'ponytail') {
+        hairMarkup = `
+          <path d="M12 17 C12 9, 28 9, 28 17 Z" fill="${hairColor}" />
+          <circle cx="29" cy="13" r="4" fill="${hairColor}" />
+        `;
+      } else if (style === 'cap') {
+        hairMarkup = `<rect x="11" y="11" width="18" height="4" rx="2" fill="#f8fafc" />`;
+      }
+
+      return `
+        <svg viewBox="0 0 40 40" class="${sizeClass}" aria-hidden="true">
+          <rect width="40" height="40" fill="${player.color || '#059669'}" />
+          <path d="M6 40 C7 31, 14 28, 20 28 C26 28, 33 31, 34 40 Z" fill="rgba(15,23,42,0.45)" />
+          <circle cx="20" cy="20" r="8.2" fill="${skinColor}" />
+          <circle cx="17.2" cy="19.5" r="1.2" fill="#0f172a" />
+          <circle cx="22.8" cy="19.5" r="1.2" fill="#0f172a" />
+          <path d="M17.5 23.2 Q20 25.2 22.5 23.2" stroke="#0f172a" stroke-width="1.3" fill="none" stroke-linecap="round" />
+          ${hairMarkup}
+        </svg>
+      `;
+    }
+
+    function renderAvatarHTML(player, sizePxClass = 'w-10 h-10') {
+      if (!player) return '';
+      const repoPhotoSrc = `./fotos/${encodeURIComponent(player.id)}.jpg`;
+      const primaryPhotoSrc = player.photo || repoPhotoSrc;
+      const hasCustomPhoto = Boolean(player.photo);
+
+      return `
+        <img
+          src="${escapeHtml(primaryPhotoSrc)}"
+          alt="${escapeHtml(player.name)}"
+          data-repo-photo="${escapeHtml(repoPhotoSrc)}"
+          data-tried-repo="${hasCustomPhoto ? '0' : '1'}"
+          onerror="handleAvatarImgError(this)"
+          class="${sizePxClass} rounded-full object-cover border border-white/30"
+        />
+        <div style="display:none" class="${sizePxClass} rounded-full overflow-hidden items-center justify-center border border-white/25">
+          ${buildCaricatureSVG(player)}
+        </div>
+      `;
+    }
+
+    function handleAvatarImgError(imgEl) {
+      try {
+        const repoPhoto = imgEl.getAttribute('data-repo-photo');
+        const triedRepo = imgEl.getAttribute('data-tried-repo') === '1';
+        if (!triedRepo && repoPhoto && imgEl.src !== repoPhoto) {
+          imgEl.setAttribute('data-tried-repo', '1');
+          imgEl.src = repoPhoto;
+          return;
+        }
+      } catch (_) {}
+      imgEl.style.display = 'none';
+      if (imgEl.nextElementSibling) {
+        imgEl.nextElementSibling.style.display = 'flex';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function selectScenario(scenarioId) {
+      if (!SCENARIOS[scenarioId]) return;
+      state.activeScenario = scenarioId;
+      saveState();
+      renderBoard();
+    }
+
+    function toggleArrows() {
+      state.showArrows = !state.showArrows;
+      saveState();
+      renderArrowsLayer();
+      updateToolButtons();
+    }
+
+    function toggleZoneLabels() {
+      state.showZoneLabels = !state.showZoneLabels;
+      saveState();
+      renderZoneLabels();
+      updateToolButtons();
+    }
+
+    function toggleCustomArrowMode() {
+      isDrawingCustomArrow = !isDrawingCustomArrow;
+      const overlay = document.getElementById('drawCaptureOverlay');
+      if (overlay) overlay.classList.toggle('hidden', !isDrawingCustomArrow);
+      updateToolButtons();
+      if (isDrawingCustomArrow) {
+        showToast('Arrasta no relvado para desenhar uma seta.', 'info');
+      }
+    }
+
+    function clearCustomArrows() {
+      const layout = state.scenarioLayouts[state.activeScenario];
+      if (layout) {
+        layout.customArrows = [];
+        saveState();
+        renderArrowsLayer();
+        showToast('Setas desenhadas removidas.', 'info');
+      }
+    }
+
+    function resetCurrentScenarioLayout() {
+      const scKey = state.activeScenario;
+      const sc = SCENARIOS[scKey];
+      if (!sc) return;
+      state.scenarioLayouts[scKey] = {
+        note: sc.note,
+        customArrows: [],
+        positions: sc.slots.map((slot, idx) => ({
+          slotIndex: idx,
+          x: slot.x,
+          y: slot.y,
+          role: slot.role
+        }))
+      };
+      saveState();
+      renderBoard();
+      showToast(`Esquema "${sc.label}" reposto.`, 'info');
+    }
+
+    function updateScenarioNote(val) {
+      const layout = state.scenarioLayouts[state.activeScenario];
+      if (layout) {
+        layout.note = val;
+        saveState();
+      }
+    }
+
+    function updateToolButtons() {
+      const btnArrows = document.getElementById('btnToggleArrows');
+      const btnLabels = document.getElementById('btnToggleLabels');
+      const btnDraw = document.getElementById('btnDrawMode');
+
+      if (btnArrows) {
+        btnArrows.classList.toggle('ring-2', state.showArrows);
+        btnArrows.classList.toggle('ring-amber-400/70', state.showArrows);
+      }
+      if (btnLabels) {
+        btnLabels.classList.toggle('ring-2', state.showZoneLabels);
+        btnLabels.classList.toggle('ring-amber-300/70', state.showZoneLabels);
+      }
+      if (btnDraw) {
+        btnDraw.classList.toggle('bg-sky-600', isDrawingCustomArrow);
+        btnDraw.classList.toggle('text-white', isDrawingCustomArrow);
+        btnDraw.classList.toggle('border-sky-400', isDrawingCustomArrow);
+      }
+    }
+
+    function renderBoard() {
+      updateToolButtons();
+
+      const scKey = state.activeScenario;
+      const sc = SCENARIOS[scKey] || SCENARIOS.corner_att_left;
+      const layout = state.scenarioLayouts[scKey];
+
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        const active = btn.dataset.scenario === scKey;
+        btn.className = active
+          ? 'scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-emerald-600 text-white border-emerald-400 shadow'
+          : 'scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white';
+      });
+
+      const noteInput = document.getElementById('scenarioNoteInput');
+      if (noteInput && layout && document.activeElement !== noteInput) {
+        noteInput.value = layout.note || '';
+      }
+
+      const ballEl = document.getElementById('setPieceBall');
+      if (ballEl) {
+        ballEl.style.left = `${sc.ball.x}%`;
+        ballEl.style.top = `${sc.ball.y}%`;
+      }
+
+      renderZoneLabels();
+      renderArrowsLayer();
+      renderPitchPlayers();
+      renderBench();
+      renderSubHistory();
+    }
+
+    function renderZoneLabels() {
+      const layer = document.getElementById('zoneLabelsLayer');
+      if (!layer) return;
+      if (!state.showZoneLabels) {
+        layer.innerHTML = '';
+        return;
+      }
+      const sc = SCENARIOS[state.activeScenario];
+      layer.innerHTML = (sc.zones || []).map(z => {
+        const vx = (z.x / 100) * 1000;
+        const vy = (z.y / 100) * 650;
+        const w = Math.max(84, z.text.length * 7.2 + 16);
+        return `
+          <g transform="translate(${vx - w / 2}, ${vy - 12})">
+            <rect width="${w}" height="24" rx="12" fill="rgba(15, 23, 42, 0.72)" stroke="rgba(250, 204, 21, 0.55)" stroke-width="1.2" />
+            <text x="${w / 2}" y="15.5" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700" font-family="Inter, sans-serif">${escapeHtml(z.text)}</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function renderArrowsLayer() {
+      const defLayer = document.getElementById('defaultArrowsLayer');
+      const customLayer = document.getElementById('customArrowsLayer');
+      if (!defLayer || !customLayer) return;
+
+      const sc = SCENARIOS[state.activeScenario];
+      const layout = state.scenarioLayouts[state.activeScenario];
+
+      if (state.showArrows) {
+        defLayer.innerHTML = (sc.defaultArrows || []).map(a => {
+          const x1 = (a.x1 / 100) * 1000;
+          const y1 = (a.y1 / 100) * 650;
+          const x2 = (a.x2 / 100) * 1000;
+          const y2 = (a.y2 / 100) * 650;
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#facc15" stroke-width="3.5" stroke-dasharray="9 6" opacity="0.85" marker-end="url(#arrowHead)" />`;
+        }).join('');
+      } else {
+        defLayer.innerHTML = '';
+      }
+
+      customLayer.innerHTML = ((layout && layout.customArrows) || []).map((a, idx) => {
+        const x1 = (a.x1 / 100) * 1000;
+        const y1 = (a.y1 / 100) * 650;
+        const x2 = (a.x2 / 100) * 1000;
+        const y2 = (a.y2 / 100) * 650;
+        return `<line data-arrow-idx="${idx}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#38bdf8" stroke-width="4" marker-end="url(#customArrowHead)" />`;
+      }).join('');
+    }
+
+    function renderPitchPlayers() {
+      const container = document.getElementById('pitchPlayersLayer');
+      if (!container) return;
+      const layout = state.scenarioLayouts[state.activeScenario];
+      if (!layout) return;
+
+      container.innerHTML = '';
+
+      layout.positions.forEach((posObj, idx) => {
+        const playerId = state.starterIds[idx];
+        const player = getPlayerById(playerId);
+        if (!player) return;
+
+        const isSubTarget = Boolean(pendingSubFromBenchId);
+        const token = document.createElement('div');
+        token.dataset.slotIndex = idx;
+        token.dataset.playerId = player.id;
+        token.style.left = `${posObj.x}%`;
+        token.style.top = `${posObj.y}%`;
+        token.className = `player-token absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-grab active:cursor-grabbing ${isSubTarget ? 'pulse-swap' : ''}`;
+
+        token.innerHTML = `
+          <div class="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-white shadow-[0_6px_16px_rgba(0,0,0,0.65)] overflow-hidden" style="background-color:${player.color || '#059669'}">
+            ${renderAvatarHTML(player, 'w-full h-full')}
+            <span class="absolute -bottom-0.5 -right-0.5 min-w-[22px] h-5 px-1 rounded-full bg-slate-950 text-white text-[11px] font-extrabold flex items-center justify-center border border-white/60">
+              ${player.number}
+            </span>
+          </div>
+          <div class="mt-1 px-2 py-0.5 rounded-md bg-slate-950/88 border border-white/15 text-[11px] sm:text-xs font-bold text-white leading-tight whitespace-nowrap shadow">
+            ${escapeHtml(getShortName(player.name))}
+          </div>
+          ${posObj.role ? `<div class="mt-0.5 px-1.5 py-[1px] rounded bg-emerald-950/90 border border-emerald-400/30 text-[10px] font-semibold text-emerald-200 leading-tight whitespace-nowrap">${escapeHtml(posObj.role)}</div>` : ''}
+        `;
+
+        let movedDuringPointer = false;
+        token.addEventListener('pointerdown', (e) => {
+          if (isDrawingCustomArrow) return;
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          e.preventDefault();
+          cleanupDragGhost();
+          movedDuringPointer = false;
+
+          const pitchRect = container.getBoundingClientRect();
+          token.classList.add('dragging');
+          try { token.setPointerCapture(e.pointerId); } catch (_) {}
+
+          const onMove = (moveEv) => {
+            if (moveEv.pointerId !== e.pointerId) return;
+            const dx = Math.abs(moveEv.clientX - e.clientX);
+            const dy = Math.abs(moveEv.clientY - e.clientY);
+            if (dx > 5 || dy > 5) movedDuringPointer = true;
+
+            const relX = ((moveEv.clientX - pitchRect.left) / (pitchRect.width || 1)) * 100;
+            const relY = ((moveEv.clientY - pitchRect.top) / (pitchRect.height || 1)) * 100;
+            const clampedX = Math.max(3, Math.min(97, relX));
+            const clampedY = Math.max(4, Math.min(96, relY));
+
+            token.style.left = `${clampedX}%`;
+            token.style.top = `${clampedY}%`;
+            posObj.x = Number(clampedX.toFixed(1));
+            posObj.y = Number(clampedY.toFixed(1));
+          };
+
+          const finishTokenPointer = (upEv) => {
+            token.classList.remove('dragging');
+            try { token.releasePointerCapture(e.pointerId); } catch (_) {}
+            token.removeEventListener('pointermove', onMove);
+            token.removeEventListener('pointerup', finishTokenPointer);
+            token.removeEventListener('pointercancel', finishTokenPointer);
+
+            if (movedDuringPointer) {
+              saveState();
+            } else if (upEv && upEv.type === 'pointerup') {
+              if (pendingSubFromBenchId) {
+                executeSubstitution(pendingSubFromBenchId, player.id);
+                cancelPendingSub();
+              } else {
+                openRoleModal(idx);
+              }
+            }
+          };
+
+          token.addEventListener('pointermove', onMove);
+          token.addEventListener('pointerup', finishTokenPointer);
+          token.addEventListener('pointercancel', finishTokenPointer);
+        });
+
+        container.appendChild(token);
+      });
+    }
+
+    (function setupCustomArrowDrawing() {
+      const overlay = document.getElementById('drawCaptureOverlay');
+      const previewLine = document.getElementById('previewArrowLine');
+      if (!overlay) return;
+
+      function clientToSvgCoords(clientX, clientY) {
+        const rect = overlay.getBoundingClientRect();
+        const px = Math.max(0, Math.min(100, ((clientX - rect.left) / (rect.width || 1)) * 100));
+        const py = Math.max(0, Math.min(100, ((clientY - rect.top) / (rect.height || 1)) * 100));
+        return {
+          pctX: Number(px.toFixed(1)),
+          pctY: Number(py.toFixed(1)),
+          svgX: (px / 100) * 1000,
+          svgY: (py / 100) * 650
+        };
+      }
+
+      overlay.addEventListener('pointerdown', (e) => {
+        if (!isDrawingCustomArrow) return;
+        try { overlay.setPointerCapture(e.pointerId); } catch (_) {}
+        drawStartPt = clientToSvgCoords(e.clientX, e.clientY);
+        if (previewLine) {
+          previewLine.setAttribute('x1', drawStartPt.svgX);
+          previewLine.setAttribute('y1', drawStartPt.svgY);
+          previewLine.setAttribute('x2', drawStartPt.svgX);
+          previewLine.setAttribute('y2', drawStartPt.svgY);
+          previewLine.classList.remove('hidden');
+        }
+      });
+
+      overlay.addEventListener('pointermove', (e) => {
+        if (!isDrawingCustomArrow || !drawStartPt) return;
+        const curr = clientToSvgCoords(e.clientX, e.clientY);
+        if (previewLine) {
+          previewLine.setAttribute('x2', curr.svgX);
+          previewLine.setAttribute('y2', curr.svgY);
+        }
+      });
+
+      overlay.addEventListener('pointerup', (e) => {
+        if (!isDrawingCustomArrow || !drawStartPt) return;
+        try { overlay.releasePointerCapture(e.pointerId); } catch (_) {}
+        const endPt = clientToSvgCoords(e.clientX, e.clientY);
+        if (previewLine) previewLine.classList.add('hidden');
+
+        const dist = Math.hypot(endPt.pctX - drawStartPt.pctX, endPt.pctY - drawStartPt.pctY);
+        if (dist > 3.5) {
+          const layout = state.scenarioLayouts[state.activeScenario];
+          if (layout) {
+            layout.customArrows = layout.customArrows || [];
+            layout.customArrows.push({
+              x1: drawStartPt.pctX,
+              y1: drawStartPt.pctY,
+              x2: endPt.pctX,
+              y2: endPt.pctY
+            });
+            saveState();
+            renderArrowsLayer();
+          }
+        }
+        drawStartPt = null;
+        toggleCustomArrowMode();
+      });
+    })();
+
+    function cleanupDragGhost() {
+      const ghostLayer = document.getElementById('dragGhostLayer');
+      if (ghostLayer) ghostLayer.innerHTML = '';
+      document.querySelectorAll('.player-token.drop-target-hover').forEach(el => {
+        el.classList.remove('drop-target-hover');
+      });
+      if (activeDragState) {
+        activeDragState.active = false;
+        activeDragState = null;
+      }
+    }
+
+    window.addEventListener('pointercancel', cleanupDragGhost);
+    window.addEventListener('blur', cleanupDragGhost);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cleanupDragGhost();
+    });
+
+    function findStarterTokenAtPoint(clientX, clientY) {
+      const tokens = Array.from(document.querySelectorAll('#pitchPlayersLayer .player-token'));
+      for (const tok of tokens) {
+        const rect = tok.getBoundingClientRect();
+        if (
+          clientX >= rect.left - 10 &&
+          clientX <= rect.right + 10 &&
+          clientY >= rect.top - 10 &&
+          clientY <= rect.bottom + 10
+        ) {
+          return tok;
+        }
+      }
+      return null;
+    }
+
+    function renderBench() {
+      const benchEl = document.getElementById('benchList');
+      const countBadge = document.getElementById('benchCountBadge');
+      if (!benchEl || !countBadge) return;
+
+      countBadge.textContent = state.subIds.length;
+
+      if (!state.subIds.length) {
+        benchEl.innerHTML = `<p class="text-xs text-slate-500 py-3">Sem suplentes no banco. Vai a "Convocados (18)".</p>`;
+        return;
+      }
+
+      benchEl.innerHTML = '';
+      state.subIds.forEach(subId => {
+        const player = getPlayerById(subId);
+        if (!player) return;
+
+        const isSelected = pendingSubFromBenchId === player.id;
+        const card = document.createElement('div');
+        card.className = `draggable-touch min-h-[58px] flex items-center justify-between gap-2 p-2.5 rounded-xl border transition cursor-grab active:cursor-grabbing select-none ${
+          isSelected
+            ? 'bg-sky-950/80 border-sky-400 ring-2 ring-sky-400/50'
+            : 'bg-slate-950/75 active:bg-slate-800/90 border-slate-800'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="relative shrink-0">
+              ${renderAvatarHTML(player, 'w-11 h-11')}
+              <span class="absolute -bottom-1 -right-1 px-1.5 rounded-full bg-slate-900 text-[10px] font-extrabold text-white border border-slate-600">
+                ${player.number}
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(player.name)}</div>
+              <div class="text-[11px] font-semibold text-slate-400">${escapeHtml(player.pos)} • Arrasta ou toca</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="togglePendingSub('${player.id}')"
+            class="min-h-[44px] shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition ${
+              isSelected
+                ? 'bg-sky-500 text-slate-950'
+                : 'bg-slate-800 active:bg-sky-600 text-sky-300 active:text-white'
+            }"
+          >
+            ${isSelected ? 'A escolher...' : 'Entra'}
+          </button>
+        `;
+
+        card.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+          cleanupDragGhost();
+
+          const pointerId = e.pointerId;
+          const startX = e.clientX;
+          const startY = e.clientY;
+          let ghostEl = null;
+          let hoveredToken = null;
+
+          activeDragState = {
+            pointerId,
+            active: false,
+            playerId: player.id
+          };
+
+          const createGhost = (x, y) => {
+            const ghostLayer = document.getElementById('dragGhostLayer');
+            if (!ghostLayer) return null;
+            ghostLayer.innerHTML = '';
+            const g = document.createElement('div');
+            g.style.left = `${x}px`;
+            g.style.top = `${y}px`;
+            g.className = 'fixed -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-3.5 py-2 rounded-full bg-sky-600 text-white text-xs sm:text-sm font-extrabold shadow-2xl border-2 border-white';
+            g.innerHTML = `
+              <span class="px-1.5 py-0.5 rounded-full bg-slate-950 text-sky-300 text-[11px]">#${player.number}</span>
+              <span>${escapeHtml(getShortName(player.name))}</span>
+            `;
+            ghostLayer.appendChild(g);
+            return g;
+          };
+
+          const updateHoverTarget = (x, y) => {
+            const found = findStarterTokenAtPoint(x, y);
+            if (hoveredToken && hoveredToken !== found) {
+              hoveredToken.classList.remove('drop-target-hover');
+            }
+            if (found) {
+              found.classList.add('drop-target-hover');
+            }
+            hoveredToken = found;
+          };
+
+          const onWindowMove = (ev) => {
+            if (ev.pointerId !== pointerId || !activeDragState) return;
+            const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+            if (!activeDragState.active && dist > 8) {
+              activeDragState.active = true;
+              ghostEl = createGhost(ev.clientX, ev.clientY);
+            }
+            if (activeDragState.active && ghostEl) {
+              ghostEl.style.left = `${ev.clientX}px`;
+              ghostEl.style.top = `${ev.clientY}px`;
+              updateHoverTarget(ev.clientX, ev.clientY);
+            }
+          };
+
+          const onWindowEnd = (ev) => {
+            if (ev.pointerId !== pointerId) return;
+            window.removeEventListener('pointermove', onWindowMove);
+            window.removeEventListener('pointerup', onWindowEnd);
+            window.removeEventListener('pointercancel', onWindowEnd);
+
+            const wasDragging = Boolean(activeDragState && activeDragState.active);
+            const targetToken = hoveredToken || findStarterTokenAtPoint(ev.clientX, ev.clientY);
+
+            cleanupDragGhost();
+
+            if (wasDragging && ev.type === 'pointerup') {
+              if (targetToken && targetToken.dataset.playerId) {
+                executeSubstitution(player.id, targetToken.dataset.playerId);
+              } else {
+                showToast('Larga o suplente sobre um titular no campo ou toca em "Entra".', 'info');
+              }
+            } else if (!wasDragging && ev.type === 'pointerup') {
+              togglePendingSub(player.id);
+            }
+          };
+
+          window.addEventListener('pointermove', onWindowMove);
+          window.addEventListener('pointerup', onWindowEnd);
+          window.addEventListener('pointercancel', onWindowEnd);
+        });
+
+        benchEl.appendChild(card);
+      });
+    }
+
+    function togglePendingSub(benchPlayerId) {
+      if (pendingSubFromBenchId === benchPlayerId) {
+        cancelPendingSub();
+      } else {
+        pendingSubFromBenchId = benchPlayerId;
+        const banner = document.getElementById('swapHintBanner');
+        if (banner) {
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+        }
+        renderBench();
+        renderPitchPlayers();
+      }
+    }
+
+    function cancelPendingSub() {
+      pendingSubFromBenchId = null;
+      const banner = document.getElementById('swapHintBanner');
+      if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+      renderBench();
+      renderPitchPlayers();
+    }
+
+    function executeSubstitution(inPlayerId, outPlayerId) {
+      if (inPlayerId === outPlayerId) return;
+      const starterIdx = state.starterIds.indexOf(outPlayerId);
+      const benchIdx = state.subIds.indexOf(inPlayerId);
+      if (starterIdx === -1 || benchIdx === -1) return;
+
+      const outPlayer = getPlayerById(outPlayerId);
+      const inPlayer = getPlayerById(inPlayerId);
+
+      state.starterIds[starterIdx] = inPlayerId;
+      state.subIds[benchIdx] = outPlayerId;
+
+      const nowTime = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      state.subHistory.unshift({
+        id: 'sub_' + Date.now(),
+        inId: inPlayerId,
+        outId: outPlayerId,
+        starterSlot: starterIdx,
+        time: nowTime
+      });
+
+      saveState();
+      renderBoard();
+      showToast(`Entrou #${inPlayer.number} ${getShortName(inPlayer.name)} por #${outPlayer.number} ${getShortName(outPlayer.name)}`, 'info');
+    }
+
+    function undoLastSub() {
+      const last = state.subHistory.shift();
+      if (!last) return;
+      const starterIdx = state.starterIds.indexOf(last.inId);
+      const benchIdx = state.subIds.indexOf(last.outId);
+      if (starterIdx !== -1 && benchIdx !== -1) {
+        state.starterIds[starterIdx] = last.outId;
+        state.subIds[benchIdx] = last.inId;
+      }
+      saveState();
+      renderBoard();
+      showToast('Última substituição anulada.', 'info');
+    }
+
+    function resetToInitialEleven() {
+      if (!state.initialStarterIds || state.initialStarterIds.length !== 11) return;
+      const allConvoked = [...state.starterIds, ...state.subIds];
+
+      state.starterIds = [...state.initialStarterIds];
+      const initialSet = new Set(state.starterIds);
+      state.subIds = allConvoked.filter(id => !initialSet.has(id)).slice(0, 7);
+      state.subHistory = [];
+
+      saveState();
+      renderBoard();
+      showToast('11 inicial reposto.', 'info');
+    }
+
+    function renderSubHistory() {
+      const listEl = document.getElementById('subHistoryList');
+      const undoBtn = document.getElementById('btnUndoSub');
+      if (!listEl) return;
+      if (undoBtn) undoBtn.disabled = state.subHistory.length === 0;
+
+      if (!state.subHistory.length) {
+        listEl.innerHTML = `<p class="text-slate-500 italic py-2">Ainda não foram feitas substituições neste jogo.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.subHistory.map(item => {
+        const pIn = getPlayerById(item.inId);
+        const pOut = getPlayerById(item.outId);
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-emerald-400 font-extrabold">▲ #${pIn ? pIn.number : '?'} ${pIn ? escapeHtml(getShortName(pIn.name)) : ''}</span>
+              <span class="text-slate-600">/</span>
+              <span class="text-rose-400 font-semibold truncate">▼ #${pOut ? pOut.number : '?'} ${pOut ? escapeHtml(getShortName(pOut.name)) : ''}</span>
+            </div>
+            <span class="text-[10px] text-slate-500 shrink-0">${item.time}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openRoleModal(slotIndex) {
+      activeRoleSlotIndex = slotIndex;
+      const player = getPlayerById(state.starterIds[slotIndex]);
+      const layout = state.scenarioLayouts[state.activeScenario];
+      const posObj = layout && layout.positions[slotIndex];
+      const sc = SCENARIOS[state.activeScenario];
+
+      document.getElementById('roleModalPlayerName').textContent = player ? `#${player.number} ${player.name}` : 'Jogador';
+      document.getElementById('roleModalScenarioLabel').textContent = sc ? sc.label : '';
+      document.getElementById('roleAssignmentInput').value = posObj ? (posObj.role || '') : '';
+
+      const modal = document.getElementById('roleModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('roleAssignmentInput').focus();
+    }
+
+    function closeRoleModal() {
+      activeRoleSlotIndex = null;
+      const modal = document.getElementById('roleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setQuickRole(roleText) {
+      document.getElementById('roleAssignmentInput').value = roleText;
+    }
+
+    function saveRoleAssignment() {
+      if (activeRoleSlotIndex === null) return;
+      const layout = state.scenarioLayouts[state.activeScenario];
+      if (layout && layout.positions[activeRoleSlotIndex]) {
+        layout.positions[activeRoleSlotIndex].role = document.getElementById('roleAssignmentInput').value.trim();
+        saveState();
+        renderPitchPlayers();
+      }
+      closeRoleModal();
+    }
+
+    function renderSquadView() {
+      document.getElementById('startersCounter').textContent = `Titulares: ${state.starterIds.length} / 11`;
+      document.getElementById('subsCounter').textContent = `Suplentes: ${state.subIds.length} / 7`;
+
+      const startersContainer = document.getElementById('matchdayStartersList');
+      const subsContainer = document.getElementById('matchdaySubsList');
+      const unselContainer = document.getElementById('matchdayUnselectedList');
+
+      startersContainer.innerHTML = '';
+      subsContainer.innerHTML = '';
+      unselContainer.innerHTML = '';
+
+      state.starterIds.forEach(id => {
+        const p = getPlayerById(id);
+        if (p) startersContainer.appendChild(createConvocationRow(p, 'starter'));
+      });
+
+      state.subIds.forEach(id => {
+        const p = getPlayerById(id);
+        if (p) subsContainer.appendChild(createConvocationRow(p, 'sub'));
+      });
+
+      const convokedSet = new Set([...state.starterIds, ...state.subIds]);
+      const unselected = state.roster.filter(p => !convokedSet.has(p.id));
+
+      if (!unselected.length) {
+        unselContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">Todos os jogadores do plantel estão convocados.</p>`;
+      } else {
+        unselected.forEach(p => unselContainer.appendChild(createConvocationRow(p, 'none')));
+      }
+    }
+
+    function createConvocationRow(player, group) {
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2';
+
+      let actionsHtml = '';
+      if (group === 'starter') {
+        actionsHtml = `
+          <button type="button" onclick="moveToBench('${player.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30">→ Banco</button>
+          <button type="button" onclick="unconvokePlayer('${player.id}')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
+        `;
+      } else if (group === 'sub') {
+        actionsHtml = `
+          <button type="button" onclick="promoteToStarter('${player.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">↑ 11</button>
+          <button type="button" onclick="unconvokePlayer('${player.id}')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
+        `;
+      } else {
+        actionsHtml = `
+          <button type="button" onclick="addToStarters('${player.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30">+ Titular</button>
+          <button type="button" onclick="addToBench('${player.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/30">+ Supl.</button>
+        `;
+      }
+
+      row.innerHTML = `
+        <div class="flex items-center gap-2.5 min-w-0">
+          ${renderAvatarHTML(player, 'w-9 h-9')}
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">#${player.number} ${escapeHtml(player.name)}</div>
+            <div class="text-[10px] font-semibold text-slate-400">${escapeHtml(player.pos)}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">${actionsHtml}</div>
+      `;
+      return row;
+    }
+
+    function addToStarters(playerId) {
+      if (state.starterIds.includes(playerId)) return;
+      if (state.starterIds.length >= 11) {
+        showToast('Já tens 11 titulares definidos.', 'warn');
+        return;
+      }
+      state.subIds = state.subIds.filter(id => id !== playerId);
+      state.starterIds.push(playerId);
+      state.initialStarterIds = [...state.starterIds];
+      saveState();
+      renderSquadView();
+    }
+
+    function addToBench(playerId) {
+      if (state.subIds.includes(playerId)) return;
+      if (state.subIds.length >= 7) {
+        showToast('Já tens 7 suplentes no banco.', 'warn');
+        return;
+      }
+      state.starterIds = state.starterIds.filter(id => id !== playerId);
+      state.subIds.push(playerId);
+      saveState();
+      renderSquadView();
+    }
+
+    function moveToBench(playerId) {
+      if (state.subIds.length >= 7) {
+        showToast('O banco já tem 7 suplentes.', 'warn');
+        return;
+      }
+      state.starterIds = state.starterIds.filter(id => id !== playerId);
+      state.subIds.push(playerId);
+      state.initialStarterIds = [...state.starterIds];
+      saveState();
+      renderSquadView();
+    }
+
+    function promoteToStarter(playerId) {
+      if (state.starterIds.length >= 11) {
+        showToast('Já tens 11 titulares definidos.', 'warn');
+        return;
+      }
+      state.subIds = state.subIds.filter(id => id !== playerId);
+      state.starterIds.push(playerId);
+      state.initialStarterIds = [...state.starterIds];
+      saveState();
+      renderSquadView();
+    }
+
+    function unconvokePlayer(playerId) {
+      state.starterIds = state.starterIds.filter(id => id !== playerId);
+      state.subIds = state.subIds.filter(id => id !== playerId);
+      state.initialStarterIds = [...state.starterIds];
+      saveState();
+      renderSquadView();
+    }
+
+    function autoFillMatchday() {
+      const available = state.roster.map(p => p.id);
+      state.starterIds = available.slice(0, 11);
+      state.initialStarterIds = [...state.starterIds];
+      state.subIds = available.slice(11, 18);
+      state.subHistory = [];
+      saveState();
+      renderSquadView();
+      showToast('Convocatória preenchida (11 + 7).', 'info');
+    }
+
+    function renderRosterView() {
+      const grid = document.getElementById('fullRosterGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      state.roster.forEach(player => {
+        const isStarter = state.starterIds.includes(player.id);
+        const isSub = state.subIds.includes(player.id);
+        const badge = isStarter
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Titular</span>`
+          : isSub
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">Suplente</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">Plantel</span>`;
+
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition';
+        card.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="relative shrink-0">
+              ${renderAvatarHTML(player, 'w-12 h-12')}
+              <span class="absolute -bottom-1 -right-1 px-1.5 rounded-full bg-slate-950 text-[11px] font-extrabold text-white border border-slate-600">
+                #${player.number}
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-white truncate">${escapeHtml(player.name)}</div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[11px] font-bold text-slate-400">${escapeHtml(player.pos)}</span>
+                ${badge}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="openPlayerModal('${player.id}')"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0"
+          >
+            Editar
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openPlayerModal(playerId) {
+      const modal = document.getElementById('playerModal');
+      const titleEl = document.getElementById('playerModalTitle');
+      const delBtn = document.getElementById('deletePlayerBtn');
+
+      buildColorPalette();
+
+      if (playerId) {
+        const p = getPlayerById(playerId);
+        if (!p) return;
+        titleEl.textContent = 'Editar Jogador';
+        document.getElementById('editPlayerId').value = p.id;
+        document.getElementById('playerNameInput').value = p.name;
+        document.getElementById('playerNumberInput').value = p.number;
+        document.getElementById('playerPosInput').value = p.pos;
+        document.getElementById('playerStyleInput').value = p.style || 'classic';
+        modalTempColor = p.color || TOKEN_COLORS[0].hex;
+        modalTempPhoto = p.photo || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = 'Novo Jogador';
+        document.getElementById('editPlayerId').value = '';
+        document.getElementById('playerNameInput').value = '';
+        document.getElementById('playerNumberInput').value = String(state.roster.length + 1);
+        document.getElementById('playerPosInput').value = 'MC';
+        document.getElementById('playerStyleInput').value = 'classic';
+        modalTempColor = TOKEN_COLORS[0].hex;
+        modalTempPhoto = '';
+        delBtn.classList.add('hidden');
+      }
+
+      highlightSelectedColor();
+      refreshModalAvatarPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('playerNameInput').focus();
+    }
+
+    function closePlayerModal() {
+      const modal = document.getElementById('playerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function buildColorPalette() {
+      const palette = document.getElementById('colorPalette');
+      if (!palette) return;
+      palette.innerHTML = TOKEN_COLORS.map(c => `
+        <button
+          type="button"
+          data-hex="${c.hex}"
+          title="${c.name}"
+          onclick="selectModalColor('${c.hex}')"
+          class="w-7 h-7 rounded-full border-2 border-white/30 transition transform hover:scale-110"
+          style="background-color:${c.hex}"
+        ></button>
+      `).join('');
+    }
+
+    function selectModalColor(hex) {
+      modalTempColor = hex;
+      highlightSelectedColor();
+      refreshModalAvatarPreview();
+    }
+
+    function highlightSelectedColor() {
+      document.querySelectorAll('#colorPalette button').forEach(btn => {
+        const selected = btn.dataset.hex === modalTempColor;
+        btn.classList.toggle('ring-2', selected);
+        btn.classList.toggle('ring-white', selected);
+        btn.classList.toggle('scale-110', selected);
+      });
+    }
+
+    function handlePlayerPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 140;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) {
+            h = (h * maxDim) / w;
+            w = maxDim;
+          } else if (h > maxDim) {
+            w = (w * maxDim) / h;
+            h = maxDim;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          modalTempPhoto = canvas.toDataURL('image/jpeg', 0.78);
+          refreshModalAvatarPreview();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPlayerPhoto() {
+      modalTempPhoto = '';
+      refreshModalAvatarPreview();
+    }
+
+    function refreshModalAvatarPreview() {
+      const previewEl = document.getElementById('playerModalAvatarPreview');
+      const styleEl = document.getElementById('playerStyleInput');
+      const nameEl = document.getElementById('playerNameInput');
+      const dummy = {
+        name: (nameEl && nameEl.value) || 'Jog',
+        style: (styleEl && styleEl.value) || 'classic',
+        color: modalTempColor,
+        photo: modalTempPhoto
+      };
+      if (previewEl) {
+        previewEl.innerHTML = renderAvatarHTML(dummy, 'w-full h-full');
+      }
+    }
+
+    const playerStyleEl = document.getElementById('playerStyleInput');
+    if (playerStyleEl) playerStyleEl.addEventListener('change', refreshModalAvatarPreview);
+
+    const playerNameEl = document.getElementById('playerNameInput');
+    if (playerNameEl) playerNameEl.addEventListener('input', refreshModalAvatarPreview);
+
+    function savePlayerFromModal(event) {
+      event.preventDefault();
+      const idVal = document.getElementById('editPlayerId').value;
+      const name = document.getElementById('playerNameInput').value.trim();
+      const number = parseInt(document.getElementById('playerNumberInput').value, 10) || 1;
+      const pos = document.getElementById('playerPosInput').value;
+      const style = document.getElementById('playerStyleInput').value;
+
+      if (!name) return;
+
+      if (idVal) {
+        const existing = getPlayerById(idVal);
+        if (existing) {
+          existing.name = name;
+          existing.number = number;
+          existing.pos = pos;
+          existing.style = style;
+          existing.color = modalTempColor;
+          existing.photo = modalTempPhoto;
+        }
+        showToast('Jogador actualizado.', 'info');
+      } else {
+        const newPlayer = {
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          number,
+          pos,
+          style,
+          color: modalTempColor,
+          photo: modalTempPhoto
+        };
+        state.roster.push(newPlayer);
+        showToast(`${name} adicionado ao plantel.`, 'info');
+      }
+
+      saveState();
+      closePlayerModal();
+      renderRosterView();
+      if (currentView === 'board') renderBoard();
+    }
+
+    function deleteCurrentModalPlayer() {
+      const idVal = document.getElementById('editPlayerId').value;
+      if (!idVal) return;
+      state.roster = state.roster.filter(p => p.id !== idVal);
+      state.starterIds = state.starterIds.filter(id => id !== idVal);
+      state.initialStarterIds = state.initialStarterIds.filter(id => id !== idVal);
+      state.subIds = state.subIds.filter(id => id !== idVal);
+      saveState();
+      closePlayerModal();
+      renderRosterView();
+      showToast('Jogador removido do plantel.', 'info');
+    }
+
+    function openMatchPresetsModal() {
+      renderSavedPresetsList();
+      const modal = document.getElementById('presetsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMatchPresetsModal() {
+      const modal = document.getElementById('presetsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCurrentMatchAsPreset() {
+      const input = document.getElementById('newPresetNameInput');
+      const title = (input.value || state.matchTitle || 'Jornada Guardada').trim();
+      const snapshot = {
+        id: 'preset_' + Date.now(),
+        title,
+        savedAt: new Date().toLocaleDateString('pt-PT'),
+        starterIds: [...state.starterIds],
+        initialStarterIds: [...state.initialStarterIds],
+        subIds: [...state.subIds],
+        scenarioLayouts: JSON.parse(JSON.stringify(state.scenarioLayouts))
+      };
+      state.savedPresets.unshift(snapshot);
+      state.matchTitle = title;
+      document.getElementById('matchTitleInput').value = title;
+      input.value = '';
+      saveState();
+      renderSavedPresetsList();
+      showToast(`Jornada "${title}" guardada.`, 'info');
+    }
+
+    function loadPreset(presetId) {
+      const preset = state.savedPresets.find(p => p.id === presetId);
+      if (!preset) return;
+      state.matchTitle = preset.title;
+      document.getElementById('matchTitleInput').value = preset.title;
+      state.starterIds = [...preset.starterIds];
+      state.initialStarterIds = [...(preset.initialStarterIds || preset.starterIds)];
+      state.subIds = [...preset.subIds];
+      state.scenarioLayouts = JSON.parse(JSON.stringify(preset.scenarioLayouts));
+      state.subHistory = [];
+      saveState();
+      closeMatchPresetsModal();
+      renderBoard();
+      showToast(`Carregada: "${preset.title}"`, 'info');
+    }
+
+    function deletePreset(presetId) {
+      state.savedPresets = state.savedPresets.filter(p => p.id !== presetId);
+      saveState();
+      renderSavedPresetsList();
+    }
+
+    function renderSavedPresetsList() {
+      const list = document.getElementById('savedPresetsList');
+      if (!list) return;
+      if (!state.savedPresets.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 py-3">Ainda não guardaste nenhuma jornada.</p>`;
+        return;
+      }
+      list.innerHTML = state.savedPresets.map(p => `
+        <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(p.title)}</div>
+            <div class="text-[11px] text-slate-400">Guardado em ${p.savedAt} • ${p.starterIds.length} titulares + ${p.subIds.length} suplentes</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="loadPreset('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Carregar</button>
+            <button type="button" onclick="deletePreset('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeName = (state.matchTitle || 'bolas-paradas').toLowerCase().replace(/[^a-z0-9]+/gi, '-');
+        a.download = `${safeName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Ficheiro JSON exportado.', 'info');
+      } catch (err) {
+        showToast('Erro ao exportar JSON.', 'error');
+      }
+    }
+
+    function triggerImportJSON() {
+      const input = document.getElementById('importJsonInput');
+      if (input) input.click();
+    }
+
+    function applyImportedStatePayload(parsed) {
+      if (!parsed || !Array.isArray(parsed.roster) || !Array.isArray(parsed.starterIds)) {
+        throw new Error('Estrutura inválida');
+      }
+      const base = buildInitialState();
+      state = {
+        ...base,
+        ...parsed,
+        scenarioLayouts: {
+          ...base.scenarioLayouts,
+          ...(parsed.scenarioLayouts || {})
+        }
+      };
+      const titleInput = document.getElementById('matchTitleInput');
+      if (titleInput) titleInput.value = state.matchTitle || 'Jornada — Jogo do Fim-de-Semana';
+      saveState();
+      if (currentView === 'board') renderBoard();
+      if (currentView === 'squad') renderSquadView();
+      if (currentView === 'roster') renderRosterView();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          applyImportedStatePayload(parsed);
+          showToast('JSON importado com sucesso.', 'info');
+        } catch (err) {
+          showToast('Ficheiro JSON inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    const matchTitleEl = document.getElementById('matchTitleInput');
+    if (matchTitleEl) {
+      matchTitleEl.addEventListener('input', (e) => {
+        state.matchTitle = e.target.value;
+        saveState();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const titleInput = document.getElementById('matchTitleInput');
+      if (titleInput) {
+        titleInput.value = state.matchTitle || 'Jornada — Jogo do Fim-de-Semana';
+      }
+      renderBoard();
+    });
+  </script>
+</body>
+</html>
