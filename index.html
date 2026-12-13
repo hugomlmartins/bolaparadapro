@@ -396,7 +396,7 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 6px;
-      max-height: 480px;
+      max-height: 520px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -601,7 +601,7 @@
   <div class="sync-strip">
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
       <span class="sync-pill" id="syncStatusPill">Pronto</span>
-      <span class="muted" id="syncDetailText">A aguardar sincronização com data/set-pieces.json</span>
+      <span class="muted" id="syncDetailText">A aguardar leitura do PDF da jornada no repositório...</span>
     </div>
     <div class="muted" id="selectionHint">Toca num jogador em campo e depois num suplente (ou vice-versa) para trocar.</div>
   </div>
@@ -649,7 +649,7 @@
       <div class="on-pitch-bar">
         <div class="on-pitch-header">
           <div>
-            <strong id="onPitchCountLabel">Em Campo: 0/11</strong>
+            <strong id="onPitchCountLabel">Em Campo: 11/11</strong>
             <span class="muted" id="activeCornerLabel" style="margin-left:8px;">Canto Ofensivo (Esquerda)</span>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1063,16 +1063,16 @@
         bola: { x: 3.5, y: 4.5 },
         emCampo: [
           { playerId: "p-andre-braz", x: 10, y: 50, papel: "GR" },
-          { playerId: "p-eduardo-saramago", x: 78, y: 36, papel: "1º Poste" },
-          { playerId: "p-martim-teixeira", x: 84, y: 50, papel: "Zona Central" },
-          { playerId: "p-parracho", x: 80, y: 65, papel: "2º Poste" },
+          { playerId: "p-santiago-nunes", x: 78, y: 36, papel: "1º Poste" },
+          { playerId: "p-eduardo-saramago", x: 84, y: 50, papel: "Zona Central" },
           { playerId: "p-francisco-passarinho", x: 66, y: 24, papel: "Entrada Área" },
+          { playerId: "p-braulio-neto", x: 80, y: 65, papel: "2º Poste" },
           { playerId: "p-bernardo-senica", x: 58, y: 46, papel: "Equilíbrio" },
+          { playerId: "p-diogo-pires", x: 86, y: 28, papel: "Ataque 1ª" },
           { playerId: "p-diogo-marques", x: 55, y: 64, papel: "Cobertura" },
-          { playerId: "p-pedro-vale", x: 74, y: 15, papel: "Curto / Apoio" },
           { playerId: "p-rui-dias", x: 14, y: 12, papel: "Marcador" },
-          { playerId: "p-rodrigo-duarte", x: 86, y: 28, papel: "Ataque 1ª" },
-          { playerId: "p-miguel-miranda", x: 68, y: 78, papel: "2ª Bola" }
+          { playerId: "p-samir-cruz", x: 74, y: 15, papel: "Curto / Apoio" },
+          { playerId: "p-jose-paredes", x: 68, y: 78, papel: "Capitão / 2ª Bola" }
         ]
       },
       "ofensivo-dir": {
@@ -1082,16 +1082,16 @@
         bola: { x: 96.5, y: 4.5 },
         emCampo: [
           { playerId: "p-andre-braz", x: 90, y: 50, papel: "GR" },
-          { playerId: "p-eduardo-saramago", x: 22, y: 36, papel: "1º Poste" },
-          { playerId: "p-martim-teixeira", x: 16, y: 50, papel: "Zona Central" },
-          { playerId: "p-parracho", x: 20, y: 65, papel: "2º Poste" },
+          { playerId: "p-santiago-nunes", x: 22, y: 36, papel: "1º Poste" },
+          { playerId: "p-eduardo-saramago", x: 16, y: 50, papel: "Zona Central" },
           { playerId: "p-francisco-passarinho", x: 34, y: 24, papel: "Entrada Área" },
+          { playerId: "p-braulio-neto", x: 20, y: 65, papel: "2º Poste" },
           { playerId: "p-bernardo-senica", x: 42, y: 46, papel: "Equilíbrio" },
+          { playerId: "p-diogo-pires", x: 14, y: 28, papel: "Ataque 1ª" },
           { playerId: "p-diogo-marques", x: 45, y: 64, papel: "Cobertura" },
-          { playerId: "p-pedro-vale", x: 26, y: 15, papel: "Curto / Apoio" },
           { playerId: "p-rui-dias", x: 86, y: 12, papel: "Marcador" },
-          { playerId: "p-rodrigo-duarte", x: 14, y: 28, papel: "Ataque 1ª" },
-          { playerId: "p-miguel-miranda", x: 32, y: 78, papel: "2ª Bola" }
+          { playerId: "p-samir-cruz", x: 26, y: 15, papel: "Curto / Apoio" },
+          { playerId: "p-jose-paredes", x: 32, y: 78, papel: "Capitão / 2ª Bola" }
         ]
       },
       "defensivo-esq": {
@@ -1101,16 +1101,16 @@
         bola: { x: 3.5, y: 4.5 },
         emCampo: [
           { playerId: "p-andre-braz", x: 5, y: 50, papel: "GR" },
-          { playerId: "p-eduardo-saramago", x: 11, y: 36, papel: "1º Poste" },
-          { playerId: "p-martim-teixeira", x: 13, y: 46, papel: "Marcação Zonal" },
-          { playerId: "p-parracho", x: 13, y: 56, papel: "Marcação Zonal" },
-          { playerId: "p-ruan-silva", x: 11, y: 66, papel: "2º Poste" },
+          { playerId: "p-santiago-nunes", x: 11, y: 36, papel: "1º Poste" },
+          { playerId: "p-eduardo-saramago", x: 13, y: 46, papel: "Marcação Zonal" },
           { playerId: "p-francisco-passarinho", x: 9, y: 26, papel: "Trave / Curto" },
+          { playerId: "p-braulio-neto", x: 34, y: 76, papel: "Contra-ataque" },
           { playerId: "p-bernardo-senica", x: 22, y: 42, papel: "Entrada Pequena" },
+          { playerId: "p-diogo-pires", x: 42, y: 62, papel: "Referência" },
           { playerId: "p-diogo-marques", x: 22, y: 58, papel: "Entrada Grande" },
-          { playerId: "p-pedro-vale", x: 34, y: 76, papel: "Contra-ataque" },
-          { playerId: "p-rodrigo-duarte", x: 42, y: 62, papel: "Referência" },
-          { playerId: "p-miguel-miranda", x: 36, y: 88, papel: "Saída Rápida" }
+          { playerId: "p-rui-dias", x: 11, y: 66, papel: "2º Poste" },
+          { playerId: "p-samir-cruz", x: 26, y: 50, papel: "Cobertura" },
+          { playerId: "p-jose-paredes", x: 13, y: 56, papel: "Capitão / Zonal" }
         ]
       },
       "defensivo-dir": {
@@ -1120,16 +1120,16 @@
         bola: { x: 96.5, y: 4.5 },
         emCampo: [
           { playerId: "p-andre-braz", x: 95, y: 50, papel: "GR" },
-          { playerId: "p-eduardo-saramago", x: 89, y: 36, papel: "1º Poste" },
-          { playerId: "p-martim-teixeira", x: 87, y: 46, papel: "Marcação Zonal" },
-          { playerId: "p-parracho", x: 87, y: 56, papel: "Marcação Zonal" },
-          { playerId: "p-ruan-silva", x: 89, y: 66, papel: "2º Poste" },
+          { playerId: "p-santiago-nunes", x: 89, y: 36, papel: "1º Poste" },
+          { playerId: "p-eduardo-saramago", x: 87, y: 46, papel: "Marcação Zonal" },
           { playerId: "p-francisco-passarinho", x: 91, y: 26, papel: "Trave / Curto" },
+          { playerId: "p-braulio-neto", x: 66, y: 76, papel: "Contra-ataque" },
           { playerId: "p-bernardo-senica", x: 78, y: 42, papel: "Entrada Pequena" },
+          { playerId: "p-diogo-pires", x: 58, y: 62, papel: "Referência" },
           { playerId: "p-diogo-marques", x: 78, y: 58, papel: "Entrada Grande" },
-          { playerId: "p-pedro-vale", x: 66, y: 76, papel: "Contra-ataque" },
-          { playerId: "p-rodrigo-duarte", x: 58, y: 62, papel: "Referência" },
-          { playerId: "p-miguel-miranda", x: 64, y: 88, papel: "Saída Rápida" }
+          { playerId: "p-rui-dias", x: 89, y: 66, papel: "2º Poste" },
+          { playerId: "p-samir-cruz", x: 74, y: 50, papel: "Cobertura" },
+          { playerId: "p-jose-paredes", x: 87, y: 56, papel: "Capitão / Zonal" }
         ]
       }
     };
@@ -1151,7 +1151,7 @@
         autoSave: false,
         lastSha: ""
       },
-      lastSyncSource: "Inicial",
+      lastSyncSource: "Inicialização",
       lastSyncTime: new Date().toLocaleTimeString("pt-PT", { hour12: false })
     };
 
@@ -1176,8 +1176,8 @@
       const parts = window.location.pathname.split("/").filter(Boolean);
       if (host.endsWith(".github.io")) {
         const ownerFromHost = host.replace(".github.io", "");
-        if (!state.ghConfig.owner) state.ghConfig.owner = ownerFromHost;
-        if (!state.ghConfig.repo && parts.length > 0) state.ghConfig.repo = parts[0];
+        if (ownerFromHost) state.ghConfig.owner = ownerFromHost;
+        if (parts.length > 0) state.ghConfig.repo = parts[0];
       }
     }
 
@@ -1193,7 +1193,7 @@
     function normalizeStr(s) {
       return String(s || "")
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .trim();
     }
@@ -1260,7 +1260,7 @@
         }
         const src = candidates[idx++];
         const sep = src.includes("?") ? "&" : "?";
-        imgEl.src = `${src}${sep}v=3`;
+        imgEl.src = `${src}${sep}v=4`;
       }
 
       imgEl.onload = () => {
@@ -1449,7 +1449,8 @@
         empty.className = "empty-conv-box";
         empty.innerHTML =
           `Ainda não há convocados carregados para a <strong>Jornada ${jObj.jornada}</strong>.<br>` +
-          `Clica em <strong>"Ler PDF Jornada"</strong> ou <strong>"Carregar PDF"</strong> para carregar os 18 convocados (11 titulares + 7 suplentes).`;
+          `O sistema procura automaticamente <code>${jObj.pdf}</code> no repositório.<br>` +
+          `Podes também clicar em <strong>"Ler PDF Jornada"</strong> ou <strong>"Carregar PDF"</strong>.`;
         listEl.appendChild(empty);
         const selPlayer = getPlayerById(state.selectedPlayerId);
         document.getElementById("selectedPlayerBadge").textContent =
@@ -1630,26 +1631,42 @@
       try {
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) {
-          state.lastSyncSource = "Base local";
-          state.lastSyncTime = new Date().toLocaleTimeString("pt-PT", { hour12: false });
           renderAll();
           return;
         }
         const data = await res.json();
         if (data && data.esquemas) {
+          const jObj = getCurrentJornadaObj();
+          const titSet = new Set(jObj.titularesIds || []);
           for (const key of Object.keys(DEFAULT_SET_PIECES)) {
             if (data.esquemas[key] && Array.isArray(data.esquemas[key].emCampo)) {
-              state.setPieces[key] = data.esquemas[key];
+              const remoteSlots = data.esquemas[key].emCampo;
+              if (titSet.size === 11) {
+                const matchesTitulares = remoteSlots.length === 11 &&
+                  remoteSlots.every(s => titSet.has(s.playerId));
+                if (matchesTitulares) {
+                  state.setPieces[key] = data.esquemas[key];
+                } else {
+                  const coords = state.setPieces[key].emCampo.map(s => ({ x: s.x, y: s.y, papel: s.papel }));
+                  state.setPieces[key].bola = data.esquemas[key].bola || state.setPieces[key].bola;
+                  state.setPieces[key].emCampo = Array.from(titSet).map((pid, idx) => ({
+                    playerId: pid,
+                    x: coords[idx] ? coords[idx].x : 20 + (idx % 5) * 15,
+                    y: coords[idx] ? coords[idx].y : 25 + Math.floor(idx / 5) * 25,
+                    papel: coords[idx] ? coords[idx].papel : (getPlayerById(pid)?.posicao || "Titular")
+                  }));
+                }
+              } else {
+                state.setPieces[key] = data.esquemas[key];
+              }
             }
           }
-          state.lastSyncSource = "JSON do repositório";
+          state.lastSyncSource = "JSON Remoto";
           state.lastSyncTime = new Date().toLocaleTimeString("pt-PT", { hour12: false });
           setSyncBadge("ok", "Sincronizado", `Carregado de ${path}`);
           renderAll();
         }
       } catch (err) {
-        state.lastSyncSource = "Base local";
-        state.lastSyncTime = new Date().toLocaleTimeString("pt-PT", { hour12: false });
         renderAll();
       }
     }
@@ -1678,6 +1695,10 @@
         return { player: p, normFull, tokens, firstTok, lastTok };
       });
 
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
       function findPlayersInFragment(fragment) {
         const normFrag = normalizeStr(fragment);
         const hits = [];
@@ -1685,7 +1706,7 @@
           let pos = normFrag.indexOf(m.normFull);
           if (pos === -1 && m.tokens.length >= 2) {
             const allMatch = m.tokens.every(t => {
-              const rx = new RegExp(`(?:^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\]/g, "\$&")}(?:$|[^a-z0-9])`);
+              const rx = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(t)}(?:$|[^a-z0-9])`);
               return rx.test(normFrag);
             });
             if (allMatch) {
@@ -1693,7 +1714,7 @@
             }
           }
           if (pos === -1 && m.tokens.length === 1 && m.normFull.length >= 5) {
-            const rx = new RegExp(`(?:^|[^a-z0-9])${m.normFull.replace(/[.*+?^${}()|[\]\]/g, "\$&")}(?:$|[^a-z0-9])`);
+            const rx = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(m.normFull)}(?:$|[^a-z0-9])`);
             const matchObj = rx.exec(normFrag);
             if (matchObj) pos = matchObj.index;
           }
@@ -1710,17 +1731,13 @@
       }
 
       const normAll = normalizeStr(fullText);
-
-      // 1. Tentar isolar o bloco do Sintrense caso seja Ficha Oficial FPF/AFL (2 equipas lado a lado ou em secções)
       let sintrenseBlockText = fullText;
       const idxSintrense = normAll.indexOf("sintrense");
       if (idxSintrense !== -1) {
-        // Se houver colunas lado a lado na mesma página (Visitado vs Visitante), filtrar os itens PDF pela coluna X do Sintrense
         const sintrenseLine = structuredLines.find(ln => normalizeStr(ln.text).includes("sintrense"));
         if (sintrenseLine && sintrenseLine.items && sintrenseLine.items.length > 0) {
           const sinItem = sintrenseLine.items.find(it => normalizeStr(it.str).includes("sintrense")) || sintrenseLine.items[0];
           const sinX = sinItem.x;
-          // Verificar se há outro clube na mesma linha noutra coluna (ex. X > 280 vs X < 280)
           const otherClubsOnLine = sintrenseLine.items.filter(it => Math.abs(it.x - sinX) > 140 && it.str.trim().length > 3);
           if (otherClubsOnLine.length > 0) {
             const isLeftCol = sinX < otherClubsOnLine[0].x;
@@ -1732,13 +1749,11 @@
                 items: filteredItems
               };
             }).filter(ln => ln.text.trim().length > 0);
-            sintrenseBlockText = colLines.map(l => l.text).join("
-");
+            sintrenseBlockText = colLines.map(l => l.text).join("\n");
           }
         }
       }
 
-      // 2. Procurar marcadores explícitos de "Titulares" / "11 Inicial" e "Suplentes" dentro do texto
       const normBlock = normalizeStr(sintrenseBlockText);
       const supMarkers = ["suplentes", "banco", "substitutos", "nao utilizados"];
       const titMarkers = ["titulares", "11 inicial", "onze inicial", "equipa inicial", "efetivos"];
@@ -1776,46 +1791,28 @@
         }
       }
 
-      // 3. Análise linha a linha por ordem visual (topo -> fundo) e coluna (esquerda -> direita),
-      // respeitando numeração de camisola ou ordem de ficha oficial (1º ao 11º = Titulares, 12º ao 18º = Suplentes)
       const orderedLines = structuredLines.length > 0
         ? structuredLines.map(l => l.text)
-        : sintrenseBlockText.split(/?
-/);
+        : sintrenseBlockText.split(/\r?\n/);
 
       const lineDetected = [];
       for (const lineStr of orderedLines) {
         const normLn = normalizeStr(lineStr);
-        // Ignorar linhas de staff técnico (Treinador, Delegado, Massagista, Fisioterapeuta)
         if (/(treinador|delegado|massagista|fisioterapeuta|diretor)/.test(normLn)) continue;
 
         const foundInLine = findPlayersInFragment(lineStr);
         for (const p of foundInLine) {
           if (!lineDetected.some(x => x.id === p.id)) {
-            // Tentar extrair número de camisola antes do nome na linha
-            const normName = normalizeStr(p.nome);
-            const firstTok = normName.split(/\s+/)[0];
-            const idxName = normLn.indexOf(firstTok);
-            let jerseyNum = null;
-            if (idxName > 0) {
-              const prefix = normLn.slice(Math.max(0, idxName - 8), idxName);
-              const numMatch = prefix.match(/(\d{1,2})\s*[-.)]?\s*$/);
-              if (numMatch) jerseyNum = parseInt(numMatch[1], 10);
-            }
-            lineDetected.push({ id: p.id, nome: p.nome, jerseyNum });
+            lineDetected.push({ id: p.id, nome: p.nome });
           }
         }
       }
 
       const pool = lineDetected.length >= 11
         ? lineDetected
-        : findPlayersInFragment(sintrenseBlockText).map(p => ({ id: p.id, nome: p.nome, jerseyNum: null }));
+        : findPlayersInFragment(sintrenseBlockText).map(p => ({ id: p.id, nome: p.nome }));
 
       const conv18 = pool.slice(0, 18);
-
-      // Se existir marcação "(GR)" ou "(C)" ou se os primeiros 11 da lista já vierem ordenados como titulares na ficha:
-      // Na ficha oficial FPF/Score e nas convocatórias do Sintrense, os 11 primeiros listados são os Titulares
-      // e os 7 seguintes (posições 12 a 18) são os Suplentes.
       const titulares11 = conv18.slice(0, 11).map(x => x.id);
       const suplentes7 = conv18.slice(11, 18).map(x => x.id);
 
@@ -1867,7 +1864,6 @@
           }))
           .filter(it => it.str.trim().length > 0);
 
-        // Ordenar de cima para baixo (Y decrescente no PDF) e da esquerda para a direita (X crescente)
         rawItems.sort((a, b) => {
           if (Math.abs(b.y - a.y) > 4.5) return b.y - a.y;
           return a.x - b.x;
@@ -1893,30 +1889,74 @@
           ln.items.sort((a, b) => a.x - b.x);
           ln.text = ln.items.map(i => i.str).join(" ").replace(/\s+/g, " ").trim();
           allLines.push(ln);
-          fullText += ln.text + "
-";
+          fullText += ln.text + "\n";
         }
       }
 
       return { lines: allLines, fullText };
     }
 
+    function buildPdfUrlCandidates(jObj) {
+      const candidates = [];
+      const add = (u) => {
+        if (u && !candidates.includes(u)) candidates.push(u);
+      };
+
+      const rawPdf = String(jObj.pdf || "").replace(/^\.?\//, "");
+      const fileName = rawPdf.split("/").pop();
+
+      add(`./${rawPdf}`);
+      if (fileName) {
+        add(`./${fileName}`);
+        add(`./pdfs/${fileName}`);
+        add(`./docs/${fileName}`);
+      }
+
+      const { owner, repo, branch } = state.ghConfig;
+      if (owner && repo) {
+        const br = branch || "main";
+        add(`https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(br)}/${rawPdf}`);
+        if (fileName) {
+          add(`https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(br)}/${fileName}`);
+        }
+      }
+      return candidates;
+    }
+
     async function handleFetchJornadaPdf() {
       const jObj = getCurrentJornadaObj();
-      const url = `./${jObj.pdf}?t=${Date.now()}`;
-      setSyncBadge("busy", "A ler PDF...", `A procurar ${jObj.pdf}`);
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const buf = await res.arrayBuffer();
-        const extracted = await extractStructuredPdfData(buf);
-        const parsed = parseLineupFromPdfItems(extracted.lines, extracted.fullText);
-        setSyncBadge("ok", "PDF Lido", `${jObj.pdf} • ${parsed.metodo}`);
-        applyParsedSquadToJornada(parsed);
-      } catch (err) {
-        setSyncBadge("error", "PDF não encontrado", `Sem acesso a ${jObj.pdf}. Usa "Carregar PDF" ou Definições.`);
-        showToast(`Não foi possível ler ${jObj.pdf}. Podes carregar o PDF manualmente.`);
+      const candidates = buildPdfUrlCandidates(jObj);
+      setSyncBadge("busy", "A ler PDF...", `A procurar ${jObj.pdf} no repositório...`);
+
+      let lastErr = null;
+      for (const candidateUrl of candidates) {
+        try {
+          const sep = candidateUrl.includes("?") ? "&" : "?";
+          const res = await fetch(`${candidateUrl}${sep}t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) {
+            lastErr = new Error(`HTTP ${res.status} em ${candidateUrl}`);
+            continue;
+          }
+          const buf = await res.arrayBuffer();
+          const extracted = await extractStructuredPdfData(buf);
+          const parsed = parseLineupFromPdfItems(extracted.lines, extracted.fullText);
+          if (parsed && parsed.convocadosIds && parsed.convocadosIds.length > 0) {
+            const cleanSource = candidateUrl.replace(/^\.\//, "");
+            setSyncBadge("ok", "PDF Lido do Repo", `${cleanSource} • ${parsed.metodo}`);
+            applyParsedSquadToJornada(parsed);
+            return;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
       }
+
+      setSyncBadge(
+        "error",
+        "PDF não encontrado no repo",
+        `Não encontrado em ${jObj.pdf} nem na raiz. Confirma o ficheiro no GitHub.`
+      );
+      if (lastErr) console.warn("Falha ao ler PDF do repositório:", lastErr);
     }
 
     async function fetchLatestFileSha(apiUrl, br, token) {
@@ -2023,6 +2063,10 @@
     document.getElementById("jornadaSelect").addEventListener("change", (e) => {
       state.currentJornada = Number(e.target.value);
       state.selectedPlayerId = null;
+      const jObj = getCurrentJornadaObj();
+      if ((jObj.titularesIds || []).length === 11) {
+        applyStartingElevenToAllCorners(jObj.titularesIds);
+      }
       renderAll();
       handleFetchJornadaPdf();
     });
@@ -2170,8 +2214,7 @@
 
     document.getElementById("btnApplyManualText").addEventListener("click", () => {
       const txt = document.getElementById("manualPdfText").value;
-      const lines = txt.split(/?
-/).map((l, idx) => ({ page: 1, y: 1000 - idx * 10, items: [], text: l }));
+      const lines = txt.split(/\r?\n/).map((l, idx) => ({ page: 1, y: 1000 - idx * 10, items: [], text: l }));
       const parsed = parseLineupFromPdfItems(lines, txt);
       applyParsedSquadToJornada(parsed);
       closeSettingsModal();
@@ -2179,8 +2222,11 @@
 
     inferGithubDefaultsFromLocation();
     renderAll();
-    loadRemoteSetPieces();
-    loadFotosManifestIfPresent();
+    (async function initApp() {
+      await loadRemoteSetPieces();
+      await loadFotosManifestIfPresent();
+      await handleFetchJornadaPdf();
+    })();
   </script>
 </body>
 </html>
