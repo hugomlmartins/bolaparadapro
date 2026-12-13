@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bolas Paradas Pro — Quadro Táctico & Substituições</title>
+  <title>Bolas Paradas Pro — Quadro Táctico</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,11 +14,11 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
           }
         }
       }
-    }
+    };
   </script>
   <style>
     * {
@@ -33,7 +33,6 @@
       overflow-x: hidden;
     }
 
-    /* Padrão de relvado táctico com faixas alternadas */
     .pitch-surface {
       background:
         repeating-linear-gradient(
@@ -60,41 +59,23 @@
       -webkit-user-select: none;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.5);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.5);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.75);
-    }
-
-    /* Peça do jogador no relvado */
     .player-token {
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      transition: transform 140ms ease, box-shadow 140ms ease;
+      transition: transform 120ms ease, box-shadow 120ms ease;
     }
-    .player-token:active {
-      z-index: 35;
-    }
+
     .player-token.dragging {
       z-index: 50;
       transform: translate(-50%, -50%) scale(1.14);
     }
+
     .player-token.drop-target-hover {
       transform: translate(-50%, -50%) scale(1.18);
       filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.95));
     }
 
-    /* Camada isolada para o ghost de arrasto táctil */
     #dragGhostLayer {
       position: fixed;
       inset: 0;
@@ -108,6 +89,7 @@
       70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
       100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
     }
+
     .pulse-swap {
       animation: pulseRing 1.3s infinite;
     }
@@ -115,104 +97,106 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
-  <!-- Camada dedicada e isolada para o ghost de arrasto táctil -->
+  <!-- Camada isolada para o fantasma durante arrasto no banco -->
   <div id="dragGhostLayer" aria-hidden="true"></div>
 
-  <!-- Notificações discretas -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+  <!-- Notificações rápidas -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[110] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
 
   <!-- Cabeçalho Principal -->
   <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Marca & Jogo -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/60 border border-emerald-400/30">
+
+      <!-- Identificação e seletor de jornada -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg border border-emerald-400/30">
           <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <line x1="12" y1="4" x2="12" y2="20" />
             <circle cx="12" cy="12" r="3" />
-            <path d="M2 8h3v8H2" />
-            <path d="M22 8h-3v8h3" />
           </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Bolas Paradas Pro</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Tablet & Touch
-            </span>
+            <select
+              id="roundSelector"
+              onchange="selectRoundFromBar(this.value)"
+              aria-label="Selecionar jornada ativa"
+              class="min-h-[36px] bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-2.5 py-1 text-xs font-bold text-emerald-300"
+            ></select>
           </div>
-          <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+
+          <div class="flex items-center gap-2 text-xs text-slate-400 mt-1">
             <input
               id="matchTitleInput"
               type="text"
-              value="Jornada — Jogo do Fim-de-Semana"
-              aria-label="Nome do jogo ou jornada"
-              class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-emerald-400 focus:outline-none text-slate-300 font-medium px-0.5 py-0 transition-colors max-w-[210px] sm:max-w-xs"
+              value="Jornada 1"
+              aria-label="Nome da jornada ativa"
+              class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-emerald-400 focus:outline-none text-slate-300 font-medium px-0.5 py-0 transition-colors max-w-[200px] sm:max-w-xs"
             />
-            <span id="saveIndicator" class="text-[11px] text-emerald-400/90 hidden sm:inline">• Guardado</span>
+            <span id="saveIndicator" class="text-[11px] text-emerald-400 hidden sm:inline">• Guardado</span>
           </div>
         </div>
       </div>
 
-      <!-- Navegação Principal -->
+      <!-- Navegação entre vistas -->
       <nav class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto justify-between sm:justify-start gap-1">
         <button
           id="tabBoard"
           type="button"
           onclick="switchView('board')"
-          class="min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow"
+          class="min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow"
         >
-          <span>Quadro & Jogo</span>
+          Quadro &amp; Jogo
         </button>
         <button
           id="tabSquad"
           type="button"
           onclick="switchView('squad')"
-          class="min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
+          class="min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
         >
-          <span>Convocados (18)</span>
+          Convocados (18)
         </button>
         <button
           id="tabRoster"
           type="button"
           onclick="switchView('roster')"
-          class="min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
+          class="min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
         >
-          <span>Plantel</span>
+          Plantel
         </button>
       </nav>
 
-      <!-- Ações Rápidas -->
+      <!-- Ações de jornadas, cópia JSON e reposição -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <button
           type="button"
           onclick="openMatchPresetsModal()"
-          class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
+          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
         >
           Jornadas
         </button>
         <button
           type="button"
           onclick="exportJSON()"
-          class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
+          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
         >
           Exportar
         </button>
-        <button
-          type="button"
-          onclick="triggerImportJSON()"
-          class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition"
+        <label
+          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer flex items-center"
         >
-          Importar
-        </button>
-        <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" onchange="importJSON(event)" />
+          <span>Importar</span>
+          <input id="importJsonInput" type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
         <button
           type="button"
           onclick="resetAllData()"
-          class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-800/60 transition"
+          class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-800/60 transition"
         >
-          Repor Tudo
+          Repor
         </button>
       </div>
     </div>
@@ -221,232 +205,169 @@
   <!-- Conteúdo Principal -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4">
 
-    <!-- VISTA 1: QUADRO TÁCTICO & SUBSTITUIÇÕES EM JOGO -->
+    <!-- VISTA 1: QUADRO TÁCTICO + BANCO & SUBSTITUIÇÕES -->
     <section id="viewBoard" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
-      <!-- Coluna Esquerda / Central: Quadro Táctico -->
+      <!-- Coluna Esquerda / Centro: Relvado e Ferramentas -->
       <div class="xl:col-span-8 space-y-3">
 
-        <!-- Seletor de Situação de Bola Parada -->
+        <!-- Seletor de cenários de bola parada -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5" id="scenarioButtonsBar">
-            <button type="button" data-scenario="corner_att_left" onclick="selectScenario('corner_att_left')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Of. Esq.</button>
-            <button type="button" data-scenario="corner_att_right" onclick="selectScenario('corner_att_right')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Of. Dir.</button>
-            <button type="button" data-scenario="corner_def_left" onclick="selectScenario('corner_def_left')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Def. Esq.</button>
-            <button type="button" data-scenario="corner_def_right" onclick="selectScenario('corner_def_right')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Def. Dir.</button>
-            <button type="button" data-scenario="fk_wide_att" onclick="selectScenario('fk_wide_att')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Lat. Of.</button>
-            <button type="button" data-scenario="fk_wide_def" onclick="selectScenario('fk_wide_def')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Lat. Def.</button>
-            <button type="button" data-scenario="fk_central" onclick="selectScenario('fk_central')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Frontal</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-scenario="corner_att_left" onclick="selectScenario('corner_att_left')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Of. Esq.</button>
+            <button type="button" data-scenario="corner_att_right" onclick="selectScenario('corner_att_right')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Of. Dir.</button>
+            <button type="button" data-scenario="corner_def_left" onclick="selectScenario('corner_def_left')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Def. Esq.</button>
+            <button type="button" data-scenario="corner_def_right" onclick="selectScenario('corner_def_right')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Canto Def. Dir.</button>
+            <button type="button" data-scenario="fk_wide_att" onclick="selectScenario('fk_wide_att')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Lat. Of.</button>
+            <button type="button" data-scenario="fk_wide_def" onclick="selectScenario('fk_wide_def')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Lat. Def.</button>
+            <button type="button" data-scenario="fk_central" onclick="selectScenario('fk_central')" class="scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition">Livre Frontal</button>
           </div>
 
-          <!-- Ferramentas do Quadro -->
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button
-              id="btnToggleArrows"
-              type="button"
-              onclick="toggleArrows()"
-              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition"
-            >
-              Setas Base
-            </button>
-            <button
-              id="btnToggleLabels"
-              type="button"
-              onclick="toggleZoneLabels()"
-              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition"
-            >
-              Zonas
-            </button>
-            <button
-              id="btnDrawMode"
-              type="button"
-              onclick="toggleCustomArrowMode()"
-              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition"
-            >
-              + Seta
-            </button>
-            <button
-              type="button"
-              onclick="clearCustomArrows()"
-              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
-            >
-              Limpar Setas
-            </button>
-            <button
-              type="button"
-              onclick="resetCurrentScenarioLayout()"
-              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition"
-            >
-              Repor Esquema
-            </button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnToggleArrows" type="button" onclick="toggleArrows()" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">Setas</button>
+            <button id="btnToggleLabels" type="button" onclick="toggleZoneLabels()" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition">Zonas</button>
+            <button id="btnDrawMode" type="button" onclick="toggleCustomArrowMode()" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">+ Seta</button>
+            <button type="button" onclick="clearCustomArrows()" class="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Limpar Setas</button>
+            <button type="button" onclick="resetCurrentScenarioLayout()" class="min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition">Repor Esquema</button>
           </div>
         </div>
 
-        <!-- Banner de Substituição Ativa por Toque -->
-        <div id="swapHintBanner" class="hidden items-center justify-between gap-3 bg-sky-950/90 border border-sky-400/60 text-sky-100 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-lg">
-          <span>Suplente selecionado: toca num titular no relvado para concluir a substituição.</span>
-          <button type="button" onclick="cancelPendingSub()" class="px-3 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold text-xs shrink-0">
-            Cancelar
-          </button>
-        </div>
-
-        <!-- Relvado Táctico -->
-        <div class="relative w-full aspect-[1000/650] rounded-2xl overflow-hidden pitch-surface border border-emerald-500/30 select-none">
-          <!-- Linhas do Campo (SVG) -->
-          <svg viewBox="0 0 1000 650" class="w-full h-full block pointer-events-none" aria-hidden="true">
+        <!-- Campo / Relvado Táctico -->
+        <div class="relative w-full aspect-[100/65] rounded-2xl overflow-hidden pitch-surface border border-emerald-400/25">
+          <svg viewBox="0 0 1000 650" class="w-full h-full block" aria-label="Relvado táctico">
             <defs>
-              <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 L1.8,4 Z" fill="#facc15" />
+              <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+                <polygon points="0 0, 8 3.5, 0 7" fill="#facc15" />
               </marker>
-              <marker id="customArrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 L1.8,4 Z" fill="#38bdf8" />
-              </marker>
-              <marker id="previewArrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 L1.8,4 Z" fill="#7dd3fc" />
+              <marker id="customArrowHead" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+                <polygon points="0 0, 8 3.5, 0 7" fill="#38bdf8" />
               </marker>
             </defs>
 
-            <!-- Linha exterior e meio-campo -->
+            <!-- Linhas do campo -->
             <rect x="24" y="24" width="952" height="602" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="3" />
-            <line x1="500" y1="24" x2="500" y2="626" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
-            <circle cx="500" cy="325" r="78" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
+            <line x1="500" y1="24" x2="500" y2="626" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" />
+            <circle cx="500" cy="325" r="78" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" />
             <circle cx="500" cy="325" r="4.5" fill="rgba(255,255,255,0.8)" />
 
-            <!-- Grande área esquerda + pequena área + marca de penalty -->
+            <!-- Grande área esquerda -->
             <rect x="24" y="135" width="165" height="380" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
-            <rect x="24" y="227" width="58" height="196" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+            <rect x="24" y="225" width="60" height="200" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
             <circle cx="136" cy="325" r="4" fill="rgba(255,255,255,0.8)" />
-            <path d="M 189 258 A 78 78 0 0 1 189 392" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+            <path d="M 189 258 A 78 78 0 0 1 189 392" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
 
-            <!-- Grande área direita + pequena área + marca de penalty -->
+            <!-- Grande área direita -->
             <rect x="811" y="135" width="165" height="380" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
-            <rect x="918" y="227" width="58" height="196" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+            <rect x="916" y="225" width="60" height="200" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
             <circle cx="864" cy="325" r="4" fill="rgba(255,255,255,0.8)" />
-            <path d="M 811 258 A 78 78 0 0 0 811 392" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.5" />
+            <path d="M 811 258 A 78 78 0 0 0 811 392" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />
 
-            <!-- Arcos de canto -->
-            <path d="M 24 40 A 16 16 0 0 0 40 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" />
-            <path d="M 960 24 A 16 16 0 0 0 976 40" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" />
-            <path d="M 24 610 A 16 16 0 0 1 40 626" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" />
-            <path d="M 960 626 A 16 16 0 0 1 976 610" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" />
-
-            <!-- Camadas de Zonas e Setas -->
+            <!-- Camadas de zonas e setas -->
             <g id="zoneLabelsLayer"></g>
             <g id="defaultArrowsLayer"></g>
             <g id="customArrowsLayer"></g>
-            <line id="previewArrowLine" x1="0" y1="0" x2="0" y2="0" stroke="#7dd3fc" stroke-width="4" stroke-dasharray="6 4" marker-end="url(#previewArrowHead)" class="hidden" />
+            <line id="previewArrowLine" x1="0" y1="0" x2="0" y2="0" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4" marker-end="url(#customArrowHead)" class="hidden" />
           </svg>
 
-          <!-- Bola da Jogada Parada -->
-          <div
-            id="setPieceBall"
-            title="Bola da jogada parada"
-            class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border-2 border-slate-900 shadow-[0_0_14px_rgba(255,255,255,0.9)] flex items-center justify-center z-20"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
-          </div>
+          <!-- Bola do lance -->
+          <div id="setPieceBall" style="left: 2.4%; top: 3.7%;" class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white border-2 border-slate-900 shadow-lg z-20"></div>
 
-          <!-- Jogadores Titulares no Relvado -->
+          <!-- Jogadores titulares no campo -->
           <div id="pitchPlayersLayer" class="absolute inset-0 z-20"></div>
 
-          <!-- Camada de Captura para Desenhar Setas -->
-          <div id="drawCaptureOverlay" class="hidden absolute inset-0 z-40 cursor-crosshair bg-sky-950/10" style="touch-action: none;"></div>
+          <!-- Sobreposição para desenhar seta personalizada -->
+          <div id="drawCaptureOverlay" class="hidden absolute inset-0 z-30 cursor-crosshair bg-sky-950/15"></div>
         </div>
 
-        <!-- Notas Tácticas do Cenário -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
-          <label for="scenarioNoteInput" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5">
-            Indicações Tácticas da Jogada
+        <!-- Nota táctica do cenário -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+          <label for="scenarioNoteInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+            Instrução Táctica do Cenário
           </label>
           <input
             id="scenarioNoteInput"
             type="text"
             oninput="updateScenarioNote(this.value)"
-            placeholder="Escreve aqui as instruções rápidas para os jogadores..."
-            class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-100"
+            placeholder="Escreve a indicação para este lance..."
+            class="w-full min-h-[42px] bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200"
           />
         </div>
       </div>
 
       <!-- Coluna Direita: Banco de Suplentes & Substituições -->
-      <div class="xl:col-span-4 space-y-4">
+      <aside class="xl:col-span-4 space-y-4">
 
-        <!-- Banco de Suplentes (7) -->
+        <!-- Aviso quando um suplente foi selecionado para entrar -->
+        <div id="swapHintBanner" class="hidden items-center justify-between gap-2 bg-sky-950/90 border border-sky-400/60 rounded-2xl px-4 py-3 text-xs font-bold text-sky-100 shadow-lg">
+          <span>Toca no titular no campo que vai sair.</span>
+          <button type="button" onclick="cancelPendingSub()" class="min-h-[36px] px-3 py-1 rounded-lg bg-sky-500 text-slate-950 font-extrabold">Cancelar</button>
+        </div>
+
+        <!-- Banco de Suplentes -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                <span>Banco de Suplentes</span>
-                <span id="benchCountBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">7</span>
-              </h2>
-              <p class="text-[11px] text-slate-400 mt-0.5">Arrasta para cima de um titular no campo ou toca em "Entra".</p>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-extrabold text-white">Suplentes no Banco</h2>
+              <span id="benchCountBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">0</span>
             </div>
-            <button
-              type="button"
-              onclick="resetToInitialEleven()"
-              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition shrink-0"
-            >
-              Repor 11 Inicial
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="resetToInitialEleven()" class="min-h-[38px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+                11 Inicial
+              </button>
+            </div>
           </div>
 
-          <div id="benchList" class="touch-scroll-y space-y-2 max-h-[430px] overflow-y-auto pr-0.5"></div>
+          <p class="text-[11px] text-slate-400 mb-3">
+            Arrasta um suplente para cima de um titular no campo ou toca em <strong>Entra</strong> e depois no titular.
+          </p>
+
+          <div id="benchList" class="space-y-2 max-h-[420px] overflow-y-auto touch-scroll-y pr-1"></div>
         </div>
 
         <!-- Histórico de Substituições -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-300">
-              Substituições do Jogo
-            </h3>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-extrabold text-white">Substituições do Jogo</h2>
             <button
               id="btnUndoSub"
               type="button"
               onclick="undoLastSub()"
               disabled
-              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-amber-300 border border-slate-700 transition"
+              class="min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-300 border border-slate-700"
             >
               Anular Última
             </button>
           </div>
-          <div id="subHistoryList" class="touch-scroll-y space-y-1.5 max-h-[200px] overflow-y-auto text-xs"></div>
+          <div id="subHistoryList" class="space-y-1.5 text-xs"></div>
         </div>
-      </div>
+      </aside>
     </section>
 
     <!-- VISTA 2: CONVOCATÓRIA (11 TITULARES + 7 SUPLENTES) -->
     <section id="viewSquad" class="hidden space-y-4">
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-white">Convocatória do Fim-de-Semana</h2>
-          <p class="text-xs text-slate-400">Define os 11 titulares e os 7 suplentes a partir do plantel.</p>
+        <div class="flex items-center gap-3 flex-wrap">
+          <span id="startersCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Titulares: 0 / 11</span>
+          <span id="subsCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30">Suplentes: 0 / 7</span>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="startersCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Titulares: 11 / 11</span>
-          <span id="subsCounter" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500/15 text-sky-300 border border-sky-500/30">Suplentes: 7 / 7</span>
-          <button
-            type="button"
-            onclick="autoFillMatchday()"
-            class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition"
-          >
-            Preencher 11 + 7
-          </button>
-        </div>
+        <button type="button" onclick="autoFillMatchday()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+          Preencher 11 + 7 Automaticamente
+        </button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4">
-          <h3 class="text-sm font-extrabold text-emerald-300 mb-3">11 Titulares</h3>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+          <h2 class="text-sm font-extrabold text-emerald-300 mb-3">11 Titulares</h2>
           <div id="matchdayStartersList" class="space-y-2"></div>
         </div>
 
-        <div class="bg-slate-900/90 border border-sky-500/30 rounded-2xl p-4">
-          <h3 class="text-sm font-extrabold text-sky-300 mb-3">7 Suplentes</h3>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+          <h2 class="text-sm font-extrabold text-sky-300 mb-3">7 Suplentes</h2>
           <div id="matchdaySubsList" class="space-y-2"></div>
         </div>
 
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-          <h3 class="text-sm font-extrabold text-slate-300 mb-3">Restantes no Plantel</h3>
+          <h2 class="text-sm font-extrabold text-slate-300 mb-3">Restantes no Plantel</h2>
           <div id="matchdayUnselectedList" class="space-y-2"></div>
         </div>
       </div>
@@ -454,16 +375,12 @@
 
     <!-- VISTA 3: PLANTEL COMPLETO -->
     <section id="viewRoster" class="hidden space-y-4">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3">
         <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-white">Plantel da Equipa</h2>
-          <p class="text-xs text-slate-400">Gere jogadores, números, posições, caricas e fotos em <code class="text-emerald-300">./fotos/&lt;id&gt;.jpg</code>.</p>
+          <h2 class="text-base font-extrabold text-white">Plantel da Equipa</h2>
+          <p class="text-xs text-slate-400">As fotos em <code class="text-emerald-300">./fotos/&lt;nome&gt;.jpg</code> (ex.: <code class="text-emerald-300">./fotos/António.jpg</code>) carregam automaticamente.</p>
         </div>
-        <button
-          type="button"
-          onclick="openPlayerModal(null)"
-          class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition"
-        >
+        <button type="button" onclick="openPlayerModal(null)" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
           + Novo Jogador
         </button>
       </div>
@@ -472,81 +389,57 @@
     </section>
   </main>
 
-  <!-- MODAL: FUNÇÃO / POSIÇÃO DO JOGADOR NO ESQUEMA -->
+  <!-- MODAL: FUNÇÃO DO JOGADOR NO CENÁRIO -->
   <div id="roleModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div>
-        <p id="roleModalScenarioLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400"></p>
-        <h3 id="roleModalPlayerName" class="text-lg font-extrabold text-white mt-0.5">Jogador</h3>
+        <div id="roleModalScenarioLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400"></div>
+        <h3 id="roleModalPlayerName" class="text-lg font-extrabold text-white mt-0.5"></h3>
       </div>
 
       <div>
-        <label for="roleAssignmentInput" class="block text-xs font-bold text-slate-300 mb-1.5">Função / Zona neste lance</label>
-        <input
-          id="roleAssignmentInput"
-          type="text"
-          placeholder="Ex.: 1.º Poste, Homem a Homem, Entrada Área..."
-          class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white"
-        />
+        <label for="roleAssignmentInput" class="block text-xs font-bold text-slate-300 mb-1.5">Função / Posição neste lance</label>
+        <input id="roleAssignmentInput" type="text" class="w-full min-h-[44px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
       </div>
 
       <div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="setQuickRole('1.º Poste')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">1.º Poste</button>
-        <button type="button" onclick="setQuickRole('2.º Poste')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">2.º Poste</button>
-        <button type="button" onclick="setQuickRole('Zona Central')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Zona Central</button>
-        <button type="button" onclick="setQuickRole('Homem a Homem')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Homem a Homem</button>
-        <button type="button" onclick="setQuickRole('Entrada Área')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Entrada Área</button>
-        <button type="button" onclick="setQuickRole('Cobertura')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Cobertura</button>
+        <button type="button" onclick="setQuickRole('1.º Poste')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">1.º Poste</button>
+        <button type="button" onclick="setQuickRole('2.º Poste')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">2.º Poste</button>
+        <button type="button" onclick="setQuickRole('Entrada Área')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Entrada Área</button>
+        <button type="button" onclick="setQuickRole('Cobertura')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Cobertura</button>
+        <button type="button" onclick="setQuickRole('')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300">Limpar</button>
       </div>
 
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button type="button" onclick="closeRoleModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancelar</button>
-        <button type="button" onclick="saveRoleAssignment()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar Função</button>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeRoleModal()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Fechar</button>
+        <button type="button" onclick="saveRoleAssignment()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: CRIAR / EDITAR JOGADOR -->
   <div id="playerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <form onsubmit="savePlayerFromModal(event)" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+    <form onsubmit="savePlayerFromModal(event)" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 id="playerModalTitle" class="text-lg font-extrabold text-white">Editar Jogador</h3>
-        <button type="button" onclick="closePlayerModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+        <h3 id="playerModalTitle" class="text-lg font-extrabold text-white">Jogador</h3>
+        <div id="playerModalAvatarPreview" class="w-12 h-12 rounded-full overflow-hidden border border-white/20"></div>
       </div>
 
       <input id="editPlayerId" type="hidden" />
 
-      <div class="flex items-center gap-4">
-        <div id="playerModalAvatarPreview" class="w-16 h-16 rounded-full overflow-hidden border-2 border-white/30 shrink-0 flex items-center justify-center bg-slate-800"></div>
-        <div class="space-y-2 flex-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">
-              Carregar Foto
-              <input type="file" accept="image/*" class="hidden" onchange="handlePlayerPhotoUpload(event)" />
-            </label>
-            <button type="button" onclick="clearPlayerPhoto()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">
-              Usar Carica
-            </button>
-          </div>
-          <p class="text-[11px] text-slate-400">Se não carregares foto manual, procura automaticamente em <code class="text-slate-300">./fotos/&lt;id&gt;.jpg</code>.</p>
-        </div>
+      <div>
+        <label for="playerNameInput" class="block text-xs font-bold text-slate-300 mb-1">Nome</label>
+        <input id="playerNameInput" type="text" required class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="sm:col-span-2">
-          <label for="playerNameInput" class="block text-xs font-bold text-slate-300 mb-1">Nome</label>
-          <input id="playerNameInput" type="text" required class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
-        </div>
+      <div class="grid grid-cols-3 gap-2">
         <div>
-          <label for="playerNumberInput" class="block text-xs font-bold text-slate-300 mb-1">Camisola</label>
-          <input id="playerNumberInput" type="number" min="1" max="99" required class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
+          <label for="playerNumberInput" class="block text-xs font-bold text-slate-300 mb-1">N.º</label>
+          <input id="playerNumberInput" type="number" min="1" max="99" required class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-sm text-white" />
         </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label for="playerPosInput" class="block text-xs font-bold text-slate-300 mb-1">Posição</label>
-          <select id="playerPosInput" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white">
+          <select id="playerPosInput" class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-2 py-2 text-sm text-white">
             <option value="GR">GR</option>
             <option value="DC">DC</option>
             <option value="LD">LD</option>
@@ -559,59 +452,65 @@
           </select>
         </div>
         <div>
-          <label for="playerStyleInput" class="block text-xs font-bold text-slate-300 mb-1">Estilo de Carica</label>
-          <select id="playerStyleInput" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-white">
+          <label for="playerStyleInput" class="block text-xs font-bold text-slate-300 mb-1">Caricatura</label>
+          <select id="playerStyleInput" class="w-full min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-2 py-2 text-sm text-white">
             <option value="classic">Clássico</option>
             <option value="curly">Caracóis</option>
-            <option value="buzz">Curto / Rapado</option>
+            <option value="buzz">Curto</option>
             <option value="ponytail">Apanhado</option>
-            <option value="cap">Fita / Faixa</option>
+            <option value="cap">Fita/Boné</option>
           </select>
         </div>
       </div>
 
       <div>
-        <span class="block text-xs font-bold text-slate-300 mb-1.5">Cor da Peça</span>
-        <div id="colorPalette" class="flex flex-wrap items-center gap-2"></div>
+        <span class="block text-xs font-bold text-slate-300 mb-1.5">Cor do Peão</span>
+        <div id="colorPalette" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <div class="flex items-center justify-between pt-2">
-        <button id="deletePlayerBtn" type="button" onclick="deleteCurrentModalPlayer()" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-800">
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <label class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+          <span>Foto Local</span>
+          <input type="file" accept="image/*" onchange="handlePlayerPhotoUpload(event)" class="hidden" />
+        </label>
+        <button type="button" onclick="clearPlayerPhoto()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">
+          Usar ./fotos ou Caricatura
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button id="deletePlayerBtn" type="button" onclick="deleteCurrentModalPlayer()" class="hidden min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-rose-950 hover:bg-rose-900 text-rose-200">
           Eliminar
         </button>
         <div class="flex items-center gap-2 ml-auto">
-          <button type="button" onclick="closePlayerModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar</button>
+          <button type="button" onclick="closePlayerModal()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancelar</button>
+          <button type="submit" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar</button>
         </div>
       </div>
     </form>
   </div>
 
-  <!-- MODAL: JORNADAS GUARDADAS -->
+  <!-- MODAL: JORNADAS / JOGOS -->
   <div id="presetsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-white">Jornadas / Jogos Guardados</h3>
-        <button type="button" onclick="closeMatchPresetsModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+        <h3 class="text-lg font-extrabold text-white">Jornadas e Jogos</h3>
+        <button type="button" onclick="closeMatchPresetsModal()" class="min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">Fechar</button>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex gap-2">
         <input
           id="newPresetNameInput"
           type="text"
-          placeholder="Nome da jornada ou adversário..."
-          class="flex-1 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white"
+          placeholder="Ex.: J35 • Jogo Extra"
+          class="flex-1 min-h-[42px] bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm text-white"
         />
-        <button
-          type="button"
-          onclick="saveCurrentMatchAsPreset()"
-          class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0"
-        >
-          Guardar Atual
+        <button type="button" onclick="saveCurrentMatchAsPreset()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0">
+          + Criar Jornada
         </button>
       </div>
 
-      <div id="savedPresetsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      <div id="savedPresetsList" class="space-y-2 max-h-72 overflow-y-auto touch-scroll-y"></div>
     </div>
   </div>
 
@@ -626,7 +525,7 @@
       { name: 'Vermelho', hex: '#dc2626' },
       { name: 'Roxo', hex: '#7c3aed' },
       { name: 'Teal', hex: '#0d9488' },
-      { name: 'Ardósia', hex: '#475569' }
+      { name: 'Cinza Ardósia', hex: '#475569' }
     ];
 
     const SCENARIOS = {
@@ -634,12 +533,12 @@
         id: 'corner_att_left',
         label: 'Canto Ofensivo (Esquerdo)',
         ball: { x: 2.4, y: 3.7 },
-        note: 'Cobrança direcionada para as zonas da área; atenção às coberturas.',
+        note: 'Cobrança ao 1.º/2.º poste com ocupação da entrada da área e cobertura atrás.',
         zones: [
-          { x: 11, y: 32, text: '1.º Poste' },
-          { x: 14, y: 50, text: 'Zona Central' },
-          { x: 12, y: 76, text: '2.º Poste' },
-          { x: 25, y: 42, text: 'Entrada Área' }
+          { x: 11, y: 32, text: 'Zona 1' },
+          { x: 14, y: 50, text: 'Zona 2' },
+          { x: 12, y: 76, text: 'Zona 3' },
+          { x: 25, y: 42, text: 'Zona 5' }
         ],
         defaultArrows: [
           { x1: 3.5, y1: 5, x2: 11, y2: 34 },
@@ -648,15 +547,15 @@
         ],
         slots: [
           { x: 4.5, y: 7.5, role: 'Cobrador' },
-          { x: 11.5, y: 36, role: '1.º Poste' },
-          { x: 13.5, y: 49, role: 'Ataque Bola' },
-          { x: 11.5, y: 74, role: '2.º Poste' },
-          { x: 18, y: 24, role: 'Curtas / Apoio' },
-          { x: 24.5, y: 37, role: 'Entrada Área' },
+          { x: 11.5, y: 36, role: 'Zona 1' },
+          { x: 13.5, y: 49, role: 'Zona 2' },
+          { x: 11.5, y: 74, role: 'Zona 3' },
+          { x: 18, y: 24, role: 'Apoio Curto' },
+          { x: 24.5, y: 37, role: 'Zona 5' },
           { x: 25.5, y: 55, role: '2.ª Bola' },
-          { x: 17, y: 63, role: 'Bloco / Cortina' },
+          { x: 17, y: 63, role: 'Bloco' },
           { x: 37, y: 32, role: 'Equilíbrio' },
-          { x: 44, y: 54, role: 'Cobertura' },
+          { x: 44, y: 54, role: 'Zona 6' },
           { x: 6, y: 50, role: 'GR' }
         ]
       },
@@ -664,12 +563,12 @@
         id: 'corner_att_right',
         label: 'Canto Ofensivo (Direito)',
         ball: { x: 97.6, y: 3.7 },
-        note: 'Ataque às zonas da área e vigilância nas costas.',
+        note: 'Ataque às zonas da área pelo lado direito e vigilância da entrada da área.',
         zones: [
-          { x: 89, y: 32, text: '1.º Poste' },
-          { x: 86, y: 50, text: 'Zona Central' },
-          { x: 88, y: 76, text: '2.º Poste' },
-          { x: 75, y: 42, text: 'Entrada Área' }
+          { x: 89, y: 32, text: 'Zona 1' },
+          { x: 86, y: 50, text: 'Zona 2' },
+          { x: 88, y: 76, text: 'Zona 3' },
+          { x: 75, y: 42, text: 'Zona 5' }
         ],
         defaultArrows: [
           { x1: 96.5, y1: 5, x2: 89, y2: 34 },
@@ -678,15 +577,15 @@
         ],
         slots: [
           { x: 95.5, y: 7.5, role: 'Cobrador' },
-          { x: 88.5, y: 36, role: '1.º Poste' },
-          { x: 86.5, y: 49, role: 'Ataque Bola' },
-          { x: 88.5, y: 74, role: '2.º Poste' },
-          { x: 82, y: 24, role: 'Curtas / Apoio' },
-          { x: 75.5, y: 37, role: 'Entrada Área' },
+          { x: 88.5, y: 36, role: 'Zona 1' },
+          { x: 86.5, y: 49, role: 'Zona 2' },
+          { x: 88.5, y: 74, role: 'Zona 3' },
+          { x: 82, y: 24, role: 'Apoio Curto' },
+          { x: 75.5, y: 37, role: 'Zona 5' },
           { x: 74.5, y: 55, role: '2.ª Bola' },
-          { x: 83, y: 63, role: 'Bloco / Cortina' },
+          { x: 83, y: 63, role: 'Bloco' },
           { x: 63, y: 32, role: 'Equilíbrio' },
-          { x: 56, y: 54, role: 'Cobertura' },
+          { x: 56, y: 54, role: 'Zona 6' },
           { x: 94, y: 50, role: 'GR' }
         ]
       },
@@ -694,11 +593,11 @@
         id: 'corner_def_left',
         label: 'Canto Defensivo (Esquerdo)',
         ball: { x: 2.4, y: 3.7 },
-        note: 'Organização defensiva e saída rápida.',
+        note: 'Marcação HxH e proteção das zonas junto à baliza com saída rápida.',
         zones: [
-          { x: 10, y: 39, text: '1.º Poste' },
-          { x: 11, y: 50, text: 'Centro' },
-          { x: 10, y: 61, text: '2.º Poste' },
+          { x: 10, y: 39, text: 'Zona 1' },
+          { x: 11, y: 50, text: 'Zona 2' },
+          { x: 10, y: 61, text: 'Zona 3' },
           { x: 26, y: 25, text: 'Saída' }
         ],
         defaultArrows: [
@@ -707,27 +606,27 @@
         ],
         slots: [
           { x: 4.5, y: 50, role: 'GR' },
-          { x: 9.5, y: 38, role: '1.º Poste' },
-          { x: 11.5, y: 46, role: 'Zonal Curta' },
-          { x: 11.5, y: 54, role: 'Zonal Centro' },
-          { x: 10, y: 63, role: '2.º Poste' },
-          { x: 15, y: 31, role: 'Homem a Homem' },
-          { x: 16.5, y: 50, role: 'Homem a Homem' },
-          { x: 15.5, y: 71, role: 'Homem a Homem' },
-          { x: 22, y: 41, role: 'Entrada Área' },
-          { x: 26, y: 20, role: 'Saída Rápida' },
-          { x: 29, y: 62, role: '2.ª Bola' }
+          { x: 9.5, y: 38, role: 'Zona 1' },
+          { x: 11.5, y: 46, role: 'Zona 2' },
+          { x: 11.5, y: 54, role: 'HxH' },
+          { x: 10, y: 63, role: 'Zona 3' },
+          { x: 15, y: 31, role: 'HxH' },
+          { x: 16.5, y: 50, role: 'HxH' },
+          { x: 15.5, y: 71, role: 'HxH' },
+          { x: 22, y: 41, role: 'Zona 5' },
+          { x: 26, y: 20, role: 'Saída' },
+          { x: 29, y: 62, role: 'Zona 6' }
         ]
       },
       corner_def_right: {
         id: 'corner_def_right',
         label: 'Canto Defensivo (Direito)',
         ball: { x: 97.6, y: 3.7 },
-        note: 'Fechar espaços na área e preparar transição.',
+        note: 'Fechar zonas da baliza pelo lado direito e preparar transição.',
         zones: [
-          { x: 90, y: 39, text: '1.º Poste' },
-          { x: 89, y: 50, text: 'Centro' },
-          { x: 90, y: 61, text: '2.º Poste' },
+          { x: 90, y: 39, text: 'Zona 1' },
+          { x: 89, y: 50, text: 'Zona 2' },
+          { x: 90, y: 61, text: 'Zona 3' },
           { x: 74, y: 25, text: 'Saída' }
         ],
         defaultArrows: [
@@ -736,27 +635,27 @@
         ],
         slots: [
           { x: 95.5, y: 50, role: 'GR' },
-          { x: 90.5, y: 38, role: '1.º Poste' },
-          { x: 88.5, y: 46, role: 'Zonal Curta' },
-          { x: 88.5, y: 54, role: 'Zonal Centro' },
-          { x: 90, y: 63, role: '2.º Poste' },
-          { x: 85, y: 31, role: 'Homem a Homem' },
-          { x: 83.5, y: 50, role: 'Homem a Homem' },
-          { x: 84.5, y: 71, role: 'Homem a Homem' },
-          { x: 78, y: 41, role: 'Entrada Área' },
-          { x: 74, y: 20, role: 'Saída Rápida' },
-          { x: 71, y: 62, role: '2.ª Bola' }
+          { x: 90.5, y: 38, role: 'Zona 1' },
+          { x: 88.5, y: 46, role: 'Zona 2' },
+          { x: 88.5, y: 54, role: 'HxH' },
+          { x: 90, y: 63, role: 'Zona 3' },
+          { x: 85, y: 31, role: 'HxH' },
+          { x: 83.5, y: 50, role: 'HxH' },
+          { x: 84.5, y: 71, role: 'HxH' },
+          { x: 78, y: 41, role: 'Zona 5' },
+          { x: 74, y: 20, role: 'Saída' },
+          { x: 71, y: 62, role: 'Zona 6' }
         ]
       },
       fk_wide_att: {
         id: 'fk_wide_att',
         label: 'Livre Lateral Ofensivo',
         ball: { x: 25, y: 14 },
-        note: 'Ataque às zonas da área e vigilância atrás.',
+        note: 'Ataque em diagonal às zonas da área e vigilância da 2.ª bola.',
         zones: [
-          { x: 11, y: 36, text: '1.º Poste' },
-          { x: 13, y: 55, text: 'Zona Central' },
-          { x: 22, y: 22, text: 'Apoio' }
+          { x: 11, y: 36, text: 'Zona 1' },
+          { x: 13, y: 55, text: 'Zona 2' },
+          { x: 22, y: 22, text: 'Linha' }
         ],
         defaultArrows: [
           { x1: 25, y1: 14, x2: 12, y2: 48 },
@@ -764,15 +663,15 @@
         ],
         slots: [
           { x: 25, y: 14, role: 'Cobrador' },
-          { x: 22, y: 24, role: 'Apoio Curto' },
-          { x: 12, y: 36, role: '1.º Poste' },
-          { x: 14, y: 48, role: 'Ataque Central' },
-          { x: 12, y: 64, role: '2.º Poste' },
-          { x: 20, y: 34, role: 'Movimento' },
-          { x: 21, y: 56, role: '2.ª Bola' },
-          { x: 29, y: 44, role: 'Entrada Área' },
-          { x: 38, y: 28, role: 'Cobertura Esq.' },
-          { x: 42, y: 58, role: 'Cobertura Dir.' },
+          { x: 22, y: 24, role: 'Apoio' },
+          { x: 12, y: 36, role: 'Zona 1' },
+          { x: 14, y: 48, role: 'Zona 2' },
+          { x: 12, y: 64, role: 'Zona 3' },
+          { x: 20, y: 34, role: 'Diagonal' },
+          { x: 21, y: 56, role: 'Zona 5' },
+          { x: 29, y: 44, role: '2.ª Bola' },
+          { x: 38, y: 28, role: 'Equilíbrio' },
+          { x: 42, y: 58, role: 'Zona 6' },
           { x: 6, y: 50, role: 'GR' }
         ]
       },
@@ -780,10 +679,10 @@
         id: 'fk_wide_def',
         label: 'Livre Lateral Defensivo',
         ball: { x: 25, y: 14 },
-        note: 'Alinhamento defensivo e vigilância do 2.º poste.',
+        note: 'Alinhamento defensivo e proteção do 2.º poste.',
         zones: [
           { x: 16, y: 38, text: 'Linha Def.' },
-          { x: 11, y: 65, text: '2.º Poste' },
+          { x: 11, y: 65, text: 'Zona 3' },
           { x: 36, y: 22, text: 'Saída' }
         ],
         defaultArrows: [
@@ -794,23 +693,23 @@
           { x: 15, y: 34, role: 'Marcação' },
           { x: 16, y: 44, role: 'Central 1.º' },
           { x: 16, y: 54, role: 'Central 2.º' },
-          { x: 13, y: 66, role: '2.º Poste' },
-          { x: 21, y: 28, role: 'Pressão Bola' },
+          { x: 13, y: 66, role: 'Zona 3' },
+          { x: 21, y: 28, role: 'Pressão' },
           { x: 22, y: 39, role: 'Marcação' },
-          { x: 22, y: 59, role: '2.ª Bola Def.' },
-          { x: 30, y: 48, role: 'Meio Campo' },
-          { x: 36, y: 20, role: 'Saída Rápida' },
+          { x: 22, y: 59, role: 'Zona 5' },
+          { x: 30, y: 48, role: 'Zona 6' },
+          { x: 36, y: 20, role: 'Saída' },
           { x: 38, y: 75, role: 'Apoio' }
         ]
       },
       fk_central: {
         id: 'fk_central',
-        label: 'Livre Frontal',
+        label: 'Livre Frontal / Perigoso',
         ball: { x: 23.5, y: 50 },
-        note: 'Remate ou combinação com atenção ao ressalto.',
+        note: 'Remate direto ou combinação curta com atenção às zonas de ressalto.',
         zones: [
           { x: 14, y: 50, text: 'Área' },
-          { x: 28, y: 42, text: 'Ressalto' }
+          { x: 28, y: 42, text: 'Zona 5' }
         ],
         defaultArrows: [
           { x1: 23.5, y1: 50, x2: 9, y2: 46 },
@@ -819,44 +718,77 @@
         slots: [
           { x: 23.5, y: 50, role: 'Cobrador' },
           { x: 20, y: 38, role: '2.º Cobrador' },
-          { x: 12, y: 36, role: '1.º Poste' },
-          { x: 13, y: 56, role: '2.º Poste' },
-          { x: 16, y: 24, role: 'Apoio Lateral' },
-          { x: 16, y: 76, role: 'Apoio Lateral' },
-          { x: 29, y: 40, role: 'Entrada Área' },
+          { x: 12, y: 36, role: 'Zona 1' },
+          { x: 13, y: 56, role: 'Zona 3' },
+          { x: 16, y: 24, role: 'Apoio Esq.' },
+          { x: 16, y: 76, role: 'Apoio Dir.' },
+          { x: 29, y: 40, role: 'Zona 5' },
           { x: 29, y: 58, role: '2.ª Bola' },
           { x: 40, y: 34, role: 'Equilíbrio' },
-          { x: 44, y: 56, role: 'Cobertura' },
+          { x: 44, y: 56, role: 'Zona 6' },
           { x: 6, y: 50, role: 'GR' }
         ]
       }
     };
 
     const DEFAULT_ROSTER = [
-      { id: 'p1', name: 'Jogador 1', number: 1, pos: 'GR', style: 'buzz', color: '#d97706', photo: '' },
-      { id: 'p2', name: 'Jogador 2', number: 2, pos: 'LD', style: 'buzz', color: '#0284c7', photo: '' },
-      { id: 'p3', name: 'Jogador 3', number: 3, pos: 'LE', style: 'curly', color: '#0284c7', photo: '' },
-      { id: 'p4', name: 'Jogador 4', number: 4, pos: 'DC', style: 'classic', color: '#059669', photo: '' },
-      { id: 'p5', name: 'Jogador 5', number: 5, pos: 'DC', style: 'classic', color: '#059669', photo: '' },
-      { id: 'p6', name: 'Jogador 6', number: 6, pos: 'MDC', style: 'curly', color: '#4f46e5', photo: '' },
-      { id: 'p7', name: 'Jogador 7', number: 7, pos: 'EXT', style: 'buzz', color: '#0d9488', photo: '' },
-      { id: 'p8', name: 'Jogador 8', number: 8, pos: 'MC', style: 'buzz', color: '#4f46e5', photo: '' },
-      { id: 'p9', name: 'Jogador 9', number: 9, pos: 'PL', style: 'classic', color: '#dc2626', photo: '' },
-      { id: 'p10', name: 'Jogador 10', number: 10, pos: 'MO', style: 'classic', color: '#7c3aed', photo: '' },
-      { id: 'p11', name: 'Jogador 11', number: 11, pos: 'EXT', style: 'curly', color: '#0d9488', photo: '' },
-      { id: 'p12', name: 'Suplente 12', number: 12, pos: 'GR', style: 'classic', color: '#d97706', photo: '' },
-      { id: 'p13', name: 'Suplente 13', number: 13, pos: 'DC', style: 'buzz', color: '#059669', photo: '' },
-      { id: 'p14', name: 'Suplente 14', number: 14, pos: 'MC', style: 'curly', color: '#4f46e5', photo: '' },
-      { id: 'p15', name: 'Suplente 15', number: 15, pos: 'MO', style: 'classic', color: '#7c3aed', photo: '' },
-      { id: 'p16', name: 'Suplente 16', number: 16, pos: 'EXT', style: 'buzz', color: '#0d9488', photo: '' },
-      { id: 'p17', name: 'Suplente 17', number: 17, pos: 'LD', style: 'classic', color: '#0284c7', photo: '' },
-      { id: 'p18', name: 'Suplente 18', number: 18, pos: 'PL', style: 'classic', color: '#dc2626', photo: '' }
+      { id: 'p1', name: 'António', number: 1, pos: 'GR', style: 'buzz', color: '#d97706', photo: '', photoFile: 'António.jpg' },
+      { id: 'p2', name: 'Braz', number: 2, pos: 'LD', style: 'buzz', color: '#0284c7', photo: '', photoFile: 'Braz.jpg' },
+      { id: 'p3', name: 'Bráulio', number: 3, pos: 'LE', style: 'curly', color: '#0284c7', photo: '', photoFile: 'Bráulio.jpg' },
+      { id: 'p4', name: 'Diogo', number: 4, pos: 'DC', style: 'classic', color: '#059669', photo: '', photoFile: 'Diogo.jpg' },
+      { id: 'p5', name: 'Duarte', number: 5, pos: 'DC', style: 'classic', color: '#059669', photo: '', photoFile: 'Duarte.jpg' },
+      { id: 'p6', name: 'Kerem', number: 6, pos: 'MDC', style: 'curly', color: '#4f46e5', photo: '', photoFile: 'Kerem.jpg' },
+      { id: 'p7', name: 'Melo', number: 7, pos: 'EXT', style: 'buzz', color: '#0d9488', photo: '', photoFile: 'Melo.jpg' },
+      { id: 'p8', name: 'Miguel', number: 8, pos: 'MC', style: 'buzz', color: '#4f46e5', photo: '', photoFile: 'Miguel.jpg' },
+      { id: 'p9', name: 'Paredes', number: 9, pos: 'PL', style: 'classic', color: '#dc2626', photo: '', photoFile: 'Paredes.jpg' },
+      { id: 'p10', name: 'Parracho', number: 10, pos: 'MO', style: 'classic', color: '#7c3aed', photo: '', photoFile: 'Parracho.jpg' },
+      { id: 'p11', name: 'Passarinho', number: 11, pos: 'EXT', style: 'curly', color: '#0d9488', photo: '', photoFile: 'Passarinho.jpg' },
+      { id: 'p12', name: 'Pires', number: 12, pos: 'GR', style: 'classic', color: '#d97706', photo: '', photoFile: 'Pires.jpg' },
+      { id: 'p13', name: 'Rebocho', number: 13, pos: 'DC', style: 'buzz', color: '#059669', photo: '', photoFile: 'Rebocho.jpg' },
+      { id: 'p14', name: 'Rodrigo', number: 14, pos: 'MC', style: 'curly', color: '#4f46e5', photo: '', photoFile: 'Rodrigo.jpg' },
+      { id: 'p15', name: 'Ruan', number: 15, pos: 'MO', style: 'classic', color: '#7c3aed', photo: '', photoFile: 'Ruan.jpg' },
+      { id: 'p16', name: 'Ruben', number: 16, pos: 'EXT', style: 'buzz', color: '#0d9488', photo: '', photoFile: 'Ruben.jpg' },
+      { id: 'p17', name: 'Rui', number: 17, pos: 'LD', style: 'classic', color: '#0284c7', photo: '', photoFile: 'Rui.jpg' },
+      { id: 'p18', name: 'Samir', number: 18, pos: 'PL', style: 'classic', color: '#dc2626', photo: '', photoFile: 'Samir.jpg' },
+      { id: 'p19', name: 'Santi', number: 19, pos: 'DC', style: 'curly', color: '#475569', photo: '', photoFile: 'Santi.jpg' },
+      { id: 'p20', name: 'Saramago', number: 20, pos: 'MC', style: 'buzz', color: '#475569', photo: '', photoFile: 'Saramago.jpg' },
+      { id: 'p21', name: 'Silvestre', number: 21, pos: 'DC', style: 'classic', color: '#059669', photo: '', photoFile: 'Silvestre.jpg' },
+      { id: 'p22', name: 'Sénica', number: 22, pos: 'MC', style: 'buzz', color: '#4f46e5', photo: '', photoFile: 'Sénica.jpg' },
+      { id: 'p23', name: 'Teixeira', number: 23, pos: 'EXT', style: 'curly', color: '#0d9488', photo: '', photoFile: 'Teixeira.jpg' },
+      { id: 'p24', name: 'Trindade', number: 24, pos: 'LD', style: 'classic', color: '#0284c7', photo: '', photoFile: 'Trindade.jpg' },
+      { id: 'p25', name: 'Vale', number: 25, pos: 'PL', style: 'buzz', color: '#dc2626', photo: '', photoFile: 'Vale.jpg' }
     ];
 
-    function buildInitialState() {
-      const starterIds = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11'];
-      const subIds = ['p12','p13','p14','p15','p16','p17','p18'];
+    const UPCOMING_FIXTURES = [
+      { id: 'round_j11', title: 'J11 • 2026-12-13 • (C) Ponte Frielas' },
+      { id: 'round_j12', title: 'J12 • 2026-12-20 • (F) At. Malveira' },
+      { id: 'round_j13', title: 'J13 • 2027-01-10 • (C) Ponterrolense' },
+      { id: 'round_j14', title: 'J14 • 2027-01-17 • (F) Sp. Lourel' },
+      { id: 'round_j16', title: 'J16 • 2027-01-31 • (F) Carregado' },
+      { id: 'round_j17', title: 'J17 • 2027-02-07 • (C) Venda do Pinheiro' },
+      { id: 'round_j18', title: 'J18 • 2027-02-14 • (F) Sacavenense B' },
+      { id: 'round_j19', title: 'J19 • 2027-02-21 • (C) Santa Iria' },
+      { id: 'round_j20', title: 'J20 • 2027-02-28 • (F) Vila Verde' },
+      { id: 'round_j21', title: 'J21 • 2027-03-07 • (C) 1º Dezembro B' },
+      { id: 'round_j22', title: 'J22 • 2027-03-14 • (F) GS Loures' },
+      { id: 'round_j23', title: 'J23 • 2027-03-21 • (C) Águias de Camarate' },
+      { id: 'round_j24', title: 'J24 • 2027-03-26 • (F) Casalinhense' },
+      { id: 'round_j25', title: 'J25 • 2027-04-04 • (C) Colégio Pedro Arrupe' },
+      { id: 'round_j26', title: 'J26 • 2027-04-11 • (F) At. Tojal' },
+      { id: 'round_j27', title: 'J27 • 2027-04-18 • (C) CD Mafra B' },
+      { id: 'round_j28', title: 'J28 • 2027-04-25 • (F) Ponte Frielas' },
+      { id: 'round_j29', title: 'J29 • 2027-05-02 • (C) At. Malveira' },
+      { id: 'round_j30', title: 'J30 • 2027-05-09 • (F) Ponterrolense' },
+      { id: 'round_j31', title: 'J31 • 2027-05-16 • (C) Sp. Lourel' },
+      { id: 'round_j33', title: 'J33 • 2027-05-27 • (C) Carregado' },
+      { id: 'round_j34', title: 'J34 • 2027-05-30 • (F) Venda do Pinheiro' }
+    ];
 
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function buildDefaultScenarioLayouts() {
       const scenarioLayouts = {};
       Object.keys(SCENARIOS).forEach(scKey => {
         const sc = SCENARIOS[scKey];
@@ -871,10 +803,35 @@
           }))
         };
       });
+      return scenarioLayouts;
+    }
+
+    function createRoundSnapshot(id, title, starterIds, subIds, scenarioLayouts) {
+      return {
+        id,
+        title,
+        savedAt: new Date().toLocaleDateString('pt-PT'),
+        starterIds: [...(starterIds || [])],
+        initialStarterIds: [...(starterIds || [])],
+        subIds: [...(subIds || [])],
+        scenarioLayouts: cloneData(scenarioLayouts || buildDefaultScenarioLayouts())
+      };
+    }
+
+    function buildInitialState() {
+      const starterIds = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11'];
+      const subIds = ['p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18'];
+      const scenarioLayouts = buildDefaultScenarioLayouts();
+
+      const savedPresets = UPCOMING_FIXTURES.map(fx =>
+        createRoundSnapshot(fx.id, fx.title, starterIds, subIds, scenarioLayouts)
+      );
+      const firstRound = savedPresets[0];
 
       return {
-        matchTitle: 'Jornada — Jogo do Fim-de-Semana',
-        roster: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
+        matchTitle: firstRound.title,
+        activeRoundId: firstRound.id,
+        roster: cloneData(DEFAULT_ROSTER),
         starterIds: [...starterIds],
         initialStarterIds: [...starterIds],
         subIds: [...subIds],
@@ -883,7 +840,7 @@
         showZoneLabels: true,
         scenarioLayouts,
         subHistory: [],
-        savedPresets: []
+        savedPresets
       };
     }
 
@@ -897,13 +854,56 @@
     let drawStartPt = null;
     let activeDragState = null;
 
+    function ensureRoundsInitialized() {
+      if (!Array.isArray(state.savedPresets)) {
+        state.savedPresets = [];
+      }
+      if (!state.savedPresets.length) {
+        const base = buildInitialState();
+        state.savedPresets = base.savedPresets;
+        state.activeRoundId = base.activeRoundId;
+        state.matchTitle = base.matchTitle;
+      } else {
+        const existingIds = new Set(state.savedPresets.map(r => r.id));
+        const existingTitles = new Set(state.savedPresets.map(r => r.title));
+        const defaultLayouts = buildDefaultScenarioLayouts();
+        const baseStarters = Array.isArray(state.starterIds) && state.starterIds.length ? state.starterIds : ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11'];
+        const baseSubs = Array.isArray(state.subIds) && state.subIds.length ? state.subIds : ['p12','p13','p14','p15','p16','p17','p18'];
+
+        const missingSnapshots = UPCOMING_FIXTURES
+          .filter(fx => !existingIds.has(fx.id) && !existingTitles.has(fx.title))
+          .map(fx => createRoundSnapshot(fx.id, fx.title, baseStarters, baseSubs, defaultLayouts));
+
+        if (missingSnapshots.length) {
+          state.savedPresets.push(...missingSnapshots);
+        }
+
+        if (!state.activeRoundId || !state.savedPresets.some(r => r.id === state.activeRoundId)) {
+          state.activeRoundId = state.savedPresets[0].id;
+          state.matchTitle = state.savedPresets[0].title;
+        }
+      }
+    }
+
+    function syncActiveRoundSnapshot() {
+      ensureRoundsInitialized();
+      const active = state.savedPresets.find(r => r.id === state.activeRoundId);
+      if (!active) return;
+      active.title = state.matchTitle || active.title || 'Jornada';
+      active.savedAt = new Date().toLocaleDateString('pt-PT');
+      active.starterIds = [...state.starterIds];
+      active.initialStarterIds = [...(state.initialStarterIds || state.starterIds)];
+      active.subIds = [...state.subIds];
+      active.scenarioLayouts = cloneData(state.scenarioLayouts);
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return buildInitialState();
-        const parsed = JSON.parse(raw);
         const base = buildInitialState();
-        return {
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        const merged = {
           ...base,
           ...parsed,
           scenarioLayouts: {
@@ -911,6 +911,18 @@
             ...(parsed.scenarioLayouts || {})
           }
         };
+        if (!Array.isArray(merged.savedPresets) || !merged.savedPresets.length) {
+          merged.savedPresets = [
+            createRoundSnapshot(
+              merged.activeRoundId || 'round_1',
+              merged.matchTitle || 'Jornada 1',
+              merged.starterIds,
+              merged.subIds,
+              merged.scenarioLayouts
+            )
+          ];
+        }
+        return merged;
       } catch (err) {
         console.error('Erro ao carregar estado:', err);
         return buildInitialState();
@@ -919,6 +931,7 @@
 
     function saveState() {
       try {
+        syncActiveRoundSnapshot();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const ind = document.getElementById('saveIndicator');
         if (ind) {
@@ -928,7 +941,7 @@
         }
       } catch (err) {
         console.error('Erro ao guardar:', err);
-        showToast('Aviso: não foi possível guardar localmente.', 'warn');
+        showToast('Não foi possível guardar localmente.', 'warn');
       }
     }
 
@@ -937,18 +950,18 @@
       cancelPendingSub();
       localStorage.removeItem(STORAGE_KEY);
       state = buildInitialState();
-      const titleEl = document.getElementById('matchTitleInput');
-      if (titleEl) titleEl.value = state.matchTitle;
+      const titleInput = document.getElementById('matchTitleInput');
+      if (titleInput) titleInput.value = state.matchTitle;
       saveState();
+      renderRoundSelector();
       renderBoard();
       if (currentView === 'squad') renderSquadView();
       if (currentView === 'roster') renderRosterView();
-      showToast('Aplicação reposta.', 'info');
+      showToast('Dados repostos.', 'info');
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
-      if (!container) return;
       const el = document.createElement('div');
       const palette = {
         info: 'bg-slate-900 border-emerald-500/50 text-slate-100',
@@ -960,9 +973,8 @@
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
         setTimeout(() => el.remove(), 250);
-      }, 2600);
+      }, 2400);
     }
 
     function switchView(viewName) {
@@ -983,9 +995,9 @@
       Object.entries(tabs).forEach(([key, btn]) => {
         if (!btn) return;
         if (key === viewName) {
-          btn.className = 'min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow';
+          btn.className = 'min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow';
         } else {
-          btn.className = 'min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+          btn.className = 'min-h-[44px] flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
         }
       });
 
@@ -1002,6 +1014,14 @@
       const parts = (fullName || '').trim().split(/\s+/);
       if (parts.length <= 1) return parts[0] || 'Jog.';
       return parts[parts.length - 1];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function buildCaricatureSVG(player, sizeClass = 'w-full h-full') {
@@ -1042,7 +1062,8 @@
 
     function renderAvatarHTML(player, sizePxClass = 'w-10 h-10') {
       if (!player) return '';
-      const repoPhotoSrc = `./fotos/${encodeURIComponent(player.id)}.jpg`;
+      const fileName = (player.photoFile || player.photoSlug || `${player.name || player.id}.jpg`).trim();
+      const repoPhotoSrc = `./fotos/${encodeURIComponent(fileName)}`;
       const primaryPhotoSrc = player.photo || repoPhotoSrc;
       const hasCustomPhoto = Boolean(player.photo);
 
@@ -1077,14 +1098,6 @@
       }
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function selectScenario(scenarioId) {
       if (!SCENARIOS[scenarioId]) return;
       state.activeScenario = scenarioId;
@@ -1108,8 +1121,7 @@
 
     function toggleCustomArrowMode() {
       isDrawingCustomArrow = !isDrawingCustomArrow;
-      const overlay = document.getElementById('drawCaptureOverlay');
-      if (overlay) overlay.classList.toggle('hidden', !isDrawingCustomArrow);
+      document.getElementById('drawCaptureOverlay').classList.toggle('hidden', !isDrawingCustomArrow);
       updateToolButtons();
       if (isDrawingCustomArrow) {
         showToast('Arrasta no relvado para desenhar uma seta.', 'info');
@@ -1122,7 +1134,7 @@
         layout.customArrows = [];
         saveState();
         renderArrowsLayer();
-        showToast('Setas desenhadas removidas.', 'info');
+        showToast('Setas desenhadas limpas.', 'info');
       }
     }
 
@@ -1158,45 +1170,37 @@
       const btnLabels = document.getElementById('btnToggleLabels');
       const btnDraw = document.getElementById('btnDrawMode');
 
-      if (btnArrows) {
-        btnArrows.classList.toggle('ring-2', state.showArrows);
-        btnArrows.classList.toggle('ring-amber-400/70', state.showArrows);
-      }
-      if (btnLabels) {
-        btnLabels.classList.toggle('ring-2', state.showZoneLabels);
-        btnLabels.classList.toggle('ring-amber-300/70', state.showZoneLabels);
-      }
-      if (btnDraw) {
-        btnDraw.classList.toggle('bg-sky-600', isDrawingCustomArrow);
-        btnDraw.classList.toggle('text-white', isDrawingCustomArrow);
-        btnDraw.classList.toggle('border-sky-400', isDrawingCustomArrow);
-      }
+      btnArrows.classList.toggle('ring-2', state.showArrows);
+      btnArrows.classList.toggle('ring-amber-400/70', state.showArrows);
+
+      btnLabels.classList.toggle('ring-2', state.showZoneLabels);
+      btnLabels.classList.toggle('ring-amber-300/70', state.showZoneLabels);
+
+      btnDraw.classList.toggle('bg-sky-600', isDrawingCustomArrow);
+      btnDraw.classList.toggle('text-white', isDrawingCustomArrow);
     }
 
     function renderBoard() {
       updateToolButtons();
-
       const scKey = state.activeScenario;
-      const sc = SCENARIOS[scKey] || SCENARIOS.corner_att_left;
+      const sc = SCENARIOS[scKey];
       const layout = state.scenarioLayouts[scKey];
 
       document.querySelectorAll('.scenario-btn').forEach(btn => {
         const active = btn.dataset.scenario === scKey;
         btn.className = active
-          ? 'scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-emerald-600 text-white border-emerald-400 shadow'
-          : 'scenario-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white';
+          ? 'scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-emerald-600 text-white border-emerald-400 shadow'
+          : 'scenario-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white';
       });
 
       const noteInput = document.getElementById('scenarioNoteInput');
-      if (noteInput && layout && document.activeElement !== noteInput) {
+      if (noteInput && document.activeElement !== noteInput) {
         noteInput.value = layout.note || '';
       }
 
       const ballEl = document.getElementById('setPieceBall');
-      if (ballEl) {
-        ballEl.style.left = `${sc.ball.x}%`;
-        ballEl.style.top = `${sc.ball.y}%`;
-      }
+      ballEl.style.left = `${sc.ball.x}%`;
+      ballEl.style.top = `${sc.ball.y}%`;
 
       renderZoneLabels();
       renderArrowsLayer();
@@ -1207,7 +1211,6 @@
 
     function renderZoneLabels() {
       const layer = document.getElementById('zoneLabelsLayer');
-      if (!layer) return;
       if (!state.showZoneLabels) {
         layer.innerHTML = '';
         return;
@@ -1216,11 +1219,11 @@
       layer.innerHTML = (sc.zones || []).map(z => {
         const vx = (z.x / 100) * 1000;
         const vy = (z.y / 100) * 650;
-        const w = Math.max(84, z.text.length * 7.2 + 16);
+        const w = Math.max(76, z.text.length * 8 + 18);
         return `
           <g transform="translate(${vx - w / 2}, ${vy - 12})">
-            <rect width="${w}" height="24" rx="12" fill="rgba(15, 23, 42, 0.72)" stroke="rgba(250, 204, 21, 0.55)" stroke-width="1.2" />
-            <text x="${w / 2}" y="15.5" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700" font-family="Inter, sans-serif">${escapeHtml(z.text)}</text>
+            <rect width="${w}" height="24" rx="12" fill="rgba(15, 23, 42, 0.75)" stroke="rgba(250, 204, 21, 0.65)" stroke-width="1.2" />
+            <text x="${w / 2}" y="15.5" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">${escapeHtml(z.text)}</text>
           </g>
         `;
       }).join('');
@@ -1229,43 +1232,23 @@
     function renderArrowsLayer() {
       const defLayer = document.getElementById('defaultArrowsLayer');
       const customLayer = document.getElementById('customArrowsLayer');
-      if (!defLayer || !customLayer) return;
-
       const sc = SCENARIOS[state.activeScenario];
       const layout = state.scenarioLayouts[state.activeScenario];
 
-      if (state.showArrows) {
-        defLayer.innerHTML = (sc.defaultArrows || []).map(a => {
-          const x1 = (a.x1 / 100) * 1000;
-          const y1 = (a.y1 / 100) * 650;
-          const x2 = (a.x2 / 100) * 1000;
-          const y2 = (a.y2 / 100) * 650;
-          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#facc15" stroke-width="3.5" stroke-dasharray="9 6" opacity="0.85" marker-end="url(#arrowHead)" />`;
-        }).join('');
-      } else {
-        defLayer.innerHTML = '';
-      }
+      defLayer.innerHTML = state.showArrows
+        ? (sc.defaultArrows || []).map(a => `<line x1="${(a.x1 / 100) * 1000}" y1="${(a.y1 / 100) * 650}" x2="${(a.x2 / 100) * 1000}" y2="${(a.y2 / 100) * 650}" stroke="#facc15" stroke-width="3.5" stroke-dasharray="9 6" opacity="0.85" marker-end="url(#arrowHead)" />`).join('')
+        : '';
 
-      customLayer.innerHTML = ((layout && layout.customArrows) || []).map((a, idx) => {
-        const x1 = (a.x1 / 100) * 1000;
-        const y1 = (a.y1 / 100) * 650;
-        const x2 = (a.x2 / 100) * 1000;
-        const y2 = (a.y2 / 100) * 650;
-        return `<line data-arrow-idx="${idx}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#38bdf8" stroke-width="4" marker-end="url(#customArrowHead)" />`;
-      }).join('');
+      customLayer.innerHTML = (layout.customArrows || []).map(a => `<line x1="${(a.x1 / 100) * 1000}" y1="${(a.y1 / 100) * 650}" x2="${(a.x2 / 100) * 1000}" y2="${(a.y2 / 100) * 650}" stroke="#38bdf8" stroke-width="4" marker-end="url(#customArrowHead)" />`).join('');
     }
 
     function renderPitchPlayers() {
       const container = document.getElementById('pitchPlayersLayer');
-      if (!container) return;
       const layout = state.scenarioLayouts[state.activeScenario];
-      if (!layout) return;
-
       container.innerHTML = '';
 
       layout.positions.forEach((posObj, idx) => {
-        const playerId = state.starterIds[idx];
-        const player = getPlayerById(playerId);
+        const player = getPlayerById(state.starterIds[idx]);
         if (!player) return;
 
         const isSubTarget = Boolean(pendingSubFromBenchId);
@@ -1289,45 +1272,40 @@
           ${posObj.role ? `<div class="mt-0.5 px-1.5 py-[1px] rounded bg-emerald-950/90 border border-emerald-400/30 text-[10px] font-semibold text-emerald-200 leading-tight whitespace-nowrap">${escapeHtml(posObj.role)}</div>` : ''}
         `;
 
-        let movedDuringPointer = false;
+        let moved = false;
         token.addEventListener('pointerdown', (e) => {
           if (isDrawingCustomArrow) return;
           if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
           e.preventDefault();
           cleanupDragGhost();
-          movedDuringPointer = false;
+          moved = false;
 
-          const pitchRect = container.getBoundingClientRect();
+          const rect = container.getBoundingClientRect();
           token.classList.add('dragging');
           try { token.setPointerCapture(e.pointerId); } catch (_) {}
 
-          const onMove = (moveEv) => {
-            if (moveEv.pointerId !== e.pointerId) return;
-            const dx = Math.abs(moveEv.clientX - e.clientX);
-            const dy = Math.abs(moveEv.clientY - e.clientY);
-            if (dx > 5 || dy > 5) movedDuringPointer = true;
+          const onMove = (ev) => {
+            if (ev.pointerId !== e.pointerId) return;
+            if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 5) moved = true;
 
-            const relX = ((moveEv.clientX - pitchRect.left) / (pitchRect.width || 1)) * 100;
-            const relY = ((moveEv.clientY - pitchRect.top) / (pitchRect.height || 1)) * 100;
-            const clampedX = Math.max(3, Math.min(97, relX));
-            const clampedY = Math.max(4, Math.min(96, relY));
-
-            token.style.left = `${clampedX}%`;
-            token.style.top = `${clampedY}%`;
-            posObj.x = Number(clampedX.toFixed(1));
-            posObj.y = Number(clampedY.toFixed(1));
+            const px = Math.max(3, Math.min(97, ((ev.clientX - rect.left) / rect.width) * 100));
+            const py = Math.max(4, Math.min(96, ((ev.clientY - rect.top) / rect.height) * 100));
+            token.style.left = `${px}%`;
+            token.style.top = `${py}%`;
+            posObj.x = Number(px.toFixed(1));
+            posObj.y = Number(py.toFixed(1));
           };
 
-          const finishTokenPointer = (upEv) => {
+          const onEnd = (ev) => {
             token.classList.remove('dragging');
             try { token.releasePointerCapture(e.pointerId); } catch (_) {}
             token.removeEventListener('pointermove', onMove);
-            token.removeEventListener('pointerup', finishTokenPointer);
-            token.removeEventListener('pointercancel', finishTokenPointer);
+            token.removeEventListener('pointerup', onEnd);
+            token.removeEventListener('pointercancel', onEnd);
 
-            if (movedDuringPointer) {
+            if (moved) {
               saveState();
-            } else if (upEv && upEv.type === 'pointerup') {
+            } else if (ev && ev.type === 'pointerup') {
               if (pendingSubFromBenchId) {
                 executeSubstitution(pendingSubFromBenchId, player.id);
                 cancelPendingSub();
@@ -1338,8 +1316,8 @@
           };
 
           token.addEventListener('pointermove', onMove);
-          token.addEventListener('pointerup', finishTokenPointer);
-          token.addEventListener('pointercancel', finishTokenPointer);
+          token.addEventListener('pointerup', onEnd);
+          token.addEventListener('pointercancel', onEnd);
         });
 
         container.appendChild(token);
@@ -1351,7 +1329,7 @@
       const previewLine = document.getElementById('previewArrowLine');
       if (!overlay) return;
 
-      function clientToSvgCoords(clientX, clientY) {
+      function toCoords(clientX, clientY) {
         const rect = overlay.getBoundingClientRect();
         const px = Math.max(0, Math.min(100, ((clientX - rect.left) / (rect.width || 1)) * 100));
         const py = Math.max(0, Math.min(100, ((clientY - rect.top) / (rect.height || 1)) * 100));
@@ -1366,7 +1344,7 @@
       overlay.addEventListener('pointerdown', (e) => {
         if (!isDrawingCustomArrow) return;
         try { overlay.setPointerCapture(e.pointerId); } catch (_) {}
-        drawStartPt = clientToSvgCoords(e.clientX, e.clientY);
+        drawStartPt = toCoords(e.clientX, e.clientY);
         if (previewLine) {
           previewLine.setAttribute('x1', drawStartPt.svgX);
           previewLine.setAttribute('y1', drawStartPt.svgY);
@@ -1378,7 +1356,7 @@
 
       overlay.addEventListener('pointermove', (e) => {
         if (!isDrawingCustomArrow || !drawStartPt) return;
-        const curr = clientToSvgCoords(e.clientX, e.clientY);
+        const curr = toCoords(e.clientX, e.clientY);
         if (previewLine) {
           previewLine.setAttribute('x2', curr.svgX);
           previewLine.setAttribute('y2', curr.svgY);
@@ -1388,11 +1366,10 @@
       overlay.addEventListener('pointerup', (e) => {
         if (!isDrawingCustomArrow || !drawStartPt) return;
         try { overlay.releasePointerCapture(e.pointerId); } catch (_) {}
-        const endPt = clientToSvgCoords(e.clientX, e.clientY);
+        const endPt = toCoords(e.clientX, e.clientY);
         if (previewLine) previewLine.classList.add('hidden');
 
-        const dist = Math.hypot(endPt.pctX - drawStartPt.pctX, endPt.pctY - drawStartPt.pctY);
-        if (dist > 3.5) {
+        if (Math.hypot(endPt.pctX - drawStartPt.pctX, endPt.pctY - drawStartPt.pctY) > 3.5) {
           const layout = state.scenarioLayouts[state.activeScenario];
           if (layout) {
             layout.customArrows = layout.customArrows || [];
@@ -1432,13 +1409,8 @@
     function findStarterTokenAtPoint(clientX, clientY) {
       const tokens = Array.from(document.querySelectorAll('#pitchPlayersLayer .player-token'));
       for (const tok of tokens) {
-        const rect = tok.getBoundingClientRect();
-        if (
-          clientX >= rect.left - 10 &&
-          clientX <= rect.right + 10 &&
-          clientY >= rect.top - 10 &&
-          clientY <= rect.bottom + 10
-        ) {
+        const r = tok.getBoundingClientRect();
+        if (clientX >= r.left - 10 && clientX <= r.right + 10 && clientY >= r.top - 10 && clientY <= r.bottom + 10) {
           return tok;
         }
       }
@@ -1447,13 +1419,10 @@
 
     function renderBench() {
       const benchEl = document.getElementById('benchList');
-      const countBadge = document.getElementById('benchCountBadge');
-      if (!benchEl || !countBadge) return;
-
-      countBadge.textContent = state.subIds.length;
+      document.getElementById('benchCountBadge').textContent = state.subIds.length;
 
       if (!state.subIds.length) {
-        benchEl.innerHTML = `<p class="text-xs text-slate-500 py-3">Sem suplentes no banco. Vai a "Convocados (18)".</p>`;
+        benchEl.innerHTML = `<p class="text-xs text-slate-500 py-3">Sem suplentes no banco.</p>`;
         return;
       }
 
@@ -1464,10 +1433,10 @@
 
         const isSelected = pendingSubFromBenchId === player.id;
         const card = document.createElement('div');
-        card.className = `draggable-touch min-h-[58px] flex items-center justify-between gap-2 p-2.5 rounded-xl border transition cursor-grab active:cursor-grabbing select-none ${
+        card.className = `draggable-touch min-h-[58px] flex items-center justify-between gap-2 p-2.5 rounded-xl border transition cursor-grab active:cursor-grabbing ${
           isSelected
             ? 'bg-sky-950/80 border-sky-400 ring-2 ring-sky-400/50'
-            : 'bg-slate-950/75 active:bg-slate-800/90 border-slate-800'
+            : 'bg-slate-950/75 hover:bg-slate-800/80 border-slate-800'
         }`;
 
         card.innerHTML = `
@@ -1487,9 +1456,7 @@
             type="button"
             onclick="togglePendingSub('${player.id}')"
             class="min-h-[44px] shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition ${
-              isSelected
-                ? 'bg-sky-500 text-slate-950'
-                : 'bg-slate-800 active:bg-sky-600 text-sky-300 active:text-white'
+              isSelected ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 hover:bg-sky-600 text-sky-300 hover:text-white'
             }"
           >
             ${isSelected ? 'A escolher...' : 'Entra'}
@@ -1501,22 +1468,16 @@
           if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
 
           cleanupDragGhost();
-
           const pointerId = e.pointerId;
           const startX = e.clientX;
           const startY = e.clientY;
           let ghostEl = null;
           let hoveredToken = null;
 
-          activeDragState = {
-            pointerId,
-            active: false,
-            playerId: player.id
-          };
+          activeDragState = { pointerId, active: false, playerId: player.id };
 
           const createGhost = (x, y) => {
             const ghostLayer = document.getElementById('dragGhostLayer');
-            if (!ghostLayer) return null;
             ghostLayer.innerHTML = '';
             const g = document.createElement('div');
             g.style.left = `${x}px`;
@@ -1530,28 +1491,19 @@
             return g;
           };
 
-          const updateHoverTarget = (x, y) => {
-            const found = findStarterTokenAtPoint(x, y);
-            if (hoveredToken && hoveredToken !== found) {
-              hoveredToken.classList.remove('drop-target-hover');
-            }
-            if (found) {
-              found.classList.add('drop-target-hover');
-            }
-            hoveredToken = found;
-          };
-
           const onWindowMove = (ev) => {
             if (ev.pointerId !== pointerId || !activeDragState) return;
-            const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-            if (!activeDragState.active && dist > 8) {
+            if (!activeDragState.active && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8) {
               activeDragState.active = true;
               ghostEl = createGhost(ev.clientX, ev.clientY);
             }
             if (activeDragState.active && ghostEl) {
               ghostEl.style.left = `${ev.clientX}px`;
               ghostEl.style.top = `${ev.clientY}px`;
-              updateHoverTarget(ev.clientX, ev.clientY);
+              const found = findStarterTokenAtPoint(ev.clientX, ev.clientY);
+              if (hoveredToken && hoveredToken !== found) hoveredToken.classList.remove('drop-target-hover');
+              if (found) found.classList.add('drop-target-hover');
+              hoveredToken = found;
             }
           };
 
@@ -1563,14 +1515,11 @@
 
             const wasDragging = Boolean(activeDragState && activeDragState.active);
             const targetToken = hoveredToken || findStarterTokenAtPoint(ev.clientX, ev.clientY);
-
             cleanupDragGhost();
 
             if (wasDragging && ev.type === 'pointerup') {
               if (targetToken && targetToken.dataset.playerId) {
                 executeSubstitution(player.id, targetToken.dataset.playerId);
-              } else {
-                showToast('Larga o suplente sobre um titular no campo ou toca em "Entra".', 'info');
               }
             } else if (!wasDragging && ev.type === 'pointerup') {
               togglePendingSub(player.id);
@@ -1592,10 +1541,8 @@
       } else {
         pendingSubFromBenchId = benchPlayerId;
         const banner = document.getElementById('swapHintBanner');
-        if (banner) {
-          banner.classList.remove('hidden');
-          banner.classList.add('flex');
-        }
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
         renderBench();
         renderPitchPlayers();
       }
@@ -1604,10 +1551,8 @@
     function cancelPendingSub() {
       pendingSubFromBenchId = null;
       const banner = document.getElementById('swapHintBanner');
-      if (banner) {
-        banner.classList.add('hidden');
-        banner.classList.remove('flex');
-      }
+      banner.classList.add('hidden');
+      banner.classList.remove('flex');
       renderBench();
       renderPitchPlayers();
     }
@@ -1624,13 +1569,12 @@
       state.starterIds[starterIdx] = inPlayerId;
       state.subIds[benchIdx] = outPlayerId;
 
-      const nowTime = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      const time = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
       state.subHistory.unshift({
         id: 'sub_' + Date.now(),
         inId: inPlayerId,
         outId: outPlayerId,
-        starterSlot: starterIdx,
-        time: nowTime
+        time
       });
 
       saveState();
@@ -1655,12 +1599,10 @@
     function resetToInitialEleven() {
       if (!state.initialStarterIds || state.initialStarterIds.length !== 11) return;
       const allConvoked = [...state.starterIds, ...state.subIds];
-
       state.starterIds = [...state.initialStarterIds];
-      const initialSet = new Set(state.starterIds);
-      state.subIds = allConvoked.filter(id => !initialSet.has(id)).slice(0, 7);
+      const starterSet = new Set(state.starterIds);
+      state.subIds = allConvoked.filter(id => !starterSet.has(id)).slice(0, 7);
       state.subHistory = [];
-
       saveState();
       renderBoard();
       showToast('11 inicial reposto.', 'info');
@@ -1668,12 +1610,10 @@
 
     function renderSubHistory() {
       const listEl = document.getElementById('subHistoryList');
-      const undoBtn = document.getElementById('btnUndoSub');
-      if (!listEl) return;
-      if (undoBtn) undoBtn.disabled = state.subHistory.length === 0;
+      document.getElementById('btnUndoSub').disabled = state.subHistory.length === 0;
 
       if (!state.subHistory.length) {
-        listEl.innerHTML = `<p class="text-slate-500 italic py-2">Ainda não foram feitas substituições neste jogo.</p>`;
+        listEl.innerHTML = `<p class="text-slate-500 italic py-2">Sem substituições registadas nesta jornada.</p>`;
         return;
       }
 
@@ -1696,12 +1636,11 @@
     function openRoleModal(slotIndex) {
       activeRoleSlotIndex = slotIndex;
       const player = getPlayerById(state.starterIds[slotIndex]);
-      const layout = state.scenarioLayouts[state.activeScenario];
-      const posObj = layout && layout.positions[slotIndex];
+      const posObj = state.scenarioLayouts[state.activeScenario].positions[slotIndex];
       const sc = SCENARIOS[state.activeScenario];
 
       document.getElementById('roleModalPlayerName').textContent = player ? `#${player.number} ${player.name}` : 'Jogador';
-      document.getElementById('roleModalScenarioLabel').textContent = sc ? sc.label : '';
+      document.getElementById('roleModalScenarioLabel').textContent = sc.label;
       document.getElementById('roleAssignmentInput').value = posObj ? (posObj.role || '') : '';
 
       const modal = document.getElementById('roleModal');
@@ -1723,9 +1662,9 @@
 
     function saveRoleAssignment() {
       if (activeRoleSlotIndex === null) return;
-      const layout = state.scenarioLayouts[state.activeScenario];
-      if (layout && layout.positions[activeRoleSlotIndex]) {
-        layout.positions[activeRoleSlotIndex].role = document.getElementById('roleAssignmentInput').value.trim();
+      const posObj = state.scenarioLayouts[state.activeScenario].positions[activeRoleSlotIndex];
+      if (posObj) {
+        posObj.role = document.getElementById('roleAssignmentInput').value.trim();
         saveState();
         renderPitchPlayers();
       }
@@ -1754,11 +1693,10 @@
         if (p) subsContainer.appendChild(createConvocationRow(p, 'sub'));
       });
 
-      const convokedSet = new Set([...state.starterIds, ...state.subIds]);
-      const unselected = state.roster.filter(p => !convokedSet.has(p.id));
-
+      const convoked = new Set([...state.starterIds, ...state.subIds]);
+      const unselected = state.roster.filter(p => !convoked.has(p.id));
       if (!unselected.length) {
-        unselContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">Todos os jogadores do plantel estão convocados.</p>`;
+        unselContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">Todos os jogadores estão convocados.</p>`;
       } else {
         unselected.forEach(p => unselContainer.appendChild(createConvocationRow(p, 'none')));
       }
@@ -1771,18 +1709,18 @@
       let actionsHtml = '';
       if (group === 'starter') {
         actionsHtml = `
-          <button type="button" onclick="moveToBench('${player.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30">→ Banco</button>
-          <button type="button" onclick="unconvokePlayer('${player.id}')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
+          <button type="button" onclick="moveToBench('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30">→ Banco</button>
+          <button type="button" onclick="unconvokePlayer('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
         `;
       } else if (group === 'sub') {
         actionsHtml = `
-          <button type="button" onclick="promoteToStarter('${player.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">↑ 11</button>
-          <button type="button" onclick="unconvokePlayer('${player.id}')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
+          <button type="button" onclick="promoteToStarter('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">↑ 11</button>
+          <button type="button" onclick="unconvokePlayer('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
         `;
       } else {
         actionsHtml = `
-          <button type="button" onclick="addToStarters('${player.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30">+ Titular</button>
-          <button type="button" onclick="addToBench('${player.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/30">+ Supl.</button>
+          <button type="button" onclick="addToStarters('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30">+ Titular</button>
+          <button type="button" onclick="addToBench('${player.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/30">+ Supl.</button>
         `;
       }
 
@@ -1799,77 +1737,76 @@
       return row;
     }
 
-    function addToStarters(playerId) {
-      if (state.starterIds.includes(playerId)) return;
+    function addToStarters(id) {
+      if (state.starterIds.includes(id)) return;
       if (state.starterIds.length >= 11) {
-        showToast('Já tens 11 titulares definidos.', 'warn');
+        showToast('Já tens 11 titulares.', 'warn');
         return;
       }
-      state.subIds = state.subIds.filter(id => id !== playerId);
-      state.starterIds.push(playerId);
+      state.subIds = state.subIds.filter(x => x !== id);
+      state.starterIds.push(id);
       state.initialStarterIds = [...state.starterIds];
       saveState();
       renderSquadView();
     }
 
-    function addToBench(playerId) {
-      if (state.subIds.includes(playerId)) return;
+    function addToBench(id) {
+      if (state.subIds.includes(id)) return;
       if (state.subIds.length >= 7) {
-        showToast('Já tens 7 suplentes no banco.', 'warn');
+        showToast('Já tens 7 suplentes.', 'warn');
         return;
       }
-      state.starterIds = state.starterIds.filter(id => id !== playerId);
-      state.subIds.push(playerId);
+      state.starterIds = state.starterIds.filter(x => x !== id);
+      state.subIds.push(id);
       saveState();
       renderSquadView();
     }
 
-    function moveToBench(playerId) {
+    function moveToBench(id) {
       if (state.subIds.length >= 7) {
-        showToast('O banco já tem 7 suplentes.', 'warn');
+        showToast('Banco já tem 7 suplentes.', 'warn');
         return;
       }
-      state.starterIds = state.starterIds.filter(id => id !== playerId);
-      state.subIds.push(playerId);
+      state.starterIds = state.starterIds.filter(x => x !== id);
+      state.subIds.push(id);
       state.initialStarterIds = [...state.starterIds];
       saveState();
       renderSquadView();
     }
 
-    function promoteToStarter(playerId) {
+    function promoteToStarter(id) {
       if (state.starterIds.length >= 11) {
-        showToast('Já tens 11 titulares definidos.', 'warn');
+        showToast('Já tens 11 titulares.', 'warn');
         return;
       }
-      state.subIds = state.subIds.filter(id => id !== playerId);
-      state.starterIds.push(playerId);
+      state.subIds = state.subIds.filter(x => x !== id);
+      state.starterIds.push(id);
       state.initialStarterIds = [...state.starterIds];
       saveState();
       renderSquadView();
     }
 
-    function unconvokePlayer(playerId) {
-      state.starterIds = state.starterIds.filter(id => id !== playerId);
-      state.subIds = state.subIds.filter(id => id !== playerId);
+    function unconvokePlayer(id) {
+      state.starterIds = state.starterIds.filter(x => x !== id);
+      state.subIds = state.subIds.filter(x => x !== id);
       state.initialStarterIds = [...state.starterIds];
       saveState();
       renderSquadView();
     }
 
     function autoFillMatchday() {
-      const available = state.roster.map(p => p.id);
-      state.starterIds = available.slice(0, 11);
+      const ids = state.roster.map(p => p.id);
+      state.starterIds = ids.slice(0, 11);
       state.initialStarterIds = [...state.starterIds];
-      state.subIds = available.slice(11, 18);
+      state.subIds = ids.slice(11, 18);
       state.subHistory = [];
       saveState();
       renderSquadView();
-      showToast('Convocatória preenchida (11 + 7).', 'info');
+      showToast('Convocatória (11 + 7) preenchida.', 'info');
     }
 
     function renderRosterView() {
       const grid = document.getElementById('fullRosterGrid');
-      if (!grid) return;
       grid.innerHTML = '';
 
       state.roster.forEach(player => {
@@ -1882,14 +1819,12 @@
           : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">Plantel</span>`;
 
         const card = document.createElement('div');
-        card.className = 'bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition';
+        card.className = 'bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3';
         card.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
             <div class="relative shrink-0">
               ${renderAvatarHTML(player, 'w-12 h-12')}
-              <span class="absolute -bottom-1 -right-1 px-1.5 rounded-full bg-slate-950 text-[11px] font-extrabold text-white border border-slate-600">
-                #${player.number}
-              </span>
+              <span class="absolute -bottom-1 -right-1 px-1.5 rounded-full bg-slate-950 text-[11px] font-extrabold text-white border border-slate-600">#${player.number}</span>
             </div>
             <div class="min-w-0">
               <div class="text-sm font-extrabold text-white truncate">${escapeHtml(player.name)}</div>
@@ -1899,11 +1834,7 @@
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            onclick="openPlayerModal('${player.id}')"
-            class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0"
-          >
+          <button type="button" onclick="openPlayerModal('${player.id}')" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0">
             Editar
           </button>
         `;
@@ -1911,17 +1842,56 @@
       });
     }
 
+    function buildColorPalette() {
+      const palette = document.getElementById('colorPalette');
+      palette.innerHTML = TOKEN_COLORS.map(c => `
+        <button
+          type="button"
+          data-hex="${c.hex}"
+          onclick="selectModalColor('${c.hex}')"
+          class="w-8 h-8 rounded-full border-2 border-white/30 transition"
+          style="background-color:${c.hex}"
+        ></button>
+      `).join('');
+    }
+
+    function selectModalColor(hex) {
+      modalTempColor = hex;
+      highlightSelectedColor();
+      refreshModalAvatarPreview();
+    }
+
+    function highlightSelectedColor() {
+      document.querySelectorAll('#colorPalette button').forEach(btn => {
+        const sel = btn.dataset.hex === modalTempColor;
+        btn.classList.toggle('ring-2', sel);
+        btn.classList.toggle('ring-white', sel);
+        btn.classList.toggle('scale-110', sel);
+      });
+    }
+
+    function refreshModalAvatarPreview() {
+      const preview = document.getElementById('playerModalAvatarPreview');
+      const nameVal = document.getElementById('playerNameInput').value || 'Jog';
+      const dummy = {
+        name: nameVal,
+        photoFile: `${nameVal}.jpg`,
+        style: document.getElementById('playerStyleInput').value || 'classic',
+        color: modalTempColor,
+        photo: modalTempPhoto
+      };
+      if (preview) preview.innerHTML = renderAvatarHTML(dummy, 'w-full h-full');
+    }
+
     function openPlayerModal(playerId) {
       const modal = document.getElementById('playerModal');
-      const titleEl = document.getElementById('playerModalTitle');
       const delBtn = document.getElementById('deletePlayerBtn');
-
       buildColorPalette();
 
       if (playerId) {
         const p = getPlayerById(playerId);
         if (!p) return;
-        titleEl.textContent = 'Editar Jogador';
+        document.getElementById('playerModalTitle').textContent = 'Editar Jogador';
         document.getElementById('editPlayerId').value = p.id;
         document.getElementById('playerNameInput').value = p.name;
         document.getElementById('playerNumberInput').value = p.number;
@@ -1931,7 +1901,7 @@
         modalTempPhoto = p.photo || '';
         delBtn.classList.remove('hidden');
       } else {
-        titleEl.textContent = 'Novo Jogador';
+        document.getElementById('playerModalTitle').textContent = 'Novo Jogador';
         document.getElementById('editPlayerId').value = '';
         document.getElementById('playerNameInput').value = '';
         document.getElementById('playerNumberInput').value = String(state.roster.length + 1);
@@ -1955,36 +1925,6 @@
       modal.classList.remove('flex');
     }
 
-    function buildColorPalette() {
-      const palette = document.getElementById('colorPalette');
-      if (!palette) return;
-      palette.innerHTML = TOKEN_COLORS.map(c => `
-        <button
-          type="button"
-          data-hex="${c.hex}"
-          title="${c.name}"
-          onclick="selectModalColor('${c.hex}')"
-          class="w-7 h-7 rounded-full border-2 border-white/30 transition transform hover:scale-110"
-          style="background-color:${c.hex}"
-        ></button>
-      `).join('');
-    }
-
-    function selectModalColor(hex) {
-      modalTempColor = hex;
-      highlightSelectedColor();
-      refreshModalAvatarPreview();
-    }
-
-    function highlightSelectedColor() {
-      document.querySelectorAll('#colorPalette button').forEach(btn => {
-        const selected = btn.dataset.hex === modalTempColor;
-        btn.classList.toggle('ring-2', selected);
-        btn.classList.toggle('ring-white', selected);
-        btn.classList.toggle('scale-110', selected);
-      });
-    }
-
     function handlePlayerPhotoUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -2005,8 +1945,7 @@
           }
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
           modalTempPhoto = canvas.toDataURL('image/jpeg', 0.78);
           refreshModalAvatarPreview();
         };
@@ -2020,27 +1959,6 @@
       refreshModalAvatarPreview();
     }
 
-    function refreshModalAvatarPreview() {
-      const previewEl = document.getElementById('playerModalAvatarPreview');
-      const styleEl = document.getElementById('playerStyleInput');
-      const nameEl = document.getElementById('playerNameInput');
-      const dummy = {
-        name: (nameEl && nameEl.value) || 'Jog',
-        style: (styleEl && styleEl.value) || 'classic',
-        color: modalTempColor,
-        photo: modalTempPhoto
-      };
-      if (previewEl) {
-        previewEl.innerHTML = renderAvatarHTML(dummy, 'w-full h-full');
-      }
-    }
-
-    const playerStyleEl = document.getElementById('playerStyleInput');
-    if (playerStyleEl) playerStyleEl.addEventListener('change', refreshModalAvatarPreview);
-
-    const playerNameEl = document.getElementById('playerNameInput');
-    if (playerNameEl) playerNameEl.addEventListener('input', refreshModalAvatarPreview);
-
     function savePlayerFromModal(event) {
       event.preventDefault();
       const idVal = document.getElementById('editPlayerId').value;
@@ -2048,31 +1966,31 @@
       const number = parseInt(document.getElementById('playerNumberInput').value, 10) || 1;
       const pos = document.getElementById('playerPosInput').value;
       const style = document.getElementById('playerStyleInput').value;
-
       if (!name) return;
 
       if (idVal) {
-        const existing = getPlayerById(idVal);
-        if (existing) {
-          existing.name = name;
-          existing.number = number;
-          existing.pos = pos;
-          existing.style = style;
-          existing.color = modalTempColor;
-          existing.photo = modalTempPhoto;
+        const p = getPlayerById(idVal);
+        if (p) {
+          p.name = name;
+          p.photoFile = `${name}.jpg`;
+          p.number = number;
+          p.pos = pos;
+          p.style = style;
+          p.color = modalTempColor;
+          p.photo = modalTempPhoto;
         }
-        showToast('Jogador actualizado.', 'info');
+        showToast('Jogador atualizado.', 'info');
       } else {
-        const newPlayer = {
-          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        state.roster.push({
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
           name,
+          photoFile: `${name}.jpg`,
           number,
           pos,
           style,
           color: modalTempColor,
           photo: modalTempPhoto
-        };
-        state.roster.push(newPlayer);
+        });
         showToast(`${name} adicionado ao plantel.`, 'info');
       }
 
@@ -2092,7 +2010,23 @@
       saveState();
       closePlayerModal();
       renderRosterView();
-      showToast('Jogador removido do plantel.', 'info');
+      showToast('Jogador removido.', 'info');
+    }
+
+    function renderRoundSelector() {
+      ensureRoundsInitialized();
+      const sel = document.getElementById('roundSelector');
+      if (!sel) return;
+      sel.innerHTML = state.savedPresets
+        .map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.title)}</option>`)
+        .join('');
+      sel.value = state.activeRoundId;
+    }
+
+    function selectRoundFromBar(roundId) {
+      if (!roundId || roundId === state.activeRoundId) return;
+      syncActiveRoundSnapshot();
+      loadPreset(roundId);
     }
 
     function openMatchPresetsModal() {
@@ -2110,110 +2044,123 @@
 
     function saveCurrentMatchAsPreset() {
       const input = document.getElementById('newPresetNameInput');
-      const title = (input.value || state.matchTitle || 'Jornada Guardada').trim();
-      const snapshot = {
-        id: 'preset_' + Date.now(),
+      const nextNum = (state.savedPresets ? state.savedPresets.length : 0) + 1;
+      const title = ((input && input.value) || `Jornada ${nextNum}`).trim();
+      syncActiveRoundSnapshot();
+
+      const snap = createRoundSnapshot(
+        'round_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         title,
-        savedAt: new Date().toLocaleDateString('pt-PT'),
-        starterIds: [...state.starterIds],
-        initialStarterIds: [...state.initialStarterIds],
-        subIds: [...state.subIds],
-        scenarioLayouts: JSON.parse(JSON.stringify(state.scenarioLayouts))
-      };
-      state.savedPresets.unshift(snapshot);
+        state.starterIds,
+        state.subIds,
+        state.scenarioLayouts
+      );
+      snap.initialStarterIds = [...(state.initialStarterIds || state.starterIds)];
+
+      state.savedPresets.push(snap);
+      state.activeRoundId = snap.id;
       state.matchTitle = title;
-      document.getElementById('matchTitleInput').value = title;
-      input.value = '';
+      state.subHistory = [];
+
+      const titleInput = document.getElementById('matchTitleInput');
+      if (titleInput) titleInput.value = title;
+      if (input) input.value = '';
+
       saveState();
+      renderRoundSelector();
       renderSavedPresetsList();
-      showToast(`Jornada "${title}" guardada.`, 'info');
+      renderBoard();
+      showToast(`Jornada "${title}" criada.`, 'info');
     }
 
     function loadPreset(presetId) {
+      ensureRoundsInitialized();
       const preset = state.savedPresets.find(p => p.id === presetId);
       if (!preset) return;
+      cleanupDragGhost();
+      cancelPendingSub();
+
+      state.activeRoundId = preset.id;
       state.matchTitle = preset.title;
-      document.getElementById('matchTitleInput').value = preset.title;
+      const titleInput = document.getElementById('matchTitleInput');
+      if (titleInput) titleInput.value = preset.title;
+
       state.starterIds = [...preset.starterIds];
       state.initialStarterIds = [...(preset.initialStarterIds || preset.starterIds)];
       state.subIds = [...preset.subIds];
-      state.scenarioLayouts = JSON.parse(JSON.stringify(preset.scenarioLayouts));
+      state.scenarioLayouts = {
+        ...buildDefaultScenarioLayouts(),
+        ...cloneData(preset.scenarioLayouts)
+      };
       state.subHistory = [];
+
       saveState();
+      renderRoundSelector();
       closeMatchPresetsModal();
       renderBoard();
-      showToast(`Carregada: "${preset.title}"`, 'info');
+      if (currentView === 'squad') renderSquadView();
+      if (currentView === 'roster') renderRosterView();
+      showToast(`Jornada ativa: "${preset.title}"`, 'info');
     }
 
     function deletePreset(presetId) {
+      ensureRoundsInitialized();
+      if (state.savedPresets.length <= 1) {
+        showToast('Mantém pelo menos uma jornada.', 'warn');
+        return;
+      }
+      const wasActive = state.activeRoundId === presetId;
       state.savedPresets = state.savedPresets.filter(p => p.id !== presetId);
+      if (wasActive && state.savedPresets[0]) {
+        loadPreset(state.savedPresets[0].id);
+        return;
+      }
       saveState();
+      renderRoundSelector();
       renderSavedPresetsList();
     }
 
     function renderSavedPresetsList() {
+      ensureRoundsInitialized();
       const list = document.getElementById('savedPresetsList');
       if (!list) return;
-      if (!state.savedPresets.length) {
-        list.innerHTML = `<p class="text-xs text-slate-500 py-3">Ainda não guardaste nenhuma jornada.</p>`;
-        return;
-      }
-      list.innerHTML = state.savedPresets.map(p => `
-        <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5">
-          <div>
-            <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(p.title)}</div>
-            <div class="text-[11px] text-slate-400">Guardado em ${p.savedAt} • ${p.starterIds.length} titulares + ${p.subIds.length} suplentes</div>
+
+      list.innerHTML = state.savedPresets.map(p => {
+        const isCurrent = p.id === state.activeRoundId;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-950 border ${isCurrent ? 'border-emerald-500/50' : 'border-slate-800'} rounded-xl px-3 py-2.5">
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+                <span>${escapeHtml(p.title)}</span>
+                ${isCurrent ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Ativa</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-400">${p.starterIds.length} titulares + ${p.subIds.length} suplentes</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="loadPreset('${p.id}')" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Carregar</button>
+              <button type="button" onclick="deletePreset('${p.id}')" class="min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="loadPreset('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Carregar</button>
-            <button type="button" onclick="deletePreset('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300">✕</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function exportJSON() {
       try {
+        syncActiveRoundSnapshot();
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        const safeName = (state.matchTitle || 'bolas-paradas').toLowerCase().replace(/[^a-z0-9]+/gi, '-');
-        a.download = `${safeName}.json`;
+        a.download = 'bolas-paradas-jornadas.json';
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast('Ficheiro JSON exportado.', 'info');
-      } catch (err) {
+        showToast('JSON exportado.', 'info');
+      } catch (_) {
         showToast('Erro ao exportar JSON.', 'error');
       }
-    }
-
-    function triggerImportJSON() {
-      const input = document.getElementById('importJsonInput');
-      if (input) input.click();
-    }
-
-    function applyImportedStatePayload(parsed) {
-      if (!parsed || !Array.isArray(parsed.roster) || !Array.isArray(parsed.starterIds)) {
-        throw new Error('Estrutura inválida');
-      }
-      const base = buildInitialState();
-      state = {
-        ...base,
-        ...parsed,
-        scenarioLayouts: {
-          ...base.scenarioLayouts,
-          ...(parsed.scenarioLayouts || {})
-        }
-      };
-      const titleInput = document.getElementById('matchTitleInput');
-      if (titleInput) titleInput.value = state.matchTitle || 'Jornada — Jogo do Fim-de-Semana';
-      saveState();
-      if (currentView === 'board') renderBoard();
-      if (currentView === 'squad') renderSquadView();
-      if (currentView === 'roster') renderRosterView();
     }
 
     function importJSON(event) {
@@ -2223,9 +2170,28 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          applyImportedStatePayload(parsed);
-          showToast('JSON importado com sucesso.', 'info');
-        } catch (err) {
+          if (!parsed || !Array.isArray(parsed.roster) || !Array.isArray(parsed.starterIds)) {
+            throw new Error('Formato inválido');
+          }
+          const base = buildInitialState();
+          state = {
+            ...base,
+            ...parsed,
+            scenarioLayouts: {
+              ...base.scenarioLayouts,
+              ...(parsed.scenarioLayouts || {})
+            }
+          };
+          ensureRoundsInitialized();
+          const titleInput = document.getElementById('matchTitleInput');
+          if (titleInput) titleInput.value = state.matchTitle || 'Jornada 1';
+          saveState();
+          renderRoundSelector();
+          renderBoard();
+          if (currentView === 'squad') renderSquadView();
+          if (currentView === 'roster') renderRosterView();
+          showToast('Dados importados com sucesso.', 'info');
+        } catch (_) {
           showToast('Ficheiro JSON inválido.', 'error');
         }
       };
@@ -2233,19 +2199,32 @@
       event.target.value = '';
     }
 
-    const matchTitleEl = document.getElementById('matchTitleInput');
-    if (matchTitleEl) {
-      matchTitleEl.addEventListener('input', (e) => {
+    const matchTitleInputEl = document.getElementById('matchTitleInput');
+    if (matchTitleInputEl) {
+      matchTitleInputEl.addEventListener('input', (e) => {
         state.matchTitle = e.target.value;
         saveState();
+        renderRoundSelector();
       });
     }
 
+    const playerStyleInputEl = document.getElementById('playerStyleInput');
+    if (playerStyleInputEl) {
+      playerStyleInputEl.addEventListener('change', refreshModalAvatarPreview);
+    }
+
+    const playerNameInputEl = document.getElementById('playerNameInput');
+    if (playerNameInputEl) {
+      playerNameInputEl.addEventListener('input', refreshModalAvatarPreview);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      ensureRoundsInitialized();
       const titleInput = document.getElementById('matchTitleInput');
       if (titleInput) {
-        titleInput.value = state.matchTitle || 'Jornada — Jogo do Fim-de-Semana';
+        titleInput.value = state.matchTitle || 'Jornada 1';
       }
+      renderRoundSelector();
       renderBoard();
     });
   </script>
