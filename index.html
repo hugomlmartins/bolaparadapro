@@ -1,1324 +1,1928 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bolas Paradas — Sintrense Sub-17 B</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <style>
-    :root {
-      --bg: #070b14;
-      --panel: #0f1626;
-      --panel-2: #162036;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-dark: #052e16;
-      --pitch-a: #1d7a3c;
-      --pitch-b: #166534;
-    }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sintrense S17 B • Cantos e Substituições no Campo</title>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    header {
-      background: rgba(15, 22, 38, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 0.7rem 1rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-
-    .brand h1 {
-      font-size: 1rem;
-      font-weight: 800;
-    }
-
-    .brand span {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .header-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    button, select, input {
-      font-family: inherit;
-      font-size: 0.83rem;
-      border-radius: 8px;
-    }
-
-    .btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.45rem 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .btn:hover {
-      border-color: rgba(255, 255, 255, 0.24);
-    }
-
-    .btn.active, .btn.primary {
-      background: var(--accent);
-      color: var(--accent-dark);
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .layout {
-      max-width: 1460px;
-      margin: 0 auto;
-      padding: 0.85rem;
-      display: grid;
-      grid-template-columns: minmax(320px, 1fr) 365px;
-      gap: 0.85rem;
-    }
-
-    @media (max-width: 1060px) {
-      .layout {
-        grid-template-columns: 1fr;
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#050b16',
+              900: '#091326',
+              850: '#0f1d38',
+              800: '#16284b',
+            },
+            pitch: {
+              600: '#15803d',
+              500: '#16a34a',
+              400: '#22c55e',
+            }
+          }
+        }
       }
-    }
+    };
+  </script>
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 0.85rem;
-    }
+  <!-- PDF.js (CDN) para leitura automática de PDFs de convocatórias e 11 titular -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .situation-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-    }
-
-    .pitch-container {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      min-height: 360px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      background: repeating-linear-gradient(
-        90deg,
-        var(--pitch-a) 0%,
-        var(--pitch-a) 10%,
-        var(--pitch-b) 10%,
-        var(--pitch-b) 20%
-      );
-      touch-action: none;
+  <style>
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+      background-color: #050b16;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
 
-    .pitch-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
+    .turf-bg {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.14) 0%, rgba(5, 11, 22, 0.28) 100%),
+        repeating-linear-gradient(
+          to right,
+          rgba(22, 163, 74, 0.26) 0px,
+          rgba(22, 163, 74, 0.26) 64px,
+          rgba(21, 128, 61, 0.38) 64px,
+          rgba(21, 128, 61, 0.38) 128px
+        );
     }
 
-    #arrow-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 4;
-      pointer-events: none;
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
-    #arrow-canvas.drawing {
-      pointer-events: auto;
-      cursor: crosshair;
-    }
-
-    .tokens-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 6;
-      pointer-events: none;
-    }
-
-    .player-token {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 54px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: grab;
-      pointer-events: auto;
-      touch-action: none;
-      z-index: 7;
-    }
-
-    .player-token:active {
-      cursor: grabbing;
-      z-index: 10;
-    }
-
-    .player-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 2.5px solid #ffffff;
-      background: #0f172a;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 0.76rem;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      position: relative;
-    }
-
-    .player-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .num-tag {
-      position: absolute;
-      bottom: -1px;
-      right: -1px;
-      background: var(--accent);
-      color: var(--accent-dark);
-      font-size: 0.62rem;
-      font-weight: 800;
-      padding: 0 4px;
-      border-radius: 6px;
-    }
-
-    .player-name {
-      background: rgba(7, 11, 20, 0.86);
-      color: #f8fafc;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 6px;
-      max-width: 78px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .ball-token {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #e2e8f0 65%, #94a3b8 100%);
-      border: 2px solid #0f172a;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
-      cursor: grab;
-      pointer-events: auto;
-      touch-action: none;
-      z-index: 9;
-    }
-
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-    }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.65rem;
-    }
-
-    .card-head h2 {
-      font-size: 0.94rem;
-      font-weight: 700;
-    }
-
-    .squad-scroll {
-      max-height: 350px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.38rem;
-    }
-
-    .squad-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 0.42rem 0.6rem;
-    }
-
-    .squad-item.convocado {
-      border-color: rgba(34, 197, 94, 0.45);
-    }
-
-    .squad-left {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      min-width: 0;
-    }
-
-    .squad-thumb {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      display: grid;
-      place-items: center;
-      font-size: 0.68rem;
-      font-weight: 700;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .squad-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .squad-label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tag-pitch {
-      font-size: 0.68rem;
-      padding: 0.14rem 0.45rem;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      font-weight: 700;
-    }
-
-    .tag-bench {
-      font-size: 0.68rem;
-      padding: 0.14rem 0.45rem;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-
-    .sub-panel {
-      margin-top: 0.6rem;
-      padding-top: 0.6rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-
-    .sub-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.4rem;
-    }
-
-    select, input[type="text"], input[type="file"] {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.42rem 0.55rem;
-      width: 100%;
-    }
-
-    .muted-note {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 0.45rem;
-    }
-
-    .pdf-log {
-      font-size: 0.76rem;
-      color: #cbd5e1;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.5rem 0.6rem;
-      margin-top: 0.5rem;
-      min-height: 42px;
-      white-space: pre-line;
+    .pop-in {
+      animation: popIn 0.16s ease-out forwards;
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <h1>Bolas Paradas · Sintrense Sub-17 B</h1>
-      <span id="fotos-manifest-status">A verificar ./fotos.json na raiz...</span>
-    </div>
+<body class="min-h-screen flex flex-col font-sans antialiased">
 
-    <div class="header-controls">
-      <label style="display:flex; align-items:center; gap:0.35rem; font-size:0.8rem; color:var(--muted);">
-        Jornada:
-        <select id="jornada-select" style="width:auto;"></select>
-      </label>
-      <button id="btn-nova-jornada" class="btn" type="button">+ Jornada</button>
-      <button id="btn-mode-move" class="btn active" type="button">Mover</button>
-      <button id="btn-mode-draw" class="btn" type="button">Setas</button>
-      <button id="btn-clear-arrows" class="btn" type="button">Limpar Setas</button>
-      <button id="btn-reset-sit" class="btn" type="button">Repor Situação</button>
-      <button id="btn-export" class="btn primary" type="button">Exportar JSON</button>
+  <!-- ===================================================================== -->
+  <!-- CABEÇALHO SUPERIOR: JORNADA (J11-J21), PDF/GITHUB E 4 MODOS DE CANTO -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-navy-950/95 backdrop-blur-md border-b border-white/10 shadow-lg">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+      <!-- Linha 1: Título + Estado de Origem + Jornada + Ações Rápidas -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-800 to-pitch-600 border border-amber-400/50 flex items-center justify-center shrink-0 shadow">
+            <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V6l-8-4z" />
+              <circle cx="12" cy="11.5" r="2.5" />
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="equipaTitulo" class="text-sm sm:text-lg font-black tracking-tight text-white truncate">
+                Sintrense S17 B • Cantos
+              </h1>
+              <span id="estadoFontePill" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/35">
+                <span id="estadoFontePonto" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="estadoFonteTexto">A iniciar...</span>
+              </span>
+            </div>
+            <p id="jornadaDetalhe" class="text-[11px] sm:text-xs text-slate-300 truncate">
+              Jornada 11 vs Ponte Frielas • 13-12 • 08:45 • Casa
+            </p>
+            <p id="ultimaSincronizacaoInfo" class="text-[11px] font-bold text-amber-300/95 truncate">
+              Última leitura: Manual • --:--:--
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap ml-auto">
+          <label for="seletorJornada" class="sr-only">Escolher jornada</label>
+          <select
+            id="seletorJornada"
+            class="min-h-[44px] px-3 rounded-xl bg-navy-850 border border-white/15 text-xs sm:text-sm font-extrabold text-white focus:border-amber-400 focus:outline-none cursor-pointer"
+          ></select>
+
+          <button
+            id="btnSincronizar"
+            type="button"
+            class="min-h-[44px] px-3 rounded-xl bg-pitch-500 hover:bg-pitch-400 active:scale-[0.98] text-navy-950 text-xs sm:text-sm font-black inline-flex items-center gap-1.5 shadow cursor-pointer transition"
+            title="Sincronizar PDF da jornada e ficheiros JSON do GitHub"
+          >
+            <svg id="iconeSincronizar" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>Sincronizar</span>
+          </button>
+
+          <button
+            id="btnAbrirPdfJornada"
+            type="button"
+            class="min-h-[44px] px-3 rounded-xl bg-navy-850 hover:bg-navy-800 active:scale-[0.98] text-sky-300 border border-sky-400/35 text-xs sm:text-sm font-extrabold cursor-pointer transition"
+          >
+            PDF Jornada
+          </button>
+
+          <button
+            id="btnAbrirJson"
+            type="button"
+            class="min-h-[44px] px-3 rounded-xl bg-navy-850 hover:bg-navy-800 active:scale-[0.98] text-amber-300 border border-amber-400/35 text-xs sm:text-sm font-extrabold cursor-pointer transition"
+          >
+            JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- Linha 2: Os 4 Cenários de Canto + Esquema Guardado + Guardar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 flex-1 min-w-[260px]" role="group" aria-label="Cenário de canto">
+          <button
+            type="button"
+            data-canto-modo="ofensivo-esq"
+            class="canto-modo-btn min-h-[44px] px-2.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition bg-pitch-500 text-navy-950 shadow"
+          >
+            Canto Ofensivo (Esq.)
+          </button>
+          <button
+            type="button"
+            data-canto-modo="ofensivo-dir"
+            class="canto-modo-btn min-h-[44px] px-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition bg-navy-850 text-slate-200 hover:bg-navy-800 border border-white/10"
+          >
+            Canto Ofensivo (Dir.)
+          </button>
+          <button
+            type="button"
+            data-canto-modo="defensivo-esq"
+            class="canto-modo-btn min-h-[44px] px-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition bg-navy-850 text-slate-200 hover:bg-navy-800 border border-white/10"
+          >
+            Canto Defensivo (Esq.)
+          </button>
+          <button
+            type="button"
+            data-canto-modo="defensivo-dir"
+            class="canto-modo-btn min-h-[44px] px-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition bg-navy-850 text-slate-200 hover:bg-navy-800 border border-white/10"
+          >
+            Canto Defensivo (Dir.)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
+          <label for="seletorEsquema" class="sr-only">Esquemas guardados</label>
+          <select
+            id="seletorEsquema"
+            class="min-h-[44px] px-3 rounded-xl bg-navy-900 border border-white/15 text-xs sm:text-sm font-extrabold text-white focus:border-pitch-400 focus:outline-none cursor-pointer max-w-[190px] sm:max-w-[230px]"
+          ></select>
+
+          <button
+            id="btnNovoEsquema"
+            type="button"
+            class="min-h-[44px] px-3 rounded-xl bg-navy-850 hover:bg-navy-800 text-white border border-white/15 text-xs sm:text-sm font-extrabold cursor-pointer transition"
+          >
+            + Novo
+          </button>
+
+          <button
+            id="btnGuardarEsquema"
+            type="button"
+            class="min-h-[44px] px-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 text-xs sm:text-sm font-black cursor-pointer transition shadow"
+          >
+            Guardar
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="layout">
-    <section class="card">
-      <div class="top-bar">
-        <div class="situation-pills" role="tablist" aria-label="Situações de bola parada">
-          <button class="btn active" data-sit="canto_of_esq" type="button">Canto Ofensivo Esquerdo</button>
-          <button class="btn" data-sit="canto_of_dir" type="button">Canto Ofensivo Direito</button>
-          <button class="btn" data-sit="canto_def_esq" type="button">Canto Defensivo Esquerdo</button>
-          <button class="btn" data-sit="canto_def_dir" type="button">Canto Defensivo Direito</button>
-          <button class="btn" data-sit="livre_of" type="button">Livre Ofensivo</button>
-          <button class="btn" data-sit="livre_def" type="button">Livre Defensivo</button>
+  <!-- Faixa informativa discreta de PDF / origem de dados -->
+  <div id="faixaEstadoPdf" class="max-w-[1600px] w-full mx-auto px-3 sm:px-5 pt-2.5">
+    <div class="rounded-2xl bg-navy-900/90 border border-white/10 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="badgePdfJornada" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/30 font-extrabold">
+          PDF: ./convocatorias/j11-ponte-frielas.pdf
+        </span>
+        <span id="textoEstadoPdf" class="text-slate-300">
+          A verificar PDF da jornada no repositório...
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnLerPdfAgora" type="button" class="min-h-[34px] px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 font-extrabold cursor-pointer transition">
+          Ler PDF da Jornada
+        </button>
+        <button id="btnCarregar11Jornada" type="button" class="min-h-[34px] px-3 rounded-lg bg-pitch-500/20 hover:bg-pitch-500/30 text-pitch-300 border border-pitch-400/35 font-extrabold cursor-pointer transition">
+          Colocar 11 da Jornada
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ÁREA PRINCIPAL: CAMPO GRANDE + BANCO PARA TROCA DIRETA EM CAMPO       -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+    <!-- CAMPO TÁTICO GRANDE (9 COLUNAS EM XL) -->
+    <section class="xl:col-span-9 space-y-2" aria-label="Campo grande para cantos">
+      <div class="bg-navy-900/95 border border-white/10 rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+          <span id="badgeModoCanto" class="px-2.5 py-1 rounded-lg bg-pitch-500/20 text-pitch-400 border border-pitch-400/40 text-xs font-black shrink-0">
+            Canto Ofensivo (Esquerda)
+          </span>
+          <label for="nomeEsquemaInput" class="sr-only">Nome da jogada de canto</label>
+          <input
+            id="nomeEsquemaInput"
+            type="text"
+            placeholder="Nome do canto (ex: Canto Ofensivo (Esquerda))"
+            class="flex-1 min-w-0 min-h-[40px] px-3 rounded-xl bg-navy-950 border border-white/10 focus:border-pitch-400 focus:outline-none text-xs sm:text-sm font-extrabold text-white"
+          />
         </div>
 
-        <button id="btn-visual-toggle" class="btn" type="button">Visual: Foto</button>
+        <div class="flex items-center gap-2">
+          <span id="indicadorTrocaRapida" class="text-xs font-bold text-amber-300 px-2.5 py-1.5 rounded-xl bg-navy-950 border border-white/10">
+            Toca em campo e no banco para trocar
+          </span>
+          <button
+            id="btnLimparSelecao"
+            type="button"
+            class="min-h-[40px] px-3 rounded-xl bg-navy-850 hover:bg-navy-800 text-slate-200 border border-white/10 text-xs font-extrabold cursor-pointer transition"
+          >
+            Limpar Seleção
+          </button>
+        </div>
       </div>
 
-      <div id="pitch" class="pitch-container">
-        <svg class="pitch-svg" viewBox="0 0 1000 625" preserveAspectRatio="none">
-          <rect x="20" y="20" width="960" height="585" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="4" />
-          <line x1="500" y1="20" x2="500" y2="605" stroke="rgba(255,255,255,0.55)" stroke-width="3" />
-          <circle cx="500" cy="312.5" r="72" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3" />
-          <circle cx="500" cy="312.5" r="5" fill="rgba(255,255,255,0.75)" />
-          <rect x="815" y="137.5" width="165" height="350" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3.5" />
-          <rect x="915" y="222.5" width="65" height="180" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3.5" />
-          <circle cx="875" cy="312.5" r="4.5" fill="rgba(255,255,255,0.75)" />
-          <rect x="20" y="137.5" width="165" height="350" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3.5" />
-          <rect x="20" y="222.5" width="65" height="180" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3.5" />
-          <circle cx="125" cy="312.5" r="4.5" fill="rgba(255,255,255,0.75)" />
-        </svg>
-        <canvas id="arrow-canvas" width="1000" height="625"></canvas>
-        <div id="tokens-layer" class="tokens-layer"></div>
+      <!-- Relvado amplo e interativo -->
+      <div class="bg-navy-950 border-2 border-pitch-500/50 rounded-3xl p-1 sm:p-2 shadow-2xl">
+        <div
+          id="campoCanto"
+          class="relative w-full min-h-[500px] sm:min-h-[560px] h-[68vh] sm:h-[74vh] lg:h-[78vh] rounded-2xl turf-bg border-2 border-white/75 overflow-hidden touch-none"
+        >
+          <svg id="linhasCampo" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="pecasCampo" class="absolute inset-0 z-20"></div>
+        </div>
       </div>
-
-      <p class="muted-note">
-        Arrasta jogadores e a bola no ecrã tátil ou seleciona <strong>Setas</strong> para desenhar trajetórias na situação e jornada ativas.
-      </p>
     </section>
 
-    <aside class="sidebar">
-      <section class="card">
-        <div class="card-head">
-          <h2>Plantel (26) &amp; Substituições</h2>
-          <span id="pitch-counter" class="muted-note" style="margin-top:0;">11 em campo</span>
+    <!-- BANCO DE SUPLENTES: TROCA DIRETA COM QUEM ESTÁ EM CAMPO (3 COLUNAS EM XL) -->
+    <aside class="xl:col-span-3 space-y-2" aria-label="Banco de suplentes para troca rápida">
+      <div class="bg-navy-900/95 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-black text-white">Banco de Suplentes</h2>
+          <p id="contagemBancoLabel" class="text-xs text-slate-300">0 no banco • 0 em campo</p>
         </div>
+        <button
+          id="btnAlternarGrupo"
+          type="button"
+          class="min-h-[40px] px-3 rounded-xl bg-navy-850 hover:bg-navy-800 text-amber-300 border border-white/10 text-xs font-extrabold cursor-pointer transition shrink-0"
+        >
+          Todo o Plantel
+        </button>
+      </div>
 
-        <div style="display:flex; gap:0.4rem; margin-bottom:0.55rem;">
-          <input type="text" id="add-athlete-input" placeholder="Adicionar atleta..." />
-          <button id="btn-add-athlete" class="btn primary" type="button">+</button>
+      <!-- Seleção ativa para troca -->
+      <div class="bg-navy-900/90 border border-amber-400/30 rounded-2xl p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-rose-300 font-bold">Sai (Campo):</span>
+          <span id="selecionadoCampoNome" class="font-black text-white truncate max-w-[165px]">Nenhum</span>
         </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-pitch-400 font-bold">Entra (Banco):</span>
+          <span id="selecionadoBancoNome" class="font-black text-white truncate max-w-[165px]">Nenhum</span>
+        </div>
+      </div>
 
-        <div id="squad-container" class="squad-scroll"></div>
-
-        <div class="sub-panel">
-          <strong style="font-size:0.82rem;">Substituição</strong>
-          <div class="sub-row">
-            <select id="sub-out"></select>
-            <select id="sub-in"></select>
-          </div>
-          <button id="btn-apply-sub" class="btn primary" type="button">Substituir</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2>Convocatória PDF AFL</h2>
-        </div>
-        <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" />
-        <div style="display:flex; gap:0.4rem; margin-top:0.45rem;">
-          <button id="btn-auto-pdf" class="btn" type="button">Carregar PDF da Jornada</button>
-        </div>
-        <div id="pdf-status-log" class="pdf-log">Pronto para ler ficha de jogo / convocatória AFL.</div>
-      </section>
+      <!-- Lista de jogadores no banco -->
+      <div class="bg-navy-900/95 border border-white/10 rounded-2xl p-2.5 shadow-xl">
+        <div id="listaBanco" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2 max-h-[68vh] overflow-y-auto pr-0.5"></div>
+      </div>
     </aside>
   </main>
 
+  <!-- ===================================================================== -->
+  <!-- GUIA DE CAMINHOS NO REPOSITÓRIO GITHUB                                -->
+  <!-- ===================================================================== -->
+  <section class="max-w-[1600px] w-full mx-auto px-3 sm:px-5 pb-4">
+    <div class="bg-navy-900/90 border border-white/10 rounded-3xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm sm:text-base font-black text-white">Caminhos e Associação no GitHub (Sintrense S17 B)</h2>
+        <span class="text-xs font-bold text-pitch-400">26 Atletas • Jornadas 11 a 21 • PDFs + JSON</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">
+        <div class="rounded-2xl bg-navy-950 border border-white/10 p-3.5 space-y-1">
+          <p class="font-black text-white">1. PDFs por Jornada em convocatorias/</p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Coloca os PDFs de convocatória e 11 titular em <code class="text-sky-300">convocatorias/</code> com os nomes previstos por jornada (ex.: <code class="text-white">convocatorias/j11-ponte-frielas.pdf</code> até <code class="text-white">convocatorias/j21-gs-loures.pdf</code>). A app lê o texto via <code class="text-amber-300">pdf.js</code> e associa automaticamente aos 26 atletas.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-navy-950 border border-white/10 p-3.5 space-y-1">
+          <p class="font-black text-white">2. Fotos em fotos/&lt;slug&gt;.jpg</p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Guarda as fotografias em <code class="text-pitch-400">fotos/</code> (ex.: <code class="text-white">fotos/andre-braz.jpg</code>, <code class="text-white">fotos/miguel-silva.jpg</code>, <code class="text-white">fotos/eduardo-saramago.jpg</code>). Cada atleta em <code class="text-amber-300">data/squad-data.json</code> aponta para <code class="text-white">fotos/&lt;slug&gt;.jpg</code> e mostra iniciais automaticamente se faltar alguma foto.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-navy-950 border border-white/10 p-3.5 space-y-1">
+          <p class="font-black text-white">3. Sincronização via data/squad-data.json e data/set-pieces.json</p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            A app lê <code class="text-amber-300">./data/squad-data.json</code> e <code class="text-amber-300">./data/set-pieces.json</code> com cache-busting para manter todos os dispositivos alinhados sem depender de <code class="text-white">localStorage</code> para os dados. Usa <strong>JSON → Copiar JSON</strong> para colar atualizações no GitHub.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PDF DA JORNADA: LEITURA AUTOMÁTICA, UPLOAD DE PDF E COLAR TEXTO -->
+  <!-- ===================================================================== -->
+  <div id="modalPdf" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="tituloModalPdf">
+    <div class="pop-in bg-navy-900 border border-white/15 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="tituloModalPdf" class="text-base sm:text-lg font-black text-white">Convocados e 11 Titular por PDF</h3>
+          <p id="subtituloModalPdf" class="text-xs text-sky-300 mt-0.5">Jornada 11 • ./convocatorias/j11-ponte-frielas.pdf</p>
+        </div>
+        <button id="btnFecharModalPdf" type="button" aria-label="Fechar" class="min-h-[44px] min-w-[44px] rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Upload manual de PDF + tentar URL do repositório -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="min-h-[52px] px-4 py-2.5 rounded-2xl bg-navy-950 hover:bg-navy-850 border border-dashed border-sky-400/50 flex flex-col justify-center cursor-pointer transition">
+            <span class="text-xs font-black text-sky-300">Carregar PDF do Dispositivo</span>
+            <span class="text-[11px] text-slate-400">Extrai convocados e 11 titular automaticamente</span>
+            <input id="inputFicheiroPdf" type="file" accept="application/pdf,.pdf" class="hidden" />
+          </label>
+
+          <button id="btnBuscarPdfUrl" type="button" class="min-h-[52px] px-4 py-2.5 rounded-2xl bg-navy-950 hover:bg-navy-850 border border-white/15 text-left flex flex-col justify-center cursor-pointer transition">
+            <span class="text-xs font-black text-white">Buscar PDF no Repositório</span>
+            <span id="caminhoPdfModalLabel" class="text-[11px] text-amber-300 truncate">./convocatorias/j11-ponte-frielas.pdf</span>
+          </button>
+        </div>
+
+        <!-- Colar texto do PDF / lista de convocados e 11 titular -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="textoPdfManual" class="text-xs font-extrabold text-slate-200">
+              Texto extraído do PDF (podes editar ou colar manualmente)
+            </label>
+            <button id="btnProcessarTextoPdf" type="button" class="min-h-[36px] px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-navy-950 text-xs font-black cursor-pointer transition">
+              Associar aos 26 Atletas
+            </button>
+          </div>
+          <textarea
+            id="textoPdfManual"
+            rows="4"
+            placeholder="Ex:&#10;11 Titular: André Braz, Gonçalo..., Martim Teixeira...&#10;Banco / Convocados: ..."
+            class="w-full p-3 rounded-2xl bg-navy-950 border border-white/15 focus:border-sky-400 focus:outline-none text-xs text-slate-100 leading-relaxed"
+          ></textarea>
+        </div>
+
+        <!-- Resumo de correspondência -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-navy-950 border border-pitch-400/30 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-pitch-400">11 Titular Detetado</span>
+              <span id="contadorTitularesModal" class="text-[11px] font-bold text-slate-300">0 / 11</span>
+            </div>
+            <div id="listaTitularesModal" class="flex flex-wrap gap-1.5 text-xs"></div>
+          </div>
+
+          <div class="rounded-2xl bg-navy-950 border border-amber-400/30 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-amber-300">Convocados da Jornada</span>
+              <span id="contadorConvocadosModal" class="text-[11px] font-bold text-slate-300">0 atletas</span>
+            </div>
+            <div id="listaConvocadosModal" class="flex flex-wrap gap-1.5 text-xs max-h-32 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 bg-navy-950/70">
+        <span id="estadoLeituraPdfModal" class="text-xs font-bold text-slate-300">Pronto</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btnAplicarJornadaNoCampo" type="button" class="min-h-[46px] px-4 rounded-xl bg-pitch-500 hover:bg-pitch-400 text-navy-950 font-black text-xs sm:text-sm cursor-pointer transition">
+            Aplicar 11 e Banco no Campo
+          </button>
+          <button id="btnFecharPdfRodape" type="button" class="min-h-[46px] px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm cursor-pointer transition">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL JSON PARA COPIAR PARA DATA/SQUAD-DATA.JSON OU DATA/SET-PIECES   -->
+  <!-- ===================================================================== -->
+  <div id="modalJson" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="tituloModalJson">
+    <div class="pop-in bg-navy-900 border border-white/15 rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="tituloModalJson" class="text-base sm:text-lg font-black text-white">JSON para o Repositório GitHub</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Copia e cola no ficheiro correspondente dentro da pasta <code class="text-amber-300">data/</code>.</p>
+        </div>
+        <button id="btnFecharModalJson" type="button" aria-label="Fechar" class="min-h-[44px] min-w-[44px] rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="px-4 sm:px-5 pt-3 flex items-center gap-2">
+        <button id="abaJsonCantos" type="button" class="min-h-[42px] px-3.5 rounded-xl text-xs font-black bg-pitch-500 text-navy-950 cursor-pointer">
+          data/set-pieces.json
+        </button>
+        <button id="abaJsonPlantel" type="button" class="min-h-[42px] px-3.5 rounded-xl text-xs font-black bg-navy-850 text-slate-200 border border-white/10 cursor-pointer">
+          data/squad-data.json
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <pre id="conteudoJsonPre" class="text-xs leading-relaxed bg-navy-950 text-slate-100 p-4 rounded-2xl border border-white/10 overflow-x-auto select-all"></pre>
+      </div>
+
+      <div class="p-4 sm:p-5 border-t border-white/10 flex items-center justify-between gap-2 bg-navy-950/70">
+        <span id="avisoCopiado" class="text-xs font-extrabold text-pitch-400 hidden">✓ Copiado!</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btnCopiarJson" type="button" class="min-h-[46px] px-4 rounded-xl bg-pitch-500 hover:bg-pitch-400 text-navy-950 font-black text-xs sm:text-sm cursor-pointer transition">
+            Copiar JSON
+          </button>
+          <button id="btnFecharJsonRodape" type="button" class="min-h-[46px] px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm cursor-pointer transition">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensagem breve no ecrã -->
+  <div id="toastMsg" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-navy-800 text-white border border-amber-400/50 shadow-2xl text-xs sm:text-sm font-extrabold max-w-[92vw] text-center"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA: 26 ATLETAS, JORNADAS J11-J21, PDF.JS, CANTOS E TROCA DIRETA   -->
+  <!-- ===================================================================== -->
   <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-
-    const STORAGE_KEY = "bolas_paradas_sintrense_u17b_v3";
-
-    const SITUATIONS = [
-      "canto_of_esq",
-      "canto_of_dir",
-      "canto_def_esq",
-      "canto_def_dir",
-      "livre_of",
-      "livre_def"
+    /**
+     * 26 atletas da ficha Sintrense S17 B com foto prevista em fotos/<slug>.jpg.
+     */
+    const ATLETAS_SINTRENSE_S17_B = [
+      { id: "andre-braz", nome: "André Braz", numero: 1, posicao: "GR", foto: "fotos/andre-braz.jpg" },
+      { id: "miguel-silva", nome: "Miguel Silva", numero: 2, posicao: "DEF", foto: "fotos/miguel-silva.jpg" },
+      { id: "duarte-vieira", nome: "Duarte Vieira", numero: 3, posicao: "DEF", foto: "fotos/duarte-vieira.jpg" },
+      { id: "santiago", nome: "Santiago", numero: 4, posicao: "DEF", foto: "fotos/santiago.jpg" },
+      { id: "eduardo-saramago", nome: "Eduardo Saramago", numero: 5, posicao: "DEF", foto: "fotos/eduardo-saramago.jpg" },
+      { id: "martim-teixeira", nome: "Martim Teixeira", numero: 6, posicao: "MED", foto: "fotos/martim-teixeira.jpg" },
+      { id: "parracho", nome: "Parracho", numero: 7, posicao: "AVA", foto: "fotos/parracho.jpg" },
+      { id: "ruan", nome: "Ruan", numero: 8, posicao: "MED", foto: "fotos/ruan.jpg" },
+      { id: "francisco-passarinho", nome: "Francisco Passarinho", numero: 9, posicao: "AVA", foto: "fotos/francisco-passarinho.jpg" },
+      { id: "senica", nome: "Senica", numero: 10, posicao: "MED", foto: "fotos/senica.jpg" },
+      { id: "daniel-trindade", nome: "Daniel Trindade", numero: 11, posicao: "AVA", foto: "fotos/daniel-trindade.jpg" },
+      { id: "pedro-vale", nome: "Pedro Vale", numero: 12, posicao: "GR", foto: "fotos/pedro-vale.jpg" },
+      { id: "antonio-pascoal", nome: "Antônio Pascoal", numero: 13, posicao: "DEF", foto: "fotos/antonio-pascoal.jpg" },
+      { id: "diogo-marques", nome: "Diogo Marques", numero: 14, posicao: "DEF", foto: "fotos/diogo-marques.jpg" },
+      { id: "jose-paredes", nome: "José Paredes", numero: 15, posicao: "MED", foto: "fotos/jose-paredes.jpg" },
+      { id: "martim-melo", nome: "Martim Melo", numero: 16, posicao: "MED", foto: "fotos/martim-melo.jpg" },
+      { id: "rodrigo-silvestre", nome: "Rodrigo Silvestre", numero: 17, posicao: "AVA", foto: "fotos/rodrigo-silvestre.jpg" },
+      { id: "rui-dias", nome: "Rui Dias", numero: 18, posicao: "DEF", foto: "fotos/rui-dias.jpg" },
+      { id: "braulio-neto", nome: "Bráulio Neto", numero: 19, posicao: "AVA", foto: "fotos/braulio-neto.jpg" },
+      { id: "kerem-sanver", nome: "Kerem Sanver", numero: 20, posicao: "MED", foto: "fotos/kerem-sanver.jpg" },
+      { id: "diogo-pires", nome: "Diogo Pires", numero: 21, posicao: "MED", foto: "fotos/diogo-pires.jpg" },
+      { id: "samir-cruz", nome: "Samir Cruz", numero: 22, posicao: "AVA", foto: "fotos/samir-cruz.jpg" },
+      { id: "rodrigo-duarte", nome: "Rodrigo Duarte", numero: 23, posicao: "DEF", foto: "fotos/rodrigo-duarte.jpg" },
+      { id: "ruben-reis", nome: "Rúben Reis", numero: 24, posicao: "MED", foto: "fotos/ruben-reis.jpg" },
+      { id: "miguel-rebocho", nome: "Miguel Rebocho", numero: 25, posicao: "DEF", foto: "fotos/miguel-rebocho.jpg" },
+      { id: "miguel-miranda", nome: "Miguel Miranda", numero: 26, posicao: "AVA", foto: "fotos/miguel-miranda.jpg" }
     ];
 
-    const SITUATION_PRESETS = {
-      canto_of_esq: {
-        ball: { x: 98, y: 4 },
-        arrows: [{ x1: 89, y1: 45, x2: 94, y2: 34 }]
+    const TODOS_IDS_26 = ATLETAS_SINTRENSE_S17_B.map(a => a.id);
+    const ONZE_INICIAL_PADRAO = ATLETAS_SINTRENSE_S17_B.slice(0, 11).map(a => a.id);
+
+    /**
+     * Jornadas 11 a 21 (começando na Jornada 11 vs Ponte Frielas).
+     */
+    const JORNADAS_J11_A_J21 = [
+      {
+        numeroJornada: 11,
+        jornada: "Jornada 11",
+        adversario: "Ponte Frielas",
+        data: "13-12",
+        hora: "08:45",
+        local: "Casa",
+        pdfUrl: "./convocatorias/j11-ponte-frielas.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
       },
-      canto_of_dir: {
-        ball: { x: 98, y: 96 },
-        arrows: [{ x1: 89, y1: 55, x2: 94, y2: 66 }]
+      {
+        numeroJornada: 12,
+        jornada: "Jornada 12",
+        adversario: "At. Malveira",
+        data: "20-12",
+        hora: "11:00",
+        local: "Fora",
+        pdfUrl: "./convocatorias/j12-at-malveira.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
       },
-      canto_def_esq: {
-        ball: { x: 98, y: 4 },
-        arrows: [{ x1: 91, y1: 48, x2: 86, y2: 52 }]
+      {
+        numeroJornada: 13,
+        jornada: "Jornada 13",
+        adversario: "Ponterrolense",
+        data: "10-01",
+        hora: "08:45",
+        local: "Casa",
+        pdfUrl: "./convocatorias/j13-ponterrolense.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
       },
-      canto_def_dir: {
-        ball: { x: 98, y: 96 },
-        arrows: [{ x1: 91, y1: 52, x2: 86, y2: 48 }]
+      {
+        numeroJornada: 14,
+        jornada: "Jornada 14",
+        adversario: "Sp. Lourel",
+        data: "17-01",
+        hora: "08:45",
+        local: "Fora",
+        pdfUrl: "./convocatorias/j14-sp-lourel.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
       },
-      livre_of: {
-        ball: { x: 76, y: 50 },
-        arrows: [{ x1: 89, y1: 44, x2: 94, y2: 35 }]
+      {
+        numeroJornada: 15,
+        jornada: "Jornada 15",
+        adversario: "Carregado",
+        data: "31-01",
+        hora: "11:00",
+        local: "Fora",
+        pdfUrl: "./convocatorias/j15-carregado.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
       },
-      livre_def: {
-        ball: { x: 64, y: 50 },
-        arrows: [{ x1: 88, y1: 46, x2: 83, y2: 52 }]
+      {
+        numeroJornada: 16,
+        jornada: "Jornada 16",
+        adversario: "Venda do Pinheiro",
+        data: "07-02",
+        hora: "08:45",
+        local: "Casa",
+        pdfUrl: "./convocatorias/j16-venda-do-pinheiro.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
+      },
+      {
+        numeroJornada: 17,
+        jornada: "Jornada 17",
+        adversario: "Sacavenense B",
+        data: "14-02",
+        hora: "11:00",
+        local: "Fora",
+        pdfUrl: "./convocatorias/j17-sacavenense-b.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
+      },
+      {
+        numeroJornada: 18,
+        jornada: "Jornada 18",
+        adversario: "Santa Iria",
+        data: "21-02",
+        hora: "08:45",
+        local: "Casa",
+        pdfUrl: "./convocatorias/j18-santa-iria.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
+      },
+      {
+        numeroJornada: 19,
+        jornada: "Jornada 19",
+        adversario: "Vila Verde",
+        data: "28-02",
+        hora: "08:45",
+        local: "Fora",
+        pdfUrl: "./convocatorias/j19-vila-verde.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
+      },
+      {
+        numeroJornada: 20,
+        jornada: "Jornada 20",
+        adversario: "1º Dezembro B",
+        data: "07-03",
+        hora: "08:45",
+        local: "Casa",
+        pdfUrl: "./convocatorias/j20-1-dezembro-b.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
+      },
+      {
+        numeroJornada: 21,
+        jornada: "Jornada 21",
+        adversario: "GS Loures",
+        data: "14-03",
+        hora: "11:00",
+        local: "Fora",
+        pdfUrl: "./convocatorias/j21-gs-loures.pdf",
+        titularesIds: [...ONZE_INICIAL_PADRAO],
+        convocadosIds: [...TODOS_IDS_26]
+      }
+    ];
+
+    const DADOS_INICIAIS_PLANTEL = {
+      equipa: {
+        nome: "Sintrense S17 B",
+        clube: "SU Sintrense",
+        escalao: "Sub-17"
+      },
+      jogadores: ATLETAS_SINTRENSE_S17_B,
+      jornadas: JORNADAS_J11_A_J21
+    };
+
+    /**
+     * Coordenadas base (x: 0..100, y: 0..100) para cada um dos 4 cenários de canto.
+     */
+    const POSICOES_BASE_POR_MODO = {
+      "ofensivo-esq": {
+        bola: { x: 96, y: 12 },
+        jogadores: [
+          { x: 92, y: 18 }, { x: 86, y: 26 }, { x: 84, y: 40 }, { x: 84, y: 56 },
+          { x: 87, y: 69 }, { x: 66, y: 34 }, { x: 66, y: 50 }, { x: 66, y: 66 },
+          { x: 50, y: 28 }, { x: 50, y: 68 }, { x: 20, y: 50 }
+        ]
+      },
+      "ofensivo-dir": {
+        bola: { x: 96, y: 88 },
+        jogadores: [
+          { x: 92, y: 82 }, { x: 86, y: 74 }, { x: 84, y: 60 }, { x: 84, y: 44 },
+          { x: 87, y: 31 }, { x: 66, y: 66 }, { x: 66, y: 50 }, { x: 66, y: 34 },
+          { x: 50, y: 72 }, { x: 50, y: 32 }, { x: 20, y: 50 }
+        ]
+      },
+      "defensivo-esq": {
+        bola: { x: 96, y: 12 },
+        jogadores: [
+          { x: 94, y: 50 }, { x: 88, y: 42 }, { x: 88, y: 58 }, { x: 91, y: 26 },
+          { x: 91, y: 76 }, { x: 78, y: 50 }, { x: 76, y: 34 }, { x: 76, y: 66 },
+          { x: 62, y: 22 }, { x: 62, y: 78 }, { x: 46, y: 16 }
+        ]
+      },
+      "defensivo-dir": {
+        bola: { x: 96, y: 88 },
+        jogadores: [
+          { x: 94, y: 50 }, { x: 88, y: 58 }, { x: 88, y: 42 }, { x: 91, y: 74 },
+          { x: 91, y: 24 }, { x: 78, y: 50 }, { x: 76, y: 66 }, { x: 76, y: 34 },
+          { x: 62, y: 78 }, { x: 62, y: 22 }, { x: 46, y: 84 }
+        ]
       }
     };
 
-    const BASE_SQUAD = [
-      { id: "a1", name: "André Braz", num: 1, pos: "GR", onPitch: true, x: 93, y: 50 },
-      { id: "a2", name: "Santiago Crespo Nunes", num: 2, pos: "DEF", onPitch: true, x: 72, y: 18 },
-      { id: "a3", name: "Ruan Santos Da Silva", num: 3, pos: "DEF", onPitch: false, x: 50, y: 85 },
-      { id: "a4", name: "Eduardo Gabriel Fernandes Saramago", num: 4, pos: "DEF", onPitch: true, x: 78, y: 36 },
-      { id: "a5", name: "Francisco De Sousa Passarinho", num: 5, pos: "DEF", onPitch: true, x: 78, y: 64 },
-      { id: "a6", name: "Rodrigo Miguel Miranda Silvestre", num: 6, pos: "MED", onPitch: true, x: 64, y: 50 },
-      { id: "a7", name: "Braulio Bravo Andrade Da Costa Neto", num: 7, pos: "AVA", onPitch: true, x: 88, y: 24 },
-      { id: "a8", name: "Antônio Augusto Bonfim Pascoal", num: 8, pos: "MED", onPitch: false, x: 50, y: 85 },
-      { id: "a9", name: "Rodrigo Costa Ferreira Duarte", num: 9, pos: "AVA", onPitch: false, x: 50, y: 85 },
-      { id: "a10", name: "Bernardo Garnier Sénica", num: 10, pos: "MED", onPitch: true, x: 56, y: 32 },
-      { id: "a11", name: "Diogo Luís Da Fonseca Pires", num: 11, pos: "AVA", onPitch: true, x: 88, y: 74 },
-      { id: "a12", name: "Miguel Duarte Branco Serra Da Silva", num: 12, pos: "AVA", onPitch: false, x: 50, y: 85 },
-      { id: "a13", name: "Diogo Tomas Roque Marques", num: 13, pos: "MED", onPitch: true, x: 56, y: 68 },
-      { id: "a14", name: "Rui Miguel Fernandes Dias", num: 14, pos: "AVA", onPitch: true, x: 89, y: 46 },
-      { id: "a15", name: "Samir De Pina Vera Cruz", num: 15, pos: "MED", onPitch: false, x: 50, y: 85 },
-      { id: "a16", name: "José Manuel Ferreira Paredes", num: 16, pos: "DEF", onPitch: true, x: 72, y: 82 },
-      { id: "a17", name: "Daniel Casimiro Trindade", num: 17, pos: "POL", onPitch: false, x: 50, y: 85 },
-      { id: "a18", name: "Miguel Tiago Caldeira Rebocho", num: 18, pos: "POL", onPitch: false, x: 50, y: 85 },
-      { id: "a19", name: "Miguel", num: 19, pos: "GR", onPitch: false, x: 50, y: 85 },
-      { id: "a20", name: "Duarte", num: 20, pos: "GR", onPitch: false, x: 50, y: 85 },
-      { id: "a21", name: "Parracho", num: 21, pos: "DEF", onPitch: false, x: 50, y: 85 },
-      { id: "a22", name: "Teixeira", num: 22, pos: "DEF", onPitch: false, x: 50, y: 85 },
-      { id: "a23", name: "Pedro Vale", num: 23, pos: "AVA", onPitch: false, x: 50, y: 85 },
-      { id: "a24", name: "Ruben", num: 24, pos: "AVA", onPitch: false, x: 50, y: 85 },
-      { id: "a25", name: "Atleta 25", num: 25, pos: "POL", onPitch: false, x: 50, y: 85 },
-      { id: "a26", name: "Atleta 26", num: 26, pos: "POL", onPitch: false, x: 50, y: 85 }
+    const ESQUEMAS_INICIAIS_CANTOS = [
+      {
+        id: "canto-ofensivo-esq",
+        nome: "Canto Ofensivo (Esquerda)",
+        modo: "ofensivo-esq",
+        bola: { x: 96, y: 12 },
+        jogadoresEmCampo: []
+      },
+      {
+        id: "canto-ofensivo-dir",
+        nome: "Canto Ofensivo (Direita)",
+        modo: "ofensivo-dir",
+        bola: { x: 96, y: 88 },
+        jogadoresEmCampo: []
+      },
+      {
+        id: "canto-defensivo-esq",
+        nome: "Canto Defensivo (Esquerda)",
+        modo: "defensivo-esq",
+        bola: { x: 96, y: 12 },
+        jogadoresEmCampo: []
+      },
+      {
+        id: "canto-defensivo-dir",
+        nome: "Canto Defensivo (Direita)",
+        modo: "defensivo-dir",
+        bola: { x: 96, y: 88 },
+        jogadoresEmCampo: []
+      }
     ];
 
-    function makeSituationsMap() {
-      const map = {};
-      for (const s of SITUATIONS) {
-        map[s] = {
-          ball: { ...SITUATION_PRESETS[s].ball },
-          arrows: structuredClone(SITUATION_PRESETS[s].arrows),
-          positions: {}
-        };
-      }
-      return map;
+    const appState = {
+      plantelData: clonar(DADOS_INICIAIS_PLANTEL),
+      esquemas: clonar(ESQUEMAS_INICIAIS_CANTOS),
+      origemDados: "embutido", // "github" | "embutido"
+      estadoPdf: "pendente", // "pdf-lido" | "sem-pdf" | "pendente"
+      detalhePdf: "A aguardar leitura do PDF da jornada.",
+      textoPdfExtraido: "",
+      ultimaOrigemLeitura: "Manual",
+      ultimaHoraSincronizacao: "--:--:--",
+      jornadaIdx: 0, // Começa na Jornada 11 (Ponte Frielas)
+      esquemaIdx: 0,
+      esquemaAtivo: null,
+      apenasConvocados: true,
+      selecionadoCampoId: null,
+      selecionadoBancoId: null,
+      abaJson: "cantos"
+    };
+
+    const arrasto = {
+      tipo: null, // "campo-jogador" | "bola" | "banco-jogador" | null
+      id: null,
+      inicioX: 0,
+      inicioY: 0,
+      moveu: false
+    };
+
+    function clonar(obj) {
+      return JSON.parse(JSON.stringify(obj));
     }
 
-    function createDefaultState() {
-      return {
-        currentJornada: "Jornada 11",
-        situation: "canto_of_esq",
-        mode: "move",
-        visualMode: "photo",
-        squad: structuredClone(BASE_SQUAD),
-        jornadas: {
-          "Jornada 11": {
-            convocados: [],
-            titulares: [],
-            suplentes: [],
-            situations: makeSituationsMap()
+    function limitarPct(v) {
+      if (!Number.isFinite(v)) return 50;
+      return Math.min(96, Math.max(4, Number(v.toFixed(1))));
+    }
+
+    function normalizarTexto(txt) {
+      return String(txt || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function iniciaisNome(nome) {
+      const partes = String(nome || "?").trim().split(/\s+/);
+      if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+      return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    }
+
+    function horaAtualFormatada() {
+      return new Date().toLocaleTimeString("pt-PT", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+    }
+
+    function registarSincronizacao(origem) {
+      appState.ultimaOrigemLeitura = origem;
+      appState.ultimaHoraSincronizacao = horaAtualFormatada();
+    }
+
+    function caminhoFoto(foto) {
+      if (!foto || typeof foto !== "string") return "";
+      const limpo = foto.trim();
+      if (!limpo) return "";
+      if (/^(https?:\/\/|data:|blob:|\.\/|\/)/i.test(limpo)) return limpo;
+      return `./${limpo}`;
+    }
+
+    function criarAvatar(jogador, classeTexto = "text-xs") {
+      const caixa = document.createElement("div");
+      caixa.className = "w-full h-full relative flex items-center justify-center bg-gradient-to-br from-navy-800 to-navy-950 text-white font-black overflow-hidden";
+
+      const span = document.createElement("span");
+      span.className = classeTexto;
+      span.textContent = iniciaisNome(jogador.nome);
+      caixa.appendChild(span);
+
+      const src = caminhoFoto(jogador.foto);
+      if (src) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = jogador.nome;
+        img.loading = "lazy";
+        img.className = "w-full h-full object-cover object-top relative z-10";
+        img.addEventListener("error", () => img.remove());
+        caixa.appendChild(img);
+      }
+
+      return caixa;
+    }
+
+    let timerToast = null;
+    function mostrarAviso(texto) {
+      const el = document.getElementById("toastMsg");
+      if (!el) return;
+      el.textContent = texto;
+      el.classList.remove("hidden");
+      clearTimeout(timerToast);
+      timerToast = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function slugJornadaPadrao(jn) {
+      const num = jn.numeroJornada || 11;
+      const adv = normalizarTexto(jn.adversario || "jogo").replace(/\s+/g, "-");
+      return `./convocatorias/j${num}-${adv}.pdf`;
+    }
+
+    function normalizarPlantel(bruto) {
+      const equipa = {
+        nome: bruto?.equipa?.nome ? String(bruto.equipa.nome) : "Sintrense S17 B",
+        clube: bruto?.equipa?.clube ? String(bruto.equipa.clube) : "SU Sintrense",
+        escalao: bruto?.equipa?.escalao ? String(bruto.equipa.escalao) : "Sub-17"
+      };
+
+      const jogadores = Array.isArray(bruto?.jogadores) && bruto.jogadores.length > 0
+        ? bruto.jogadores.map((j, i) => ({
+            id: String(j.id || `atleta-${i + 1}`).trim(),
+            nome: String(j.nome || `Atleta ${i + 1}`).trim(),
+            numero: Number.isFinite(Number(j.numero)) ? Number(j.numero) : i + 1,
+            posicao: String(j.posicao || "MED").trim().toUpperCase(),
+            foto: j.foto ? String(j.foto).trim() : `fotos/${normalizarTexto(j.nome || `atleta-${i + 1}`).replace(/\s+/g, "-")}.jpg`
+          }))
+        : clonar(ATLETAS_SINTRENSE_S17_B);
+
+      const jornadas = Array.isArray(bruto?.jornadas) && bruto.jornadas.length > 0
+        ? bruto.jornadas.map((jn, i) => {
+            const base = JORNADAS_J11_A_J21[i] || JORNADAS_J11_A_J21[0];
+            return {
+              numeroJornada: Number(jn.numeroJornada) || base.numeroJornada,
+              jornada: String(jn.jornada || base.jornada).trim(),
+              adversario: String(jn.adversario || base.adversario).trim(),
+              data: String(jn.data || base.data).trim(),
+              hora: String(jn.hora || base.hora).trim(),
+              local: String(jn.local || base.local).trim(),
+              pdfUrl: String(jn.pdfUrl || slugJornadaPadrao(jn)).trim(),
+              titularesIds: Array.isArray(jn.titularesIds) && jn.titularesIds.length > 0
+                ? jn.titularesIds.map(id => String(id).trim())
+                : [...ONZE_INICIAL_PADRAO],
+              convocadosIds: Array.isArray(jn.convocadosIds) && jn.convocadosIds.length > 0
+                ? jn.convocadosIds.map(id => String(id).trim())
+                : [...TODOS_IDS_26]
+            };
+          })
+        : clonar(JORNADAS_J11_A_J21);
+
+      return { equipa, jogadores, jornadas };
+    }
+
+    function normalizarEsquemas(bruto) {
+      const lista = Array.isArray(bruto) ? bruto : (Array.isArray(bruto?.esquemas) ? bruto.esquemas : []);
+      const modosValidos = ["ofensivo-esq", "ofensivo-dir", "defensivo-esq", "defensivo-dir"];
+      return lista.map((s, i) => {
+        const modo = modosValidos.includes(s.modo) ? s.modo : "ofensivo-esq";
+        const base = POSICOES_BASE_POR_MODO[modo];
+        return {
+          id: String(s.id || `canto-${i + 1}`).trim(),
+          nome: String(s.nome || etiquetaModoCanto(modo)).trim(),
+          modo,
+          bola: {
+            x: limitarPct(s.bola?.x ?? base.bola.x),
+            y: limitarPct(s.bola?.y ?? base.bola.y)
+          },
+          jogadoresEmCampo: Array.isArray(s.jogadoresEmCampo)
+            ? s.jogadoresEmCampo
+                .map(p => ({
+                  jogadorId: String(p.jogadorId || p.playerId || "").trim(),
+                  x: limitarPct(p.x ?? 50),
+                  y: limitarPct(p.y ?? 50)
+                }))
+                .filter(p => p.jogadorId)
+            : []
+        };
+      });
+    }
+
+    function etiquetaModoCanto(modo) {
+      const mapa = {
+        "ofensivo-esq": "Canto Ofensivo (Esquerda)",
+        "ofensivo-dir": "Canto Ofensivo (Direita)",
+        "defensivo-esq": "Canto Defensivo (Esquerda)",
+        "defensivo-dir": "Canto Defensivo (Direita)"
+      };
+      return mapa[modo] || "Canto Ofensivo (Esquerda)";
+    }
+
+    /**
+     * Extrai texto de um ArrayBuffer de PDF usando pdf.js.
+     */
+    async function extrairTextoDeArrayBufferPdf(arrayBuffer) {
+      if (!window.pdfjsLib) {
+        throw new Error("Biblioteca pdf.js indisponível neste ambiente.");
+      }
+      if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+
+      const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdf = await loadingTask.promise;
+      const paginasTexto = [];
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const linha = (content.items || [])
+          .map(item => (typeof item.str === "string" ? item.str : ""))
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (linha) paginasTexto.push(linha);
+      }
+
+      return paginasTexto.join("\n");
+    }
+
+    /**
+     * Faz correspondência entre o texto extraído do PDF e os 26 atletas do plantel,
+     * distinguindo 11 titular e convocados quando existem secções ou mantendo a ordem.
+     */
+    function interpretarTextoPdfParaJornada(textoBruto, jornadaObj) {
+      const todos = appState.plantelData.jogadores || ATLETAS_SINTRENSE_S17_B;
+      const textoNorm = normalizarTexto(textoBruto);
+
+      const encontrarAtletasEmTexto = (trechoNorm) => {
+        const encontrados = [];
+        for (const atleta of todos) {
+          const nomeNorm = normalizarTexto(atleta.nome);
+          const partes = nomeNorm.split(" ").filter(Boolean);
+          const apelido = partes.length > 1 ? partes[partes.length - 1] : "";
+
+          const matchCompleto = nomeNorm.length >= 3 && trechoNorm.includes(nomeNorm);
+          const matchApelido = apelido.length >= 4 && new RegExp(`\\b${apelido}\\b`).test(trechoNorm);
+
+          if (matchCompleto || matchApelido) {
+            encontrados.push(atleta.id);
           }
         }
+        return encontrados;
+      };
+
+      const todosEncontrados = encontrarAtletasEmTexto(textoNorm);
+      if (todosEncontrados.length === 0) {
+        return null;
+      }
+
+      // Tenta separar secção de titulares vs banco/convocados se existirem palavras-chave
+      let titulares = [];
+      const marcadoresTitular = ["11 inicial", "11 titular", "onze inicial", "onze titular", "titulares"];
+      const marcadoresBanco = ["suplentes", "banco", "convocados", "nao convocados"];
+
+      let idxTitular = -1;
+      for (const m of marcadoresTitular) {
+        const idx = textoNorm.indexOf(m);
+        if (idx !== -1 && (idxTitular === -1 || idx < idxTitular)) {
+          idxTitular = idx;
+        }
+      }
+
+      if (idxTitular !== -1) {
+        let fimTitular = textoNorm.length;
+        for (const mb of marcadoresBanco) {
+          const idxB = textoNorm.indexOf(mb, idxTitular + 4);
+          if (idxB !== -1 && idxB < fimTitular) {
+            fimTitular = idxB;
+          }
+        }
+        const blocoTitulares = textoNorm.slice(idxTitular, fimTitular);
+        titulares = encontrarAtletasEmTexto(blocoTitulares).slice(0, 11);
+      }
+
+      if (titulares.length === 0) {
+        titulares = todosEncontrados.slice(0, 11);
+      }
+
+      const convocados = todosEncontrados.length >= titulares.length
+        ? Array.from(new Set([...titulares, ...todosEncontrados]))
+        : Array.from(new Set([...titulares, ...(jornadaObj?.convocadosIds || [])]));
+
+      return {
+        titularesIds: titulares,
+        convocadosIds: convocados
       };
     }
 
-    let state = loadState();
-    let fotosMap = new Map();
-    let dragTarget = null;
-    let draftArrow = null;
+    /**
+     * Tenta ler o PDF da jornada ativa a partir do caminho do repositório (ex.: ./convocatorias/j11-ponte-frielas.pdf).
+     */
+    async function tentarLerPdfJornadaAtual(silencioso = true) {
+      const jn = appState.plantelData.jornadas?.[appState.jornadaIdx];
+      if (!jn) return false;
 
-    function loadState() {
+      const url = jn.pdfUrl || slugJornadaPadrao(jn);
+      const sep = url.includes("?") ? "&" : "?";
+
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        const base = createDefaultState();
-        return {
-          ...base,
-          ...parsed,
-          squad: Array.isArray(parsed.squad) && parsed.squad.length ? parsed.squad : base.squad,
-          jornadas: parsed.jornadas && Object.keys(parsed.jornadas).length ? parsed.jornadas : base.jornadas
-        };
-      } catch {
-        return createDefaultState();
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function normName(str = "") {
-      return str
-        .toString()
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    }
-
-    function shortDisplayName(fullName = "") {
-      const parts = fullName.trim().split(/\s+/).filter(Boolean);
-      if (parts.length <= 2) return fullName.trim();
-      return `${parts[0]} ${parts[parts.length - 1]}`;
-    }
-
-    async function loadFotosJson() {
-      const status = document.getElementById("fotos-manifest-status");
-      try {
-        const res = await fetch("./fotos.json", { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const items = Array.isArray(data)
-          ? data
-          : Array.isArray(data.fotos)
-          ? data.fotos
-          : Object.entries(data).map(([k, v]) => ({ nome: k, ficheiro: v }));
-
-        fotosMap.clear();
-        for (const it of items) {
-          if (typeof it === "string") {
-            const file = it.startsWith("fotos/") ? it : `fotos/${it}`;
-            const base = it.split("/").pop().replace(/\.[^.]+$/, "");
-            fotosMap.set(normName(base), file);
-          } else if (it && typeof it === "object") {
-            const n = normName((it.nome || it.name || it.atleta || it.file || "").replace(/\.[^.]+$/, ""));
-            const f = (it.ficheiro || it.file || it.path || it.url || "").toString().replace(/^\/+/, "");
-            if (n && f) {
-              fotosMap.set(n, f.startsWith("fotos/") || f.startsWith("http") ? f : `fotos/${f}`);
-            }
-          }
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) {
+          appState.estadoPdf = "sem-pdf";
+          appState.detalhePdf = `PDF ainda não encontrado em ${url} (a usar dados da jornada).`;
+          if (!silencioso) mostrarAviso(`Sem PDF em ${url} — a usar dados da jornada.`);
+          return false;
         }
-        status.textContent = `fotos.json ativo (${fotosMap.size} fotos)`;
-      } catch (err) {
-        status.textContent = `fotos.json na raiz não detetado (${err.message})`;
-      }
-      render();
-    }
 
-    function getPhotoPath(player) {
-      const keys = [
-        normName(player.name),
-        normName(shortDisplayName(player.name)),
-        normName(player.name.split(/\s+/)[0] || "")
-      ].filter(Boolean);
-      for (const k of keys) {
-        if (fotosMap.has(k)) return fotosMap.get(k);
-      }
-      return `fotos/${keys[0]}.jpg`;
-    }
+        const contentType = (res.headers.get("content-type") || "").toLowerCase();
+        const buf = await res.arrayBuffer();
+        if (buf.byteLength < 64 || contentType.includes("text/html")) {
+          appState.estadoPdf = "sem-pdf";
+          appState.detalhePdf = `Ficheiro não é um PDF válido em ${url}.`;
+          return false;
+        }
 
-    function getJornadaObj() {
-      if (!state.jornadas[state.currentJornada]) {
-        state.jornadas[state.currentJornada] = {
-          convocados: [],
-          titulares: [],
-          suplentes: [],
-          situations: makeSituationsMap()
-        };
-      }
-      return state.jornadas[state.currentJornada];
-    }
+        const textoExtraido = await extrairTextoDeArrayBufferPdf(buf);
+        appState.textoPdfExtraido = textoExtraido;
+        const parsed = interpretarTextoPdfParaJornada(textoExtraido, jn);
 
-    function getSitObj() {
-      const j = getJornadaObj();
-      if (!j.situations[state.situation]) {
-        j.situations[state.situation] = {
-          ball: { ...SITUATION_PRESETS[state.situation].ball },
-          arrows: structuredClone(SITUATION_PRESETS[state.situation].arrows),
-          positions: {}
-        };
-      }
-      return j.situations[state.situation];
-    }
-
-    function getPos(player) {
-      const sit = getSitObj();
-      if (sit.positions && sit.positions[player.id]) return sit.positions[player.id];
-      return { x: player.x, y: player.y };
-    }
-
-    function setPos(player, x, y) {
-      const sit = getSitObj();
-      if (!sit.positions) sit.positions = {};
-      sit.positions[player.id] = { x, y };
-      player.x = x;
-      player.y = y;
-    }
-
-    function renderJornadas() {
-      const sel = document.getElementById("jornada-select");
-      const names = Object.keys(state.jornadas);
-      if (!names.includes(state.currentJornada)) {
-        state.currentJornada = names[0];
-      }
-      sel.innerHTML = names.map((n) => `<option value="${esc(n)}" ${n === state.currentJornada ? "selected" : ""}>${esc(n)}</option>`).join("");
-    }
-
-    function renderTokens() {
-      const layer = document.getElementById("tokens-layer");
-      const sit = getSitObj();
-      const activePlayers = state.squad.filter((p) => p.onPitch);
-      document.getElementById("pitch-counter").textContent = `${activePlayers.length} em campo`;
-
-      const playersHtml = activePlayers
-        .map((p) => {
-          const pos = getPos(p);
-          const label = shortDisplayName(p.name);
-          const initials = label.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-          const avatarInner =
-            state.visualMode === "photo"
-              ? `<img src="${esc(getPhotoPath(p))}" alt="${esc(p.name)}" onerror="this.remove(); this.parentNode.textContent='${esc(initials)}';" />`
-              : `<span>${esc(p.pos)}</span>`;
-
-          return `
-            <div class="player-token" data-id="${esc(p.id)}" style="left:${pos.x}%; top:${pos.y}%;">
-              <div class="player-avatar">
-                ${avatarInner}
-                <span class="num-tag">${esc(p.num)}</span>
-              </div>
-              <span class="player-name">${esc(label)}</span>
-            </div>
-          `;
-        })
-        .join("");
-
-      const ballHtml = `<div id="ball" class="ball-token" style="left:${sit.ball.x}%; top:${sit.ball.y}%;"></div>`;
-      layer.innerHTML = playersHtml + ballHtml;
-
-      layer.querySelectorAll(".player-token").forEach((el) => {
-        el.addEventListener("pointerdown", (e) => {
-          if (state.mode !== "move") return;
-          e.preventDefault();
-          el.setPointerCapture(e.pointerId);
-          dragTarget = { kind: "player", id: el.dataset.id };
-        });
-      });
-
-      const ballEl = document.getElementById("ball");
-      ballEl.addEventListener("pointerdown", (e) => {
-        if (state.mode !== "move") return;
-        e.preventDefault();
-        ballEl.setPointerCapture(e.pointerId);
-        dragTarget = { kind: "ball" };
-      });
-    }
-
-    function renderArrows() {
-      const canvas = document.getElementById("arrow-canvas");
-      const ctx = canvas.getContext("2d");
-      const sit = getSitObj();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const list = draftArrow ? [...sit.arrows, draftArrow] : sit.arrows;
-      for (const a of list) {
-        const x1 = (a.x1 / 100) * canvas.width;
-        const y1 = (a.y1 / 100) * canvas.height;
-        const x2 = (a.x2 / 100) * canvas.width;
-        const y2 = (a.y2 / 100) * canvas.height;
-
-        ctx.save();
-        ctx.strokeStyle = "#facc15";
-        ctx.fillStyle = "#facc15";
-        ctx.lineWidth = 5;
-        ctx.lineCap = "round";
-
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-
-        const ang = Math.atan2(y2 - y1, x2 - x1);
-        const head = 16;
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
-        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    function isPlayerConvocado(player, convSet) {
-      const pNorm = normName(player.name);
-      const shortNorm = normName(shortDisplayName(player.name));
-      for (const c of convSet) {
-        if (c === pNorm || c === shortNorm || c.includes(pNorm) || pNorm.includes(c)) {
+        if (parsed && parsed.convocadosIds.length > 0) {
+          jn.convocadosIds = parsed.convocadosIds;
+          if (parsed.titularesIds.length > 0) {
+            jn.titularesIds = parsed.titularesIds;
+          }
+          appState.estadoPdf = "pdf-lido";
+          appState.detalhePdf = `Lido de ${url} (${jn.titularesIds.length} titulares, ${jn.convocadosIds.length} convocados).`;
+          registarSincronizacao("PDF");
+          if (!silencioso) mostrarAviso(`PDF da ${jn.jornada} lido e associado!`);
           return true;
         }
-      }
-      return false;
-    }
 
-    function renderSquad() {
-      const container = document.getElementById("squad-container");
-      const outSel = document.getElementById("sub-out");
-      const inSel = document.getElementById("sub-in");
-      const j = getJornadaObj();
-      const convSet = new Set(j.convocados || []);
-
-      container.innerHTML = state.squad
-        .map((p) => {
-          const isConv = isPlayerConvocado(p, convSet);
-          const label = shortDisplayName(p.name);
-          const initials = label.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-          return `
-            <div class="squad-item ${isConv ? "convocado" : ""}">
-              <div class="squad-left">
-                <div class="squad-thumb">
-                  <img src="${esc(getPhotoPath(p))}" alt="${esc(p.name)}" onerror="this.remove(); this.parentNode.textContent='${esc(initials)}';" />
-                </div>
-                <span class="squad-label">#${esc(p.num)} ${esc(label)}${isConv ? " · Conv." : ""}</span>
-              </div>
-              <button class="btn" type="button" data-toggle="${esc(p.id)}">
-                ${p.onPitch ? '<span class="tag-pitch">Em campo</span>' : '<span class="tag-bench">Banco</span>'}
-              </button>
-            </div>
-          `;
-        })
-        .join("");
-
-      container.querySelectorAll("[data-toggle]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const p = state.squad.find((x) => x.id === btn.dataset.toggle);
-          if (!p) return;
-          const count = state.squad.filter((x) => x.onPitch).length;
-          if (!p.onPitch && count >= 11) {
-            alert("Já existem 11 em campo. Usa a substituição.");
-            return;
-          }
-          p.onPitch = !p.onPitch;
-          saveState();
-          render();
-        });
-      });
-
-      const onPitch = state.squad.filter((p) => p.onPitch);
-      const bench = state.squad.filter((p) => !p.onPitch);
-      outSel.innerHTML = onPitch.map((p) => `<option value="${esc(p.id)}">#${p.num} ${esc(shortDisplayName(p.name))}</option>`).join("");
-      inSel.innerHTML = bench.map((p) => `<option value="${esc(p.id)}">#${p.num} ${esc(shortDisplayName(p.name))}</option>`).join("");
-    }
-
-    function render() {
-      renderJornadas();
-      renderTokens();
-      renderArrows();
-      renderSquad();
-      document.getElementById("btn-visual-toggle").textContent =
-        state.visualMode === "photo" ? "Visual: Foto" : "Visual: Posição";
-    }
-
-    function toPct(clientX, clientY) {
-      const r = document.getElementById("pitch").getBoundingClientRect();
-      const x = Math.max(2, Math.min(98, ((clientX - r.left) / r.width) * 100));
-      const y = Math.max(3, Math.min(97, ((clientY - r.top) / r.height) * 100));
-      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
-    }
-
-    window.addEventListener("pointermove", (e) => {
-      if (!dragTarget) return;
-      const pt = toPct(e.clientX, e.clientY);
-      const sit = getSitObj();
-
-      if (dragTarget.kind === "ball") {
-        sit.ball.x = pt.x;
-        sit.ball.y = pt.y;
-        const b = document.getElementById("ball");
-        if (b) {
-          b.style.left = `${pt.x}%`;
-          b.style.top = `${pt.y}%`;
-        }
-      } else if (dragTarget.kind === "player") {
-        const p = state.squad.find((x) => x.id === dragTarget.id);
-        if (p) {
-          setPos(p, pt.x, pt.y);
-          const tok = document.querySelector(`.player-token[data-id="${p.id}"]`);
-          if (tok) {
-            tok.style.left = `${pt.x}%`;
-            tok.style.top = `${pt.y}%`;
-          }
-        }
-      }
-    });
-
-    window.addEventListener("pointerup", () => {
-      if (dragTarget) {
-        dragTarget = null;
-        saveState();
-      }
-    });
-
-    const arrowCanvas = document.getElementById("arrow-canvas");
-    arrowCanvas.addEventListener("pointerdown", (e) => {
-      if (state.mode !== "draw") return;
-      arrowCanvas.setPointerCapture(e.pointerId);
-      const pt = toPct(e.clientX, e.clientY);
-      draftArrow = { x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
-      renderArrows();
-    });
-
-    arrowCanvas.addEventListener("pointermove", (e) => {
-      if (!draftArrow || state.mode !== "draw") return;
-      const pt = toPct(e.clientX, e.clientY);
-      draftArrow.x2 = pt.x;
-      draftArrow.y2 = pt.y;
-      renderArrows();
-    });
-
-    arrowCanvas.addEventListener("pointerup", () => {
-      if (!draftArrow) return;
-      if (Math.hypot(draftArrow.x2 - draftArrow.x1, draftArrow.y2 - draftArrow.y1) > 2) {
-        getSitObj().arrows.push(draftArrow);
-        saveState();
-      }
-      draftArrow = null;
-      renderArrows();
-    });
-
-    document.getElementById("jornada-select").addEventListener("change", async (e) => {
-      state.currentJornada = e.target.value;
-      saveState();
-      render();
-      const j = getJornadaObj();
-      if (!j.convocados || j.convocados.length === 0) {
-        await tryAutoLoadJornadaPdf(state.currentJornada);
-      }
-    });
-
-    document.getElementById("btn-nova-jornada").addEventListener("click", () => {
-      const nextNum = Object.keys(state.jornadas).length + 1;
-      const nome = prompt("Nome da nova jornada:", `Jornada ${nextNum}`);
-      if (!nome || !nome.trim()) return;
-      const clean = nome.trim();
-      if (!state.jornadas[clean]) {
-        state.jornadas[clean] = {
-          convocados: [],
-          titulares: [],
-          suplentes: [],
-          situations: makeSituationsMap()
-        };
-      }
-      state.currentJornada = clean;
-      saveState();
-      render();
-    });
-
-    document.querySelectorAll("[data-sit]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-sit]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.situation = btn.dataset.sit;
-        saveState();
-        renderTokens();
-        renderArrows();
-      });
-    });
-
-    document.getElementById("btn-mode-move").addEventListener("click", () => {
-      state.mode = "move";
-      document.getElementById("btn-mode-move").classList.add("active");
-      document.getElementById("btn-mode-draw").classList.remove("active");
-      arrowCanvas.classList.remove("drawing");
-    });
-
-    document.getElementById("btn-mode-draw").addEventListener("click", () => {
-      state.mode = "draw";
-      document.getElementById("btn-mode-draw").classList.add("active");
-      document.getElementById("btn-mode-move").classList.remove("active");
-      arrowCanvas.classList.add("drawing");
-    });
-
-    document.getElementById("btn-clear-arrows").addEventListener("click", () => {
-      getSitObj().arrows = [];
-      saveState();
-      renderArrows();
-    });
-
-    document.getElementById("btn-reset-sit").addEventListener("click", () => {
-      const preset = SITUATION_PRESETS[state.situation];
-      if (preset) {
-        getJornadaObj().situations[state.situation] = {
-          ball: { ...preset.ball },
-          arrows: structuredClone(preset.arrows),
-          positions: {}
-        };
-        saveState();
-        renderTokens();
-        renderArrows();
-      }
-    });
-
-    document.getElementById("btn-visual-toggle").addEventListener("click", () => {
-      state.visualMode = state.visualMode === "photo" ? "pos" : "photo";
-      saveState();
-      renderTokens();
-    });
-
-    document.getElementById("btn-add-athlete").addEventListener("click", () => {
-      const inp = document.getElementById("add-athlete-input");
-      const name = inp.value.trim();
-      if (!name) return;
-      state.squad.push({
-        id: `a_${Date.now()}`,
-        name,
-        num: state.squad.length + 1,
-        pos: "POL",
-        onPitch: false,
-        x: 50,
-        y: 85
-      });
-      inp.value = "";
-      saveState();
-      renderSquad();
-    });
-
-    document.getElementById("btn-apply-sub").addEventListener("click", () => {
-      const outId = document.getElementById("sub-out").value;
-      const inId = document.getElementById("sub-in").value;
-      if (!outId || !inId || outId === inId) return;
-      const pOut = state.squad.find((x) => x.id === outId);
-      const pIn = state.squad.find((x) => x.id === inId);
-      if (!pOut || !pIn) return;
-      const coords = getPos(pOut);
-      pOut.onPitch = false;
-      pIn.onPitch = true;
-      setPos(pIn, coords.x, coords.y);
-      saveState();
-      render();
-    });
-
-    // Parser específico para fichas de jogo / convocatórias AFL (Associação de Futebol de Lisboa)
-    async function parseAflPdfFromBytes(bytes) {
-      if (!window.pdfjsLib) {
-        throw new Error("PDF.js não carregou.");
-      }
-      const doc = await pdfjsLib.getDocument({ data: bytes }).promise;
-      const allItems = [];
-      let jornadaDetectada = null;
-
-      for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
-        const page = await doc.getPage(pageNum);
-        const content = await page.getTextContent();
-        const pageText = content.items.map((it) => ("str" in it ? it.str : "")).join(" ");
-        const jMatch = pageText.match(/Jorn\.?\/Elim\.?\s*n[º°]?\s*(\d+)/i);
-        if (jMatch && !jornadaDetectada) {
-          jornadaDetectada = `Jornada ${jMatch[1]}`;
-        }
-
-        for (const item of content.items) {
-          if (!("str" in item) || !item.str.trim()) continue;
-          allItems.push({
-            page: pageNum,
-            str: item.str.trim(),
-            x: Array.isArray(item.transform) ? item.transform[4] : 0,
-            y: Array.isArray(item.transform) ? item.transform[5] : 0
-          });
-        }
-      }
-
-      // Extrai blocos de jogadores após cada "Nome" nas páginas de atletas (páginas 1 e 2 no modelo AFL)
-      const atletas = [];
-      const stopWords = new Set(["nº", "n°", "licença", "gr", "titular", "suplente", "substituído", "pelo", "min", "aos", "jogo", "nr."]);
-
-      for (let i = 0; i < allItems.length; i++) {
-        const it = allItems[i];
-        if (it.page > 2) break;
-        if (it.str.toLowerCase() === "nome") {
-          const words = [];
-          for (let j = i + 1; j < Math.min(i + 10, allItems.length); j++) {
-            const cand = allItems[j];
-            if (cand.page !== it.page) break;
-            if (Math.abs(cand.x - it.x) > 140) break;
-            const low = cand.str.toLowerCase();
-            if (stopWords.has(low) || low.startsWith("licença") || low.startsWith("substitu")) break;
-            if (/^\d+$/.test(cand.str)) break;
-            if (cand.str === "." || cand.str === "min") break;
-            words.push(cand.str);
-          }
-          const fullName = words.join(" ").replace(/\s+/g, " ").trim();
-          if (fullName && /[A-Za-zÀ-ÿ]{2,}/.test(fullName)) {
-            // Procura camisola próxima na mesma coluna/linha
-            let num = null;
-            for (let k = Math.max(0, i - 8); k < Math.min(allItems.length, i + 8); k++) {
-              const near = allItems[k];
-              if (near.page === it.page && Math.abs(near.x - it.x) < 120 && Math.abs(near.y - it.y) < 55) {
-                if (/^(1[0-9]|2[0-6]|[1-9])$/.test(near.str)) {
-                  num = Number(near.str);
-                  break;
-                }
-              }
-            }
-            atletas.push({ fullName, num });
-          }
-        }
-      }
-
-      return { jornadaDetectada, atletas };
-    }
-
-    function applyParsedAflConvocatoria(parsed, fileLabel) {
-      const logEl = document.getElementById("pdf-status-log");
-      if (parsed.jornadaDetectada && !state.jornadas[parsed.jornadaDetectada]) {
-        state.jornadas[parsed.jornadaDetectada] = {
-          convocados: [],
-          titulares: [],
-          suplentes: [],
-          situations: makeSituationsMap()
-        };
-      }
-      if (parsed.jornadaDetectada) {
-        state.currentJornada = parsed.jornadaDetectada;
-      }
-
-      const j = getJornadaObj();
-      const matchedPlayers = [];
-
-      for (const entry of parsed.atletas) {
-        const eNorm = normName(entry.fullName);
-        if (!eNorm) continue;
-        const found = state.squad.find((p) => {
-          const pNorm = normName(p.name);
-          const sNorm = normName(shortDisplayName(p.name));
-          return pNorm === eNorm || sNorm === eNorm || eNorm.includes(pNorm) || pNorm.includes(eNorm);
-        });
-
-        if (found) {
-          if (entry.num) found.num = entry.num;
-          matchedPlayers.push(found);
-        } else {
-          // Adiciona atleta do PDF ao plantel caso ainda não exista
-          const exists = state.squad.some((p) => normName(p.name) === eNorm);
-          if (!exists) {
-            const newP = {
-              id: `a_${Date.now()}_${state.squad.length + 1}`,
-              name: entry.fullName,
-              num: entry.num || state.squad.length + 1,
-              pos: "POL",
-              onPitch: false,
-              x: 50,
-              y: 85
-            };
-            state.squad.push(newP);
-            matchedPlayers.push(newP);
-          }
-        }
-      }
-
-      j.convocados = matchedPlayers.map((p) => normName(p.name));
-
-      // Coloca até 11 convocados em campo caso existam convocados
-      if (matchedPlayers.length > 0) {
-        const matchedIds = new Set(matchedPlayers.map((p) => p.id));
-        state.squad.forEach((p) => {
-          p.onPitch = false;
-        });
-        let count = 0;
-        for (const p of matchedPlayers) {
-          if (count < 11) {
-            p.onPitch = true;
-            count += 1;
-          }
-        }
-        // Garante que qualquer outro jogador marcado manualmente não ultrapassa 11
-        state.squad.forEach((p) => {
-          if (!matchedIds.has(p.id)) p.onPitch = false;
-        });
-      }
-
-      saveState();
-      render();
-
-      logEl.textContent =
-        `Fonte: ${fileLabel}
-` +
-        `Jornada: ${state.currentJornada}
-` +
-        `Convocados lidos no PDF: ${parsed.atletas.length} (${matchedPlayers.length} aplicados ao plantel)
-` +
-        matchedPlayers.map((m) => `#${m.num} ${shortDisplayName(m.name)}`).join(", ");
-    }
-
-    document.getElementById("pdf-file-input").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      const logEl = document.getElementById("pdf-status-log");
-      if (!file) return;
-      logEl.textContent = `A processar "${file.name}"...`;
-      try {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        const parsed = await parseAflPdfFromBytes(bytes);
-        applyParsedAflConvocatoria(parsed, file.name);
+        appState.estadoPdf = "sem-pdf";
+        appState.detalhePdf = `PDF carregado (${url}), mas sem nomes detetados automaticamente.`;
+        return false;
       } catch (err) {
-        logEl.textContent = `Erro ao ler PDF: ${err.message}`;
+        appState.estadoPdf = "sem-pdf";
+        appState.detalhePdf = `Sem PDF acessível em ${url} (dados da jornada ativos).`;
+        if (!silencioso) mostrarAviso("Sem PDF acessível neste caminho.");
+        return false;
       }
-    });
+    }
 
-    // Descobre e carrega PDFs alojados em ./convocatórias/ (e variações sem acento) no GitHub
-    function buildConvocatoriaCandidates(jornadaName = "") {
-      const m = jornadaName.match(/(\d+)/);
-      const num = m ? m[1] : null;
-      const bases = [
-        "./convocatórias/",
-        "./convocatorias/"
-      ];
-      const files = [];
-      if (num) {
-        files.push(
-          `Jornada${num}.pdf`,
-          `jornada${num}.pdf`,
-          `Jornada ${num}.pdf`,
-          `jornada ${num}.pdf`,
-          `Jornada_${num}.pdf`,
-          `jornada_${num}.pdf`,
-          `Jornada-${num}.pdf`,
-          `jornada-${num}.pdf`,
-          `Convocatoria_Jornada${num}.pdf`,
-          `convocatoria_jornada${num}.pdf`
+    /**
+     * Carrega ./data/squad-data.json e ./data/set-pieces.json do GitHub (sem depender de localStorage),
+     * mantendo fallback automático embutido em pré-visualização ou quando os ficheiros ainda não existem.
+     */
+    async function carregarDoGitHub(manual = false) {
+      const icone = document.getElementById("iconeSincronizar");
+      if (icone) icone.classList.add("animate-spin");
+
+      const qs = `t=${Date.now()}`;
+      let okPlantel = false;
+      let okCantos = false;
+
+      try {
+        const res = await fetch(`./data/squad-data.json?${qs}`, { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          appState.plantelData = normalizarPlantel(json);
+          okPlantel = true;
+          if (appState.jornadaIdx >= appState.plantelData.jornadas.length) {
+            appState.jornadaIdx = 0;
+          }
+        }
+      } catch (err) {
+        console.warn("Sem data/squad-data.json remoto:", err);
+      }
+
+      try {
+        const res = await fetch(`./data/set-pieces.json?${qs}`, { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          const parsed = normalizarEsquemas(json);
+          if (parsed.length > 0) {
+            appState.esquemas = parsed;
+            okCantos = true;
+            if (appState.esquemaIdx >= appState.esquemas.length) {
+              appState.esquemaIdx = 0;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Sem data/set-pieces.json remoto:", err);
+      }
+
+      if (!okPlantel) appState.plantelData = normalizarPlantel(DADOS_INICIAIS_PLANTEL);
+      if (!okCantos) appState.esquemas = normalizarEsquemas(ESQUEMAS_INICIAIS_CANTOS);
+
+      appState.origemDados = (okPlantel || okCantos) ? "github" : "embutido";
+      const pdfLido = await tentarLerPdfJornadaAtual(true);
+      if (!pdfLido) {
+        registarSincronizacao(appState.origemDados === "github" ? "JSON" : "Manual");
+      }
+
+      ativarEsquema(appState.esquemaIdx, true);
+      renderizarTudo();
+
+      if (manual) {
+        mostrarAviso(appState.origemDados === "github"
+          ? "Sincronizado com o GitHub!"
+          : "Dados embutidos (Jornadas 11-21 e 26 atletas) prontos!"
         );
       }
-      files.push(
-        "Jornada11.pdf",
-        "jornada11.pdf",
-        "jornada.pdf",
-        "convocatoria.pdf",
-        "convocatória.pdf"
-      );
-
-      const urls = [];
-      for (const dir of bases) {
-        for (const fn of files) {
-          urls.push(encodeURI(dir + fn));
-        }
-      }
-      return [...new Set(urls)];
+      if (icone) icone.classList.remove("animate-spin");
     }
 
-    async function tryAutoLoadJornadaPdf(targetJornada = null) {
-      const logEl = document.getElementById("pdf-status-log");
-      const activeJornada = targetJornada || state.currentJornada;
-      const candidates = buildConvocatoriaCandidates(activeJornada);
+    function jogadoresElegiveis() {
+      const todos = appState.plantelData.jogadores || ATLETAS_SINTRENSE_S17_B;
+      if (!appState.apenasConvocados) return todos;
+      const jn = appState.plantelData.jornadas?.[appState.jornadaIdx];
+      if (!jn || !Array.isArray(jn.convocadosIds) || jn.convocadosIds.length === 0) {
+        return todos;
+      }
+      const ids = new Set(jn.convocadosIds);
+      const filtrados = todos.filter(j => ids.has(j.id));
+      return filtrados.length > 0 ? filtrados : todos;
+    }
 
-      for (const url of candidates) {
-        try {
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) continue;
-          const contentType = (res.headers.get("content-type") || "").toLowerCase();
-          const bytes = new Uint8Array(await res.arrayBuffer());
-          // Verifica assinatura %PDF
-          const header = String.fromCharCode(...bytes.slice(0, 5));
-          if (header !== "%PDF-" && !contentType.includes("pdf")) continue;
+    function aplicarOnzeDaJornadaNoCampo(aplicarBaseDoModo = false) {
+      if (!appState.esquemaAtivo) return;
+      const jn = appState.plantelData.jornadas?.[appState.jornadaIdx];
+      const todos = appState.plantelData.jogadores || ATLETAS_SINTRENSE_S17_B;
+      const mapa = new Map(todos.map(j => [j.id, j]));
+      const elegiveis = jogadoresElegiveis();
 
-          const parsed = await parseAflPdfFromBytes(bytes);
-          if (parsed.atletas.length > 0) {
-            applyParsedAflConvocatoria(parsed, decodeURIComponent(url));
-            return true;
+      const idsTitulares = Array.isArray(jn?.titularesIds) && jn.titularesIds.length > 0
+        ? jn.titularesIds.filter(id => mapa.has(id))
+        : elegiveis.slice(0, 11).map(j => j.id);
+
+      const onzeFinal = [];
+      for (const id of idsTitulares) {
+        if (!onzeFinal.includes(id) && onzeFinal.length < 11) {
+          onzeFinal.push(id);
+        }
+      }
+      for (const j of elegiveis) {
+        if (!onzeFinal.includes(j.id) && onzeFinal.length < 11) {
+          onzeFinal.push(j.id);
+        }
+      }
+
+      const modo = appState.esquemaAtivo.modo || "ofensivo-esq";
+      const base = POSICOES_BASE_POR_MODO[modo] || POSICOES_BASE_POR_MODO["ofensivo-esq"];
+      if (aplicarBaseDoModo) {
+        appState.esquemaAtivo.bola = clonar(base.bola);
+      }
+
+      appState.esquemaAtivo.jogadoresEmCampo = onzeFinal.map((jogadorId, idx) => {
+        const coord = base.jogadores[idx % base.jogadores.length];
+        return { jogadorId, x: coord.x, y: coord.y };
+      });
+    }
+
+    function ativarEsquema(idx, forcarOnzeJornada = false) {
+      const lista = appState.esquemas || [];
+      if (!lista.length) {
+        appState.esquemaAtivo = {
+          id: "canto-ofensivo-esq",
+          nome: etiquetaModoCanto("ofensivo-esq"),
+          modo: "ofensivo-esq",
+          bola: clonar(POSICOES_BASE_POR_MODO["ofensivo-esq"].bola),
+          jogadoresEmCampo: []
+        };
+        aplicarOnzeDaJornadaNoCampo(true);
+        return;
+      }
+
+      const safeIdx = Math.max(0, Math.min(idx, lista.length - 1));
+      appState.esquemaIdx = safeIdx;
+      const copia = clonar(lista[safeIdx]);
+      const todosPlantel = appState.plantelData.jogadores || ATLETAS_SINTRENSE_S17_B;
+
+      let emCampo = (copia.jogadoresEmCampo || []).filter(p => todosPlantel.some(j => j.id === p.jogadorId));
+      copia.jogadoresEmCampo = emCampo;
+      appState.esquemaAtivo = copia;
+      appState.selecionadoCampoId = null;
+      appState.selecionadoBancoId = null;
+
+      if (forcarOnzeJornada || emCampo.length === 0) {
+        aplicarOnzeDaJornadaNoCampo(true);
+      }
+    }
+
+    /**
+     * Troca direta: o jogador do banco entra no lugar exato do jogador em campo,
+     * e o jogador que sai passa para o banco.
+     */
+    function trocarJogadorCampoComBanco(jogadorCampoId, jogadorBancoId) {
+      if (!appState.esquemaAtivo || !jogadorCampoId || !jogadorBancoId) return;
+      if (jogadorCampoId === jogadorBancoId) return;
+
+      const lista = appState.esquemaAtivo.jogadoresEmCampo || [];
+      const idx = lista.findIndex(item => item.jogadorId === jogadorCampoId);
+      if (idx < 0) return;
+
+      const mapa = new Map((appState.plantelData.jogadores || ATLETAS_SINTRENSE_S17_B).map(j => [j.id, j]));
+      const sai = mapa.get(jogadorCampoId);
+      const entra = mapa.get(jogadorBancoId);
+      if (!sai || !entra) return;
+
+      const posX = lista[idx].x;
+      const posY = lista[idx].y;
+
+      lista[idx] = {
+        jogadorId: entra.id,
+        x: posX,
+        y: posY
+      };
+
+      const jn = appState.plantelData.jornadas?.[appState.jornadaIdx];
+      if (jn && Array.isArray(jn.titularesIds)) {
+        jn.titularesIds = lista.map(item => item.jogadorId);
+      }
+
+      appState.selecionadoCampoId = null;
+      appState.selecionadoBancoId = null;
+
+      renderizarTudo();
+      mostrarAviso(`#${entra.numero} ${entra.nome} entrou por #${sai.numero} ${sai.nome}`);
+    }
+
+    function renderizarCabecalho() {
+      const eq = appState.plantelData.equipa;
+      const titulo = document.getElementById("equipaTitulo");
+      if (titulo) {
+        titulo.textContent = `${eq.nome || "Sintrense S17 B"} • Cantos`;
+      }
+
+      const pill = document.getElementById("estadoFontePill");
+      const ponto = document.getElementById("estadoFontePonto");
+      const texto = document.getElementById("estadoFonteTexto");
+
+      if (appState.origemDados === "github") {
+        pill.className = "inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pitch-500/20 text-pitch-400 border border-pitch-400/40";
+        ponto.className = "w-2 h-2 rounded-full bg-pitch-400";
+        texto.textContent = "GitHub";
+      } else {
+        pill.className = "inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/35";
+        ponto.className = "w-2 h-2 rounded-full bg-sky-400";
+        texto.textContent = "Plantel J11–J21";
+      }
+
+      const selJn = document.getElementById("seletorJornada");
+      const jornadas = appState.plantelData.jornadas || [];
+      selJn.innerHTML = "";
+      jornadas.forEach((jn, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `${jn.jornada} vs ${jn.adversario} (${jn.data})`;
+        opt.selected = i === appState.jornadaIdx;
+        selJn.appendChild(opt);
+      });
+
+      const jnAtual = jornadas[appState.jornadaIdx];
+      const detalhe = document.getElementById("jornadaDetalhe");
+      if (detalhe && jnAtual) {
+        detalhe.textContent = `${jnAtual.jornada} vs ${jnAtual.adversario} • ${jnAtual.data} • ${jnAtual.hora} • ${jnAtual.local}`;
+      }
+
+      const syncInfo = document.getElementById("ultimaSincronizacaoInfo");
+      if (syncInfo) {
+        syncInfo.textContent = `Última leitura: ${appState.ultimaOrigemLeitura} • ${appState.ultimaHoraSincronizacao}`;
+      }
+
+      const badgePdf = document.getElementById("badgePdfJornada");
+      const textoPdf = document.getElementById("textoEstadoPdf");
+      if (badgePdf && jnAtual) {
+        badgePdf.textContent = `PDF: ${jnAtual.pdfUrl || slugJornadaPadrao(jnAtual)}`;
+      }
+      if (textoPdf) {
+        textoPdf.textContent = appState.detalhePdf;
+      }
+
+      const modoAtual = appState.esquemaAtivo?.modo || "ofensivo-esq";
+      document.querySelectorAll(".canto-modo-btn").forEach(btn => {
+        const m = btn.getAttribute("data-canto-modo");
+        btn.className = m === modoAtual
+          ? "canto-modo-btn min-h-[44px] px-2.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition bg-pitch-500 text-navy-950 shadow ring-2 ring-white/40"
+          : "canto-modo-btn min-h-[44px] px-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition bg-navy-850 text-slate-200 hover:bg-navy-800 border border-white/10";
+      });
+
+      const badgeModo = document.getElementById("badgeModoCanto");
+      if (badgeModo) badgeModo.textContent = etiquetaModoCanto(modoAtual);
+
+      const selEsq = document.getElementById("seletorEsquema");
+      selEsq.innerHTML = "";
+      (appState.esquemas || []).forEach((esq, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = esq.nome;
+        opt.selected = i === appState.esquemaIdx;
+        selEsq.appendChild(opt);
+      });
+    }
+
+    function renderizarLinhasCampo() {
+      const svg = document.getElementById("linhasCampo");
+      if (!svg) return;
+      svg.innerHTML = `
+        <rect x="24" y="24" width="952" height="652" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4" />
+        <line x1="36" y1="24" x2="36" y2="676" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-dasharray="10 8" />
+        <path d="M 36 245 A 115 115 0 0 1 36 455" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="4" />
+        <rect x="735" y="135" width="241" height="430" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="4" />
+        <rect x="885" y="245" width="91" height="210" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="4" />
+        <circle cx="820" cy="350" r="6" fill="rgba(255,255,255,0.9)" />
+        <path d="M 735 268 A 95 95 0 0 0 735 432" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4" />
+        <rect x="976" y="285" width="18" height="130" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.95)" stroke-width="3" />
+        <path d="M 946 24 A 30 30 0 0 0 976 54" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="3" />
+        <path d="M 946 676 A 30 30 0 0 1 976 646" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="3" />
+      `;
+    }
+
+    function renderizarPecasCampo() {
+      const camada = document.getElementById("pecasCampo");
+      if (!camada || !appState.esquemaAtivo) return;
+      camada.innerHTML = "";
+
+      const mapa = new Map((appState.plantelData.jogadores || ATLETAS_SINTRENSE_S17_B).map(j => [j.id, j]));
+
+      (appState.esquemaAtivo.jogadoresEmCampo || []).forEach(item => {
+        const jog = mapa.get(item.jogadorId);
+        if (!jog) return;
+
+        const estaSelecionado = appState.selecionadoCampoId === jog.id;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.left = `${item.x}%`;
+        btn.style.top = `${item.y}%`;
+        btn.className = `absolute -translate-x-1/2 -translate-y-1/2 min-w-[56px] min-h-[56px] flex flex-col items-center justify-center cursor-grab active:cursor-grabbing focus:outline-none transition-transform ${
+          estaSelecionado ? "scale-110 z-30" : "z-20"
+        }`;
+
+        const aro = document.createElement("div");
+        aro.className = estaSelecionado
+          ? "relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-4 border-amber-400 ring-4 ring-amber-400/40 shadow-2xl"
+          : "relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 border-white ring-2 ring-navy-950/80 shadow-xl";
+        aro.appendChild(criarAvatar(jog, "text-xs sm:text-sm"));
+
+        const numBadge = document.createElement("span");
+        numBadge.className = "absolute -bottom-0.5 -right-0.5 z-20 px-1.5 rounded-full bg-navy-950 text-amber-300 border border-white/25 text-[10px] font-black";
+        numBadge.textContent = jog.numero;
+        aro.appendChild(numBadge);
+
+        btn.appendChild(aro);
+
+        const nomeTag = document.createElement("span");
+        nomeTag.className = estaSelecionado
+          ? "mt-1 px-2 py-0.5 rounded bg-amber-400 text-navy-950 text-[11px] font-black whitespace-nowrap shadow max-w-[100px] truncate"
+          : "mt-1 px-2 py-0.5 rounded bg-navy-950/90 text-white border border-white/15 text-[11px] font-extrabold whitespace-nowrap shadow max-w-[100px] truncate";
+        nomeTag.textContent = jog.nome;
+        btn.appendChild(nomeTag);
+
+        btn.addEventListener("pointerdown", e => {
+          e.stopPropagation();
+          e.preventDefault();
+
+          if (appState.selecionadoBancoId) {
+            trocarJogadorCampoComBanco(jog.id, appState.selecionadoBancoId);
+            return;
           }
-        } catch {
-          // continua para o próximo candidato
+
+          appState.selecionadoCampoId = (appState.selecionadoCampoId === jog.id) ? null : jog.id;
+          arrasto.tipo = "campo-jogador";
+          arrasto.id = jog.id;
+          arrasto.inicioX = e.clientX;
+          arrasto.inicioY = e.clientY;
+          arrasto.moveu = false;
+
+          renderizarPecasCampo();
+          renderizarBanco();
+        });
+
+        camada.appendChild(btn);
+      });
+
+      // Bola do canto
+      const bola = appState.esquemaAtivo.bola || { x: 96, y: 12 };
+      const btnBola = document.createElement("button");
+      btnBola.type = "button";
+      btnBola.setAttribute("aria-label", "Mover bola");
+      btnBola.style.left = `${bola.x}%`;
+      btnBola.style.top = `${bola.y}%`;
+      btnBola.className = "absolute -translate-x-1/2 -translate-y-1/2 min-w-[48px] min-h-[48px] rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing z-30";
+      btnBola.innerHTML = `<span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-navy-950 border-2 border-navy-950 shadow-xl flex items-center justify-center text-sm font-black">⚽</span>`;
+
+      btnBola.addEventListener("pointerdown", e => {
+        e.stopPropagation();
+        e.preventDefault();
+        arrasto.tipo = "bola";
+        arrasto.id = "bola";
+        arrasto.inicioX = e.clientX;
+        arrasto.inicioY = e.clientY;
+        arrasto.moveu = false;
+      });
+
+      camada.appendChild(btnBola);
+    }
+
+    function renderizarBanco() {
+      const listaBancoEl = document.getElementById("listaBanco");
+      if (!listaBancoEl || !appState.esquemaAtivo) return;
+
+      const mapa = new Map((appState.plantelData.jogadores || ATLETAS_SINTRENSE_S17_B).map(j => [j.id, j]));
+      const emCampoIds = new Set((appState.esquemaAtivo.jogadoresEmCampo || []).map(p => p.jogadorId));
+      const noBanco = jogadoresElegiveis().filter(j => !emCampoIds.has(j.id));
+
+      const contagemEl = document.getElementById("contagemBancoLabel");
+      if (contagemEl) {
+        contagemEl.textContent = `${noBanco.length} no banco • ${emCampoIds.size} em campo`;
+      }
+
+      const btnGrupo = document.getElementById("btnAlternarGrupo");
+      if (btnGrupo) {
+        btnGrupo.textContent = appState.apenasConvocados ? "Todos (26)" : "Só Convocados";
+      }
+
+      const selCampoJog = appState.selecionadoCampoId ? mapa.get(appState.selecionadoCampoId) : null;
+      const selBancoJog = appState.selecionadoBancoId ? mapa.get(appState.selecionadoBancoId) : null;
+
+      document.getElementById("selecionadoCampoNome").textContent = selCampoJog
+        ? `#${selCampoJog.numero} ${selCampoJog.nome}`
+        : "Nenhum";
+      document.getElementById("selecionadoBancoNome").textContent = selBancoJog
+        ? `#${selBancoJog.numero} ${selBancoJog.nome}`
+        : "Nenhum";
+
+      const indicador = document.getElementById("indicadorTrocaRapida");
+      if (indicador) {
+        if (selCampoJog && !selBancoJog) {
+          indicador.textContent = `Sai #${selCampoJog.numero} ${selCampoJog.nome} — escolhe quem entra no banco`;
+        } else if (selBancoJog && !selCampoJog) {
+          indicador.textContent = `Entra #${selBancoJog.numero} ${selBancoJog.nome} — toca em quem sai no campo`;
+        } else {
+          indicador.textContent = "Toca em campo e no banco para trocar";
         }
       }
 
-      logEl.textContent =
-        `Nenhum PDF encontrado automaticamente em ./convocatórias/ para "${activeJornada}".
-` +
-        `Podes selecionar o ficheiro manualmente acima ou usar o botão "Carregar PDF da Jornada".`;
-      return false;
+      listaBancoEl.innerHTML = "";
+      if (noBanco.length === 0) {
+        listaBancoEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center col-span-full">Sem jogadores no banco neste grupo.</p>`;
+        return;
+      }
+
+      noBanco.forEach(jog => {
+        const selecionado = appState.selecionadoBancoId === jog.id;
+
+        const cartao = document.createElement("button");
+        cartao.type = "button";
+        cartao.className = selecionado
+          ? "min-h-[56px] p-2 rounded-2xl bg-amber-400/20 border-2 border-amber-400 flex items-center justify-between gap-2 text-left cursor-grab active:cursor-grabbing transition shadow"
+          : "min-h-[56px] p-2 rounded-2xl bg-navy-950/90 hover:bg-navy-850 border border-white/10 flex items-center justify-between gap-2 text-left cursor-grab active:cursor-grabbing transition";
+
+        const esq = document.createElement("div");
+        esq.className = "flex items-center gap-2.5 min-w-0";
+
+        const av = document.createElement("div");
+        av.className = "w-11 h-11 rounded-full overflow-hidden border border-white/20 shrink-0";
+        av.appendChild(criarAvatar(jog, "text-xs"));
+        esq.appendChild(av);
+
+        const info = document.createElement("div");
+        info.className = "min-w-0";
+
+        const nomeLinha = document.createElement("p");
+        nomeLinha.className = "text-xs sm:text-sm font-black text-white truncate";
+        nomeLinha.textContent = `#${jog.numero} ${jog.nome}`;
+        info.appendChild(nomeLinha);
+
+        const posLinha = document.createElement("p");
+        posLinha.className = "text-[11px] font-bold text-amber-300";
+        posLinha.textContent = jog.posicao;
+        info.appendChild(posLinha);
+
+        esq.appendChild(info);
+        cartao.appendChild(esq);
+
+        const tag = document.createElement("span");
+        tag.className = selecionado
+          ? "text-[10px] font-black px-2 py-1 rounded-lg bg-amber-400 text-navy-950 shrink-0"
+          : "text-[10px] font-extrabold px-2 py-1 rounded-lg bg-pitch-500/20 text-pitch-400 border border-pitch-400/30 shrink-0";
+        tag.textContent = selecionado ? "ENTRA" : "Trocar";
+        cartao.appendChild(tag);
+
+        cartao.addEventListener("pointerdown", e => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          arrasto.tipo = "banco-jogador";
+          arrasto.id = jog.id;
+          arrasto.inicioX = e.clientX;
+          arrasto.inicioY = e.clientY;
+          arrasto.moveu = false;
+        });
+
+        cartao.addEventListener("click", () => {
+          if (arrasto.moveu) return;
+
+          if (appState.selecionadoCampoId) {
+            trocarJogadorCampoComBanco(appState.selecionadoCampoId, jog.id);
+            return;
+          }
+
+          appState.selecionadoBancoId = (appState.selecionadoBancoId === jog.id) ? null : jog.id;
+          renderizarBanco();
+        });
+
+        listaBancoEl.appendChild(cartao);
+      });
     }
 
-    document.getElementById("btn-auto-pdf").addEventListener("click", async () => {
-      const logEl = document.getElementById("pdf-status-log");
-      logEl.textContent = `A procurar PDF em ./convocatórias/ para ${state.currentJornada}...`;
-      await tryAutoLoadJornadaPdf(state.currentJornada);
-    });
+    function renderizarResumoModalPdf() {
+      const jn = appState.plantelData.jornadas?.[appState.jornadaIdx];
+      if (!jn) return;
 
-    document.getElementById("btn-export").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `bolas-paradas-sintrense-u17b-${normName(state.currentJornada)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+      const mapa = new Map((appState.plantelData.jogadores || ATLETAS_SINTRENSE_S17_B).map(j => [j.id, j]));
+      const url = jn.pdfUrl || slugJornadaPadrao(jn);
 
-    render();
-    loadFotosJson();
-    tryAutoLoadJornadaPdf();
+      document.getElementById("subtituloModalPdf").textContent = `${jn.jornada} vs ${jn.adversario} • ${url}`;
+      document.getElementById("caminhoPdfModalLabel").textContent = url;
+      document.getElementById("estadoLeituraPdfModal").textContent = appState.detalhePdf;
+
+      const txtArea = document.getElementById("textoPdfManual");
+      if (txtArea && document.activeElement !== txtArea && appState.textoPdfExtraido) {
+        txtArea.value = appState.textoPdfExtraido;
+      }
+
+      const titulares = (jn.titularesIds || []).map(id => mapa.get(id)).filter(Boolean);
+      const convocados = (jn.convocadosIds || []).map(id => mapa.get(id)).filter(Boolean);
+
+      document.getElementById("contadorTitularesModal").textContent = `${titulares.length} / 11`;
+      document.getElementById("contadorConvocadosModal").textContent = `${convocados.length} atletas`;
+
+      const elTit = document.getElementById("listaTitularesModal");
+      elTit.innerHTML = "";
+      titulares.forEach(a => {
+        const chip = document.createElement("span");
+        chip.className = "px-2 py-1 rounded-lg bg-pitch-500/20 text-pitch-300 border border-pitch-400/30 font-bold";
+        chip.textContent = `#${a.numero} ${a.nome}`;
+        elTit.appendChild(chip);
+      });
+
+      const elConv = document.getElementById("listaConvocadosModal");
+      elConv.innerHTML = "";
+      convocados.forEach(a => {
+        const chip = document.createElement("span");
+        chip.className = "px-2 py-1 rounded-lg bg-amber-500/15 text-amber-200 border border-amber-400/30 font-bold";
+        chip.textContent = `#${a.numero} ${a.nome}`;
+        elConv.appendChild(chip);
+      });
+    }
+
+    function abrirModalPdf() {
+      renderizarResumoModalPdf();
+      document.getElementById("modalPdf").classList.remove("hidden");
+    }
+
+    function clienteParaCampo(clientX, clientY) {
+      const campo = document.getElementById("campoCanto");
+      const rect = campo.getBoundingClientRect();
+      if (!rect.width || !rect.height) return { x: 50, y: 50, dentro: false };
+      const x = ((clientX - rect.left) / rect.width) * 100;
+      const y = ((clientY - rect.top) / rect.height) * 100;
+      const dentro = clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+      return { x: limitarPct(x), y: limitarPct(y), dentro };
+    }
+
+    function moverNoCampo(id, pt) {
+      if (!appState.esquemaAtivo || !id) return;
+      if (id === "bola") {
+        appState.esquemaAtivo.bola = { x: pt.x, y: pt.y };
+      } else {
+        const item = (appState.esquemaAtivo.jogadoresEmCampo || []).find(j => j.jogadorId === id);
+        if (item) {
+          item.x = pt.x;
+          item.y = pt.y;
+        }
+      }
+      renderizarPecasCampo();
+    }
+
+    function abrirModalJson(aba = "cantos") {
+      appState.abaJson = aba;
+      const pre = document.getElementById("conteudoJsonPre");
+      const btnCantos = document.getElementById("abaJsonCantos");
+      const btnPlantel = document.getElementById("abaJsonPlantel");
+      document.getElementById("avisoCopiado").classList.add("hidden");
+
+      if (aba === "plantel") {
+        btnPlantel.className = "min-h-[42px] px-3.5 rounded-xl text-xs font-black bg-amber-400 text-navy-950 cursor-pointer";
+        btnCantos.className = "min-h-[42px] px-3.5 rounded-xl text-xs font-black bg-navy-850 text-slate-200 border border-white/10 cursor-pointer";
+        pre.textContent = JSON.stringify(appState.plantelData, null, 2);
+      } else {
+        btnCantos.className = "min-h-[42px] px-3.5 rounded-xl text-xs font-black bg-pitch-500 text-navy-950 cursor-pointer";
+        btnPlantel.className = "min-h-[42px] px-3.5 rounded-xl text-xs font-black bg-navy-850 text-slate-200 border border-white/10 cursor-pointer";
+        pre.textContent = JSON.stringify({ esquemas: appState.esquemas }, null, 2);
+      }
+
+      document.getElementById("modalJson").classList.remove("hidden");
+    }
+
+    function copiarTexto(texto) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(texto)
+          .then(() => {
+            document.getElementById("avisoCopiado").classList.remove("hidden");
+            mostrarAviso("JSON copiado!");
+          })
+          .catch(() => copiarFallback(texto));
+      } else {
+        copiarFallback(texto);
+      }
+    }
+
+    function copiarFallback(texto) {
+      const ta = document.createElement("textarea");
+      ta.value = texto;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        document.getElementById("avisoCopiado").classList.remove("hidden");
+        mostrarAviso("JSON copiado!");
+      } catch (e) {
+        mostrarAviso("Não foi possível copiar.");
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function renderizarTudo() {
+      renderizarCabecalho();
+      const nomeInput = document.getElementById("nomeEsquemaInput");
+      if (nomeInput && document.activeElement !== nomeInput) {
+        nomeInput.value = appState.esquemaAtivo?.nome || "";
+      }
+      renderizarLinhasCampo();
+      renderizarPecasCampo();
+      renderizarBanco();
+    }
+
+    function ligarEventos() {
+      document.getElementById("btnSincronizar").addEventListener("click", () => carregarDoGitHub(true));
+      document.getElementById("btnAbrirJson").addEventListener("click", () => abrirModalJson("cantos"));
+      document.getElementById("btnAbrirPdfJornada").addEventListener("click", abrirModalPdf);
+
+      document.getElementById("btnLerPdfAgora").addEventListener("click", async () => {
+        const lido = await tentarLerPdfJornadaAtual(false);
+        if (lido) {
+          aplicarOnzeDaJornadaNoCampo(false);
+        } else {
+          registarSincronizacao("Manual");
+          abrirModalPdf();
+        }
+        renderizarTudo();
+      });
+
+      document.getElementById("btnCarregar11Jornada").addEventListener("click", () => {
+        aplicarOnzeDaJornadaNoCampo(false);
+        appState.selecionadoCampoId = null;
+        appState.selecionadoBancoId = null;
+        registarSincronizacao("Manual");
+        renderizarTudo();
+        mostrarAviso("11 da jornada colocado em campo!");
+      });
+
+      document.getElementById("seletorJornada").addEventListener("change", async e => {
+        appState.jornadaIdx = Number(e.target.value) || 0;
+        const lido = await tentarLerPdfJornadaAtual(true);
+        if (!lido) {
+          registarSincronizacao(appState.origemDados === "github" ? "JSON" : "Manual");
+        }
+        ativarEsquema(appState.esquemaIdx, true);
+        renderizarTudo();
+      });
+
+      document.querySelectorAll(".canto-modo-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const modo = btn.getAttribute("data-canto-modo");
+          if (!modo || !appState.esquemaAtivo) return;
+
+          appState.esquemaAtivo.modo = modo;
+          appState.esquemaAtivo.nome = etiquetaModoCanto(modo);
+
+          const base = POSICOES_BASE_POR_MODO[modo];
+          if (base) {
+            appState.esquemaAtivo.bola = clonar(base.bola);
+            appState.esquemaAtivo.jogadoresEmCampo = (appState.esquemaAtivo.jogadoresEmCampo || []).map((p, i) => {
+              const coord = base.jogadores[i % base.jogadores.length];
+              return { jogadorId: p.jogadorId, x: coord.x, y: coord.y };
+            });
+          }
+
+          renderizarTudo();
+        });
+      });
+
+      document.getElementById("seletorEsquema").addEventListener("change", e => {
+        ativarEsquema(Number(e.target.value) || 0, false);
+        renderizarTudo();
+      });
+
+      document.getElementById("btnNovoEsquema").addEventListener("click", () => {
+        const modo = appState.esquemaAtivo?.modo || "ofensivo-esq";
+        const base = POSICOES_BASE_POR_MODO[modo] || POSICOES_BASE_POR_MODO["ofensivo-esq"];
+        const jn = appState.plantelData.jornadas?.[appState.jornadaIdx];
+        const titularesIds = Array.isArray(jn?.titularesIds) ? jn.titularesIds : [];
+        const elegiveis = jogadoresElegiveis();
+        const inicial = titularesIds.length >= 11
+          ? titularesIds.slice(0, 11)
+          : elegiveis.slice(0, 11).map(j => j.id);
+
+        const novo = {
+          id: `canto-${Date.now()}`,
+          nome: `${etiquetaModoCanto(modo)} #${appState.esquemas.length + 1}`,
+          modo,
+          bola: clonar(base.bola),
+          jogadoresEmCampo: inicial.map((jogadorId, i) => {
+            const coord = base.jogadores[i % base.jogadores.length];
+            return { jogadorId, x: coord.x, y: coord.y };
+          })
+        };
+        appState.esquemas.push(novo);
+        appState.esquemaIdx = appState.esquemas.length - 1;
+        appState.esquemaAtivo = clonar(novo);
+        renderizarTudo();
+        mostrarAviso("Novo canto criado.");
+      });
+
+      document.getElementById("btnGuardarEsquema").addEventListener("click", () => {
+        if (!appState.esquemaAtivo) return;
+        const copia = clonar(appState.esquemaAtivo);
+        copia.nome = (copia.nome || etiquetaModoCanto(copia.modo)).trim();
+        const idx = appState.esquemas.findIndex(s => s.id === copia.id);
+        if (idx >= 0) {
+          appState.esquemas[idx] = copia;
+          appState.esquemaIdx = idx;
+        } else {
+          appState.esquemas.push(copia);
+          appState.esquemaIdx = appState.esquemas.length - 1;
+        }
+        renderizarTudo();
+        mostrarAviso("Canto guardado! Usa 'JSON' para colar no GitHub.");
+      });
+
+      document.getElementById("nomeEsquemaInput").addEventListener("input", e => {
+        if (appState.esquemaAtivo) appState.esquemaAtivo.nome = e.target.value;
+      });
+
+      document.getElementById("btnLimparSelecao").addEventListener("click", () => {
+        appState.selecionadoCampoId = null;
+        appState.selecionadoBancoId = null;
+        renderizarPecasCampo();
+        renderizarBanco();
+      });
+
+      document.getElementById("btnAlternarGrupo").addEventListener("click", () => {
+        appState.apenasConvocados = !appState.apenasConvocados;
+        appState.selecionadoCampoId = null;
+        appState.selecionadoBancoId = null;
+        renderizarBanco();
+      });
+
+      // Eventos Modal PDF
+      document.getElementById("btnFecharModalPdf").addEventListener("click", () => document.getElementById("modalPdf").classList.add("hidden"));
+      document.getElementById("btnFecharPdfRodape").addEventListener("click", () => document.getElementById("modalPdf").classList.add("hidden"));
+      document.getElementById("modalPdf").addEventListener("click", e => {
+        if (e.target.id === "modalPdf") e.currentTarget.classList.add("hidden");
+      });
+
+      document.getElementById("btnBuscarPdfUrl").addEventListener("click", async () => {
+        await tentarLerPdfJornadaAtual(false);
+        renderizarResumoModalPdf();
+        renderizarCabecalho();
+      });
+
+      document.getElementById("inputFicheiroPdf").addEventListener("change", async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const jn = appState.plantelData.jornadas?.[appState.jornadaIdx];
+        try {
+          const buf = await file.arrayBuffer();
+          const texto = await extrairTextoDeArrayBufferPdf(buf);
+          appState.textoPdfExtraido = texto;
+          document.getElementById("textoPdfManual").value = texto;
+          const parsed = interpretarTextoPdfParaJornada(texto, jn);
+          if (parsed && jn) {
+            jn.convocadosIds = parsed.convocadosIds;
+            if (parsed.titularesIds.length > 0) jn.titularesIds = parsed.titularesIds;
+            appState.estadoPdf = "pdf-lido";
+            appState.detalhePdf = `Lido de ${file.name} (${jn.titularesIds.length} titulares, ${jn.convocadosIds.length} convocados).`;
+            registarSincronizacao("PDF");
+            renderizarResumoModalPdf();
+            renderizarCabecalho();
+            mostrarAviso("PDF associado aos atletas da jornada!");
+          } else {
+            appState.detalhePdf = `Texto extraído de ${file.name}, mas sem correspondência direta — ajusta ou clica em 'Associar aos 26 Atletas'.`;
+            renderizarResumoModalPdf();
+          }
+        } catch (err) {
+          mostrarAviso("Não foi possível ler o PDF selecionado.");
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("btnProcessarTextoPdf").addEventListener("click", () => {
+        const jn = appState.plantelData.jornadas?.[appState.jornadaIdx];
+        const texto = document.getElementById("textoPdfManual").value || "";
+        appState.textoPdfExtraido = texto;
+        const parsed = interpretarTextoPdfParaJornada(texto, jn);
+        if (parsed && jn) {
+          jn.convocadosIds = parsed.convocadosIds;
+          if (parsed.titularesIds.length > 0) jn.titularesIds = parsed.titularesIds;
+          appState.estadoPdf = "pdf-lido";
+          appState.detalhePdf = `Associado manualmente (${jn.titularesIds.length} titulares, ${jn.convocadosIds.length} convocados).`;
+          registarSincronizacao("PDF");
+          renderizarResumoModalPdf();
+          renderizarCabecalho();
+          mostrarAviso("Atletas associados à jornada!");
+        } else {
+          mostrarAviso("Sem nomes reconhecidos no texto.");
+        }
+      });
+
+      document.getElementById("btnAplicarJornadaNoCampo").addEventListener("click", () => {
+        aplicarOnzeDaJornadaNoCampo(false);
+        document.getElementById("modalPdf").classList.add("hidden");
+        registarSincronizacao("Manual");
+        renderizarTudo();
+        mostrarAviso("11 titular e banco aplicados no campo!");
+      });
+
+      // Modal JSON
+      document.getElementById("abaJsonCantos").addEventListener("click", () => abrirModalJson("cantos"));
+      document.getElementById("abaJsonPlantel").addEventListener("click", () => abrirModalJson("plantel"));
+      document.getElementById("btnFecharModalJson").addEventListener("click", () => document.getElementById("modalJson").classList.add("hidden"));
+      document.getElementById("btnFecharJsonRodape").addEventListener("click", () => document.getElementById("modalJson").classList.add("hidden"));
+      document.getElementById("modalJson").addEventListener("click", e => {
+        if (e.target.id === "modalJson") e.currentTarget.classList.add("hidden");
+      });
+      document.getElementById("btnCopiarJson").addEventListener("click", () => {
+        const txt = document.getElementById("conteudoJsonPre").textContent || "";
+        copiarTexto(txt);
+      });
+
+      // Movimento touch e rato no campo e banco
+      window.addEventListener("pointermove", e => {
+        if (!arrasto.tipo || !appState.esquemaAtivo) return;
+        const dist = Math.hypot(e.clientX - arrasto.inicioX, e.clientY - arrasto.inicioY);
+        if (dist > 8) arrasto.moveu = true;
+
+        if (arrasto.tipo === "campo-jogador" || arrasto.tipo === "bola") {
+          const pt = clienteParaCampo(e.clientX, e.clientY);
+          if (pt.dentro) moverNoCampo(arrasto.id, pt);
+        }
+      });
+
+      window.addEventListener("pointerup", e => {
+        if (!arrasto.tipo || !appState.esquemaAtivo) {
+          arrasto.tipo = null;
+          arrasto.id = null;
+          return;
+        }
+
+        if (arrasto.tipo === "banco-jogador" && arrasto.moveu) {
+          const pt = clienteParaCampo(e.clientX, e.clientY);
+          if (pt.dentro) {
+            const lista = appState.esquemaAtivo.jogadoresEmCampo || [];
+            let maisProximo = null;
+            let menorDist = Infinity;
+            lista.forEach(item => {
+              const d = Math.hypot(item.x - pt.x, item.y - pt.y);
+              if (d < menorDist) {
+                menorDist = d;
+                maisProximo = item;
+              }
+            });
+            if (maisProximo) {
+              trocarJogadorCampoComBanco(maisProximo.jogadorId, arrasto.id);
+            }
+          }
+        }
+
+        arrasto.tipo = null;
+        arrasto.id = null;
+        arrasto.moveu = false;
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      registarSincronizacao("Manual");
+      ativarEsquema(0, true);
+      ligarEventos();
+      renderizarTudo();
+      carregarDoGitHub(false);
+    });
   </script>
 </body>
 </html>
